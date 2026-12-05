@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Le labo de Reachy Mini, savant fou : un jeu de potions pour enfants, sur grand écran, animé par le robot.",
-  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server/index.js",
     "start:tts": "VOICE=tts node server/index.js",
