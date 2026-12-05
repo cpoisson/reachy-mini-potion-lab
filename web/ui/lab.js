@@ -17,6 +17,7 @@ export const EFFECT_IDS = Object.keys(EFFECTS);
 const CSS_URL = new URL("../styles/lab.css", import.meta.url).href;
 const ABORT = Symbol("lab-abort");
 const RESET_MS = 700;
+const TITLE_OUT_MS = 340;
 
 function ensureStyles() {
   if (document.querySelector("link[data-lab-css]")) return;
@@ -29,6 +30,39 @@ function ensureStyles() {
 
 const list = (v, key) => (Array.isArray(v) ? v : Array.isArray(v?.[key]) ? v[key] : []);
 const reduceMotion = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+// The title card's markup: a sunburst, rising bubbles in the potion colours,
+// the title (one span per letter for the entrance) and the « Espace » key.
+function buildTitle(colors) {
+  const node = document.createElement("div");
+  node.className = "lab-title";
+  node.hidden = true;
+  const palette = colors.length ? colors : ["#a259ff", "#ffd84a", "#3ddc84"];
+  const bubbles = [];
+  const N = 18;
+  for (let i = 0; i < N; i++) {
+    const s = rand(1.4, 4.6);
+    bubbles.push(
+      `<i style="--x:${(3 + (i * 94) / (N - 1) + rand(-2, 2)).toFixed(1)}%;--s:${s.toFixed(1)};` +
+        `--c:${palette[i % palette.length]};--d:${rand(7, 13).toFixed(1)}s;--delay:${rand(0.4, 9).toFixed(1)}s;` +
+        `--sway:${rand(-3, 3).toFixed(1)}"></i>`,
+    );
+  }
+  let k = 0;
+  const letters = (word) =>
+    `<span class="title-word">${[...word].map((ch) => `<span class="title-letter" style="--k:${k++}">${ch}</span>`).join("")}</span>`;
+  node.innerHTML = `
+    <div class="title-burst"></div>
+    <div class="title-bubbles">${bubbles.join("")}</div>
+    <div class="title-stage">
+      <h1 class="title-heading" aria-label="Le labo du Docteur Zinzibus">
+        <span class="title-small" aria-hidden="true">Le labo du</span>
+        <span class="title-big" aria-hidden="true">${letters("Docteur")} ${letters("Zinzibus")}</span>
+      </h1>
+      <div class="title-key"><span class="keycap">Espace</span></div>
+    </div>`;
+  return node;
+}
 
 export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } = {}) {
   if (!rootEl) throw new Error("createLab: root element missing");
@@ -67,6 +101,8 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     robot: $(".hud-robot"),
     menu: $(".lab-menu"),
   };
+  els.title = buildTitle(potionList.map((p) => p.color));
+  root.append(els.title);
   const bottles = new Map();
   root.querySelectorAll(".bottle").forEach((el) => {
     bottles.set(el.dataset.potion, { el, move: el.querySelector(".bottle-move") });
@@ -567,6 +603,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
       root.classList.remove("menu-open");
       return;
     }
+    showTitle(false);
     const title = el("h1", "menu-title");
     title.append(el("span", "menu-title-small", "Le labo du"), " ", el("span", "menu-title-big", "Docteur Zinzibus"));
     const cards = el("div", "menu-cards");
@@ -586,7 +623,35 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     root.classList.add("menu-open");
   }
 
+  // Title card: shown above the lab (and above an open menu) until showTitle(false)
+  // or showMenu(modes). Showing it again after it was hidden replays the entrance.
+  let titleTimer = 0;
+  function hideTitleNow() {
+    titleTimer = 0;
+    els.title.hidden = true;
+    els.title.classList.remove("is-leaving");
+    root.classList.remove("title-open", "title-up");
+  }
+
+  function showTitle(on) {
+    const node = els.title;
+    clearTimeout(titleTimer);
+    titleTimer = 0;
+    if (on) {
+      node.classList.remove("is-leaving");
+      node.hidden = false;
+      root.classList.add("title-open", "title-up");
+      return;
+    }
+    if (node.hidden) return hideTitleNow();
+    root.classList.remove("title-open");
+    if (reduceMotion()) return hideTitleNow();
+    node.classList.add("is-leaving");
+    titleTimer = setTimeout(hideTitleNow, TITLE_OUT_MS);
+  }
+
   function destroy() {
+    clearTimeout(titleTimer);
     reset();
     ro.disconnect();
     window.removeEventListener("keydown", onGesture, true);
@@ -598,6 +663,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
   renderLiquid();
 
   return {
+    showTitle,
     showMenu,
     setMode,
     setObjective,
