@@ -43,7 +43,7 @@ Texte du propriétaire, source de tout le reste :
 - Les enfants sont appelés par leur prénom quand un fichier local de prénoms existe
   (voir « Prénoms » dans le contrat) ; sinon ce sont les assistants numérotés à partir
   de un : « Assistant numéro trois. À toi. » Un seul enfant touche le clavier à la
-  fois, et il joue toute la recette en Recette et Piège.
+  fois, et il joue une manche entière dans chaque jeu.
 - Il demande des actions simples : appuyer sur une touche, compter avec lui.
 
 ## Comment le jeu lui parle

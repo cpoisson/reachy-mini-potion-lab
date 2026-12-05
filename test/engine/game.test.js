@@ -149,7 +149,7 @@ test("Mémoire: success, then failure beats the record and is stored", T, async 
   });
   const hints = f.labCalls("flashPotion").filter((a) => a[1] === "hint").map((a) => a[0]);
   assert.deepEqual(hints.slice(0, 5), ["rouge", "vert", "rouge", "vert", "rouge"]);
-  assert.deepEqual(f.cats().slice(2, 8), ["mode_memoire", "memory_watch", "color_rouge", "color_vert", "memory_your_turn", "turn"]);
+  assert.deepEqual(f.cats().slice(2, 8), ["mode_memoire", "turn", "memory_watch", "color_rouge", "color_vert", "memory_your_turn"]);
   const obj = f.labCalls("setObjective").filter((a) => a[0]);
   assert.deepEqual(obj[0], [{ steps: ["rouge", "vert"], done: 0, forbidden: [], hidden: true }]);
   assert.ok(obj.some((a) => a[0]?.done === 2 && a[0].steps.length === 2));
@@ -240,7 +240,7 @@ test("turn-taking: 5 assistants rotate across rounds, called aloud once per roun
     script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu"), P("jaune"), SHAKE, NEXT],
   });
   // (the fourth call is the start of round 4, when the script runs out)
-  assert.deepEqual(turnLines(f), ["turn un", "turn trois", "turn cinq", "turn deux"]);
+  assert.deepEqual(turnLines(f), ["turn un", "turn deux", "turn trois", "turn quatre"]);
   // setTurn shows the right assistant right before each pour
   let shown = null;
   const seen = [];
@@ -248,7 +248,7 @@ test("turn-taking: 5 assistants rotate across rounds, called aloud once per roun
     if (e.name === "lab.setTurn") shown = e.args[0];
     if (e.name === "lab.pour") seen.push(shown);
   }
-  assert.deepEqual(seen, [1, 2, 3, 4, 5, 1]);
+  assert.deepEqual(seen, [1, 1, 2, 2, 3, 3]);
 });
 
 test("turn-taking: in Libre a round of three potions has one spoken call, not three", T, async () => {
@@ -256,8 +256,8 @@ test("turn-taking: in Libre a round of three potions has one spoken call, not th
     script: [MODE("4"), P("bleu"), P("jaune"), P("rouge"), SHAKE, NEXT],
   });
   // (the second call is the start of round 2, when the script runs out)
-  assert.deepEqual(turnLines(f), ["turn un", "turn quatre"]);
-  assert.deepEqual(turnAtPours(f), [1, 2, 3]);
+  assert.deepEqual(turnLines(f), ["turn un", "turn deux"]);
+  assert.deepEqual(turnAtPours(f), [1, 1, 1]);
 });
 
 test("Recette: within a round the same child pours every potion, the next round is the next child", T, async () => {
@@ -289,11 +289,16 @@ test("Piège: after a forbidden potion the turn moves to the next child", T, asy
   assert.deepEqual(intros(f), ["t01", "t01"]);
 });
 
-test("Mémoire and Libre still rotate the child at every pour", T, async () => {
-  const m = await play({ script: [MODE("3"), P("rouge"), P("vert"), P("rouge"), P("vert"), P("bleu"), NEXT] });
-  assert.deepEqual(turnAtPours(m), [1, 2, 3, 4]); // the failed fifth pour is not poured
+test("Mémoire: one child plays a whole game, the next game is for the next child", T, async () => {
+  // game 1: rouge, vert, then rouge, vert, rouge (failed with bleu); game 2 starts with rouge
+  const m = await play({ script: [MODE("3"), P("rouge"), P("vert"), P("rouge"), P("vert"), P("bleu"), NEXT, P("rouge")] });
+  assert.deepEqual(turnAtPours(m), [1, 1, 1, 1, 2]); // the failed fifth pour is not poured
+  assert.deepEqual(turnLines(m), ["turn un", "turn deux"]); // called once per game, not per sequence
+});
+
+test("Libre: one child pours and shakes, the next mix is for the next child", T, async () => {
   const l = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu")] });
-  assert.deepEqual(turnAtPours(l), [1, 2, 3]);
+  assert.deepEqual(turnAtPours(l), [1, 1, 2]);
 });
 
 test("turn-taking with one child: nobody is called aloud", T, async () => {

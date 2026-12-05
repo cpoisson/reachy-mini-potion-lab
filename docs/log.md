@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Tour de rôle** : dans chaque jeu un enfant joue une manche entière (un mélange en Libre, une partie en Mémoire) (#35).
 * **Tour de rôle et touches** : en Recette et Piège un enfant joue toute la recette et le niveau monte quand chacun a joué ; Espace continue aussi à la fin d'une manche ; personnalité mise à jour pour les prénoms (#21, #22).
 * **Contrat commun** et **personnalité du Professeur Reachy** : premières versions ; le dépôt rejoint fish-os.
 

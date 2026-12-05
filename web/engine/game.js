@@ -132,11 +132,12 @@ export async function runGame(io, content) {
 
   // ---- turn-taking ----------------------------------------------------------
   // The screen shows the child whose turn it is before every pour (setTurn).
-  // Recette and Piège: one child plays the whole recipe, so the turn moves once,
-  // at the end of the round. Mémoire and Libre: one potion each, so the turn moves
-  // at every pour and carries on from one round to the next.
-  // The Professor calls the child out loud once per round, at its start; the other
-  // pours of the round rely on the screen. With a single player nobody needs calling.
+  // In every game one child plays a whole round, so the turn moves once, at its end,
+  // and carries on from one round to the next. A round is one recipe (Recette, Piège),
+  // one mix with its shake (Libre), or one whole memory game, from the first sequence
+  // to the mistake (Mémoire).
+  // The Docteur calls the child out loud once per round, at its start; the pours
+  // rely on the screen. With a single player nobody needs calling.
   async function startRoundTurn() {
     labNow("setTurn", st.turn);
     if (players > 1) await speak("turn", { numero: st.turn });
@@ -347,6 +348,8 @@ export async function runGame(io, content) {
       lastPraised = false;
       for (;;) { // one round, the sequence grows after each success
         labNow("setObjective", { steps: [...seq], done: 0, forbidden: [], hidden: true });
+        // The child is called before the sequence is shown: it is his to watch.
+        if (first) await startRoundTurn();
         if (first) await speak("memory_watch");
         for (const id of seq) {
           lab.flashPotion(id, "hint");
@@ -355,13 +358,11 @@ export async function runGame(io, content) {
         }
         if (first) await speak("memory_your_turn");
         first = false;
-        await startRoundTurn();
 
         let failed = false;
         for (let i = 0; i < seq.length; i++) {
           showTurn();
           const { potionId } = await awaitInput(isPotion);
-          nextTurn();
           if (potionId !== seq[i]) {
             lab.flashPotion(potionId, "bad");
             failed = true;
@@ -381,6 +382,7 @@ export async function runGame(io, content) {
           }
           await explode(beaten ? "memory_record" : "memory_fail", { record: st.record });
           if (beaten) await labWait("celebrate");
+          nextTurn(); // the next game is for the next child
           break;
         }
         completed = seq.length;
@@ -438,7 +440,6 @@ export async function runGame(io, content) {
         }
         await labWait("pour", x.potionId);
         poured.push(x.potionId);
-        nextTurn();
       }
 
       await labWait("shake");
@@ -455,6 +456,7 @@ export async function runGame(io, content) {
         await speak("libre_new");
         await labWait("celebrate");
       }
+      nextTurn(); // one child pours and shakes; the next mix is for the next child
       await awaitInput(isNext, { idle: "next_team", prompt: "next" });
       await labWait("reset");
     }

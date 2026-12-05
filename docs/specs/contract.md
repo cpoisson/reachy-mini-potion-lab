@@ -225,8 +225,9 @@ Modes :
 2. **Piège** : comme Recette, avec une potion interdite. Si elle est choisie :
    explosion.
 3. **Mémoire** : Reachy montre une suite (`flashPotion(hint)` + nom de la
-   couleur), les enfants la refont ; elle s'allonge d'une potion à chaque
-   réussite. Une erreur : petite explosion, on affiche le record.
+   couleur), un enfant la refait ; elle s'allonge d'une potion à chaque
+   réussite. Une erreur : petite explosion, on affiche le record, et la
+   partie suivante est pour l'enfant suivant.
 4. **Libre** : 2 ou 3 potions au choix, Espace, et la réaction correspondante
    de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
    grimoire (`store`).
@@ -240,12 +241,13 @@ La touche le coupe aussitôt et le moteur démarre au menu, sans la réplique `w
 (`settings.skipWelcome`).
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
-défaut, modifiable par `?enfants=N` dans l'adresse). En Recette et Piège, un seul enfant joue toute la recette : il verse
-toutes les potions et il secoue (ou provoque l'explosion), puis la recette
-suivante est pour l'enfant suivant. En Mémoire et Libre, chaque potion est
-versée par un enfant différent : le tour avance à chaque potion. Reachy appelle
+défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
+entière, puis la manche suivante est pour l'enfant suivant. En Recette et Piège, la manche est une
+recette : il verse toutes les potions et il secoue (ou provoque l'explosion). En Libre, c'est un
+mélange : ses deux ou trois potions, puis il secoue. En Mémoire, c'est une partie entière : la suite
+s'allonge pour lui jusqu'à son erreur. Reachy appelle
 l'enfant une fois au début de chaque manche (catégorie `turn`, « Assistant
-numéro trois, à toi ! »), et le labo l'affiche à chaque choix
+numéro trois, à toi ! » ; en Mémoire, avant de montrer la suite), et le labo l'affiche à chaque choix
 (`lab.setTurn(n | null)`). Le tour continue d'une manche à l'autre, pour que
 tout le monde joue autant. En Recette et Piège, le niveau monte quand chaque
 enfant a joué une recette : il reste à 1 pendant les N premières manches

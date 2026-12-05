@@ -39,7 +39,7 @@ const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5, silent
 test("composeEvent: info lines are announced, flavour lines are ideas", () => {
   assert.equal(
     composeEvent({ text: "Assistant numéro trois, à toi !", category: "turn" }),
-    "[LABO] C'est au tour d'un autre assistant de verser une potion. À annoncer : Assistant numéro trois, à toi !",
+    "[LABO] C'est au tour d'un autre assistant de jouer. À annoncer : Assistant numéro trois, à toi !",
   );
   assert.match(composeEvent({ text: "Bravo !", category: "good_pour" }), /bonne potion\. Idée : Bravo !$/);
   assert.match(
