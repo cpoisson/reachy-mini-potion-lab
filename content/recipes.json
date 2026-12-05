@@ -86,7 +86,7 @@
       "steps": ["vert", "vert", "jaune", "mauve"],
       "forbidden": [],
       "intro": "Pour que ma chaise chante en espagnol, la verte, encore la verte, la jaune, puis la mauve !",
-      "reaction": "pschitt_doux"
+      "reaction": "boum_tricolore"
     },
     {
       "id": "r12",
