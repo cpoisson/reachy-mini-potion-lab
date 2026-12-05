@@ -76,6 +76,9 @@ node scripts/check-content.mjs        # toutes les langues
 node scripts/check-content.mjs en     # une seule
 ```
 
+Une nouvelle langue s'ajoute aussi à `content/langs.json`, la liste que lit la page dans l'application
+Reachy Mini : `node scripts/check-content.mjs --write-langs` l'écrit.
+
 La vérification liste chaque fichier manquant, chaque texte manquant ou en trop, et chaque règle non
 respectée. Puis, pour entendre le jeu avec la voix du Mac :
 

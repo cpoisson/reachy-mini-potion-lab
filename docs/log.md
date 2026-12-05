@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Dans l'application Reachy Mini** : servie par l'application (`http://reachy-mini.local:7860/`), la page pilote le robot elle-même sur `/rpc` (`game.persona`, `language.set`, `game.emote`, `game.look`…) ; la voix du Docteur et la règle des prénoms passent dans `web/` (`docteur-core.js`, `persona.js`), partagées avec le serveur Node qui ne change pas ; `content/langs.json`, `?screen=left|right` ; voir « Deux façons de tourner » dans `docs/specs/contract.md` (#65).
 * **Langues** : tous les textes passent dans un paquet par langue (`content/fr`), les données restent une fois dans `content/` ; langue choisie par `GAME_LANG` ou `?lang=xx`, `check-content` vérifie chaque paquet, guide des traducteurs dans `docs/specs/traduction.md` (#53).
 * **Moins d'appuis** : les manches s'enchaînent sans touche après une courte pause ; dans Invention le micro s'ouvre tout seul ; la grande barre ne sert plus qu'à secouer (#51).
 * **Invention** : deux ingrédients par enfant, et le Docteur invente lui-même le résultat (`invent_result`) (#49).
