@@ -14,6 +14,17 @@
       "J'attends mes assistants. Appuyez sur la grande barre pour commencer. Sans vous presser."
     ]
   },
+  "title_mix": {
+    "emotion": null,
+    "variants": [
+      "Voyons. Un peu de celle-ci, un peu de celle-là.",
+      "Nouvelle expérience. Cette fois, ça va marcher.",
+      "Je tente un mélange. Ne dites rien à personne.",
+      "Petit essai en attendant. Rien ne peut rater.",
+      "Je mélange ces deux-là. La science avance.",
+      "Encore un essai. Le précédent ne compte pas."
+    ]
+  },
   "title_experiment": {
     "emotion": null,
     "variants": [

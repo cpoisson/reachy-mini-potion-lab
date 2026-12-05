@@ -269,9 +269,11 @@ expérience. Une expérience revient tous les trois ou quatre événements, jama
 (`web/title.js`) : deux ou trois bouteilles versent, la fiole est secouée et une réaction de
 `reactions.json` se joue, le plus souvent un raté (pschitt, fumée, mousse, slime, explosion),
 rarement une belle réaction ; les bouteilles sont le combo de la réaction. Il regarde parfois
-l'écran pendant que ça chauffe et se détourne d'une explosion. Ensuite, trois fois sur quatre, il
-commente avec une réplique de mauvaise foi de la catégorie `title_experiment` (« C'était prévu. »),
-avec en `detail` le nom de la réaction (« Résultat à l'écran : « … » »), sinon il se tait ; il
+l'écran pendant que ça chauffe et se détourne d'une explosion. Il commente ses potions : au début
+il annonce son mélange (catégorie `title_mix`, avec en `detail` les potions versées, « Tu verses :
+… »), et après la réaction il dit toujours une réplique de mauvaise foi de la catégorie
+`title_experiment` (« C'était prévu. »), avec en `detail` le nom de la réaction (« Résultat à
+l'écran : « … » ») ; il
 refait face aux enfants et le labo est remis à zéro.
 La grande barre le coupe aussitôt, à tout moment, même au milieu d'une expérience : la scène est
 vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome`
