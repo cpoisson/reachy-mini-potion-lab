@@ -61,7 +61,7 @@ export function createRobotRpc({
     return res.text();
   }
 
-  // game.voice: the three game tools and the longer microphone limit, or neither.
+  // game.voice: the two game tools (game_choose, game_pour) and the longer microphone limit, or neither.
   const voiceParams = (on) => (on ? { enabled: true, max_open_seconds: VOICE_MIC_OPEN_SECONDS } : { enabled: false });
 
   // The persona for this language and these players (with the voice-play paragraph in voice play),
@@ -108,7 +108,9 @@ export function createRobotRpc({
   });
 
   // A game tool was called: the page's verdict goes back at once (the app waits 1.5 s at most).
-  // Only the page that turned voice play on answers; another page (the desktop app's panel) stays out.
+  // Only the page that turned voice play on answers, and only while it waits for a child: `onAction`
+  // returns null otherwise, and the page stays silent, so that an idle page (the desktop app's panel,
+  // a forgotten tab) never answers before the one being played.
   rpc.on('game.action', (action) => {
     if (!voiceOn || !onAction || typeof action?.id !== 'string') return;
     let verdict;
@@ -118,6 +120,7 @@ export function createRobotRpc({
       log.warn?.(`[voice] game.action failed: ${err.message}`);
       verdict = 'error';
     }
+    if (verdict == null) return;
     const ok = verdict === 'ok';
     const reason = typeof verdict === 'string' && /^[a-z][a-z0-9_]{0,31}$/.test(verdict) ? verdict : 'unknown';
     rpc.call('game.action_result', ok ? { id: action.id, ok } : { id: action.id, ok, reason }, 3000)
@@ -140,7 +143,8 @@ export function createRobotRpc({
 
     /**
      * `cb(action)` for each game.action ({id, type, game?, potion?}) while this page has voice play
-     * on; it returns "ok" or a refusal (`not_now`, `already_poured`, `unknown`), synchronously.
+     * on; it returns "ok" or a refusal (`not_now`, `already_poured`, `unknown`), synchronously, or
+     * null when this page is not waiting for a child: then nothing is answered.
      */
     onAction(cb) {
       onAction = cb;
@@ -223,11 +227,16 @@ export function createRobotRpc({
       return voice.stop();
     },
 
-    // The page is going away (pagehide): the microphone is muted if the app is still connected.
-    // Not waited for; the app's own time limit closes it otherwise.
+    // The page is going away (pagehide): the microphone is muted if the app is still connected, and
+    // voice play turned off if this page turned it on (its tools, its longer microphone limit). Not
+    // waited for; the app's own time limit closes the microphone otherwise.
     muteOnLeave() {
       if (!rpc.connected) return false;
       rpc.call('conversation.mic', { muted: true }, 3000).catch(() => {});
+      if (voiceOn) {
+        voiceOn = false;
+        rpc.call('game.voice', voiceParams(false), 3000).catch(() => {});
+      }
       return true;
     },
 

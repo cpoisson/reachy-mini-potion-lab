@@ -63,3 +63,26 @@ test("docteur.json: the voice-play paragraph and the round detail are required, 
   assert.ok(problems.some((p) => /« page\.voiceRound » \(début de manche/.test(p)), problems.join("\n"));
   assert.ok(problems.some((p) => /« page\.voiceRound » manquant/.test(p)), "the French reference requires it too");
 });
+
+test("docteur.json: the voice-play paragraph says the other rules still apply (voicePlayRules, before the bullets)", () => {
+  for (const lang of packLanguages()) {
+    const docteur = JSON.parse(readFileSync(join(CONTENT_DIR, lang, "docteur.json"), "utf8"));
+    const head = docteur.voicePlay.split("\n-")[0];
+    assert.equal(head.split("{regles}").length, 2, `${lang}: {regles} once, before the first bullet`);
+    assert.ok(docteur.voicePlayRules.length > 40, lang);
+  }
+  const broken = (change) => {
+    const dir = mkdtempSync(join(tmpdir(), "voice-rules-"));
+    cpSync(join(CONTENT_DIR, "de"), dir, { recursive: true });
+    const docteur = JSON.parse(readFileSync(join(dir, "docteur.json"), "utf8"));
+    change(docteur);
+    writeFileSync(join(dir, "docteur.json"), JSON.stringify(docteur));
+    return checkLanguage(dir, data, reference);
+  };
+  const has = (problems, re) => assert.ok(problems.some((p) => re.test(p)), problems.join("\n"));
+  // The sentence written straight into the paragraph, as before: the place is gone.
+  has(broken((d) => { d.voicePlay = d.voicePlay.replace("{regles}", "Dieser Teil geht den Regeln oben vor."); }), /« voicePlay » doit contenir \{regles\} une seule fois/);
+  // Moved after the bullets.
+  has(broken((d) => { d.voicePlay = `${d.voicePlay.replace("{regles}", "")}\n{regles}`; }), /avant la première ligne « - »/);
+  has(broken((d) => { delete d.voicePlayRules; }), /« voicePlayRules » \(seule la règle des questions change/);
+});

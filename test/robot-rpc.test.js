@@ -237,6 +237,16 @@ test("leaving the page mutes the microphone: conversation.mic inside the app, /a
   assert.equal(robot.muteOnLeave(), true);
   await pause(20);
   assert.deepEqual(app.calls.at(-1), ["conversation.mic", { muted: true }]);
+  assert.equal(app.methods().includes("game.voice"), false, "voice play was not on: left alone");
+
+  // A page that turned voice play on turns it off too, once.
+  const voice = await started({ config: VOICE_APP });
+  assert.equal(voice.robot.muteOnLeave(), true);
+  voice.robot.muteOnLeave();
+  await pause(20);
+  assert.deepEqual(voice.app.calls.filter(([m]) => m !== "conversation.status"), [
+    ["conversation.mic", { muted: true }], ["game.voice", { enabled: false }], ["conversation.mic", { muted: true }],
+  ]);
 
   const { rpc, robot: away } = setup({ reachable: false });
   rpc.close();
@@ -269,12 +279,19 @@ test("voice play: the paragraph in the persona, game.voice on before language.se
   const persona = app.calls.find(([m]) => m === "game.persona")[1].instructions;
   const base = readFileSync(new URL("../content/fr/instructions.txt", import.meta.url), "utf8");
   assert.ok(persona.startsWith(base.trimEnd()));
-  assert.ok(persona.trimEnd().endsWith(fr.voicePlay), "the paragraph comes last, after the base rules");
+  const paragraph = fr.voicePlay.replace("{regles}", fr.voicePlayRules);
+  assert.ok(persona.trimEnd().endsWith(paragraph), "the paragraph comes last, after the base rules");
+  // It lifts the « no questions » rule only: every other rule, the safety ones first, still applies.
+  assert.ok(!persona.includes("{regles}"));
+  assert.ok(persona.indexOf(fr.voicePlayRules) < persona.indexOf("\n- ", persona.indexOf("JOUER À LA VOIX")), "said before the bullets");
+  assert.match(fr.voicePlayRules, /Toutes les autres règles plus haut s'appliquent toujours, d'abord celles qui protègent les enfants/);
+  assert.doesNotMatch(persona, /passe avant les règles plus haut/);
 
   const solo = setup({ config: VOICE_APP });
   await solo.robot.start({ lang: "fr", players: [], texts: fr, solo: true, voicePlay: true });
   const soloPersona = solo.app.calls.find(([m]) => m === "game.persona")[1].instructions;
-  assert.ok(soloPersona.includes(fr.soloRule) && soloPersona.trimEnd().endsWith(fr.voicePlay), "a child alone, by voice: both rules");
+  assert.ok(soloPersona.includes(fr.soloRule) && soloPersona.trimEnd().endsWith(paragraph), "a child alone, by voice: both rules");
+  assert.match(fr.soloRule, /Tu ne connais pas son prénom et tu ne le lui demandes jamais/, "a lone child's name is never asked");
 
   const keys = setup({ config: VOICE_APP });
   await keys.robot.start({ lang: "fr", players: [], texts: fr, voicePlay: false });
@@ -307,6 +324,20 @@ test("voice play: each game.action gets the page's verdict at once, ok or the re
   app.notify("game.action", { id: "a3", type: "shake" });
   await pause(20);
   assert.deepEqual(results(app).at(-1), { id: "a3", ok: false, reason: "error" });
+});
+
+test("voice play: a page that is not waiting for a child answers nothing at all", async () => {
+  const { app, robot } = setup({ config: VOICE_APP });
+  let waiting = false;
+  robot.onAction(() => (waiting ? "ok" : null));
+  await robot.start({ lang: "fr", players: [], texts: fr, voicePlay: true });
+  app.notify("game.action", { id: "i1", type: "pour", potion: "bleu" });
+  await pause(20);
+  assert.deepEqual(results(app), [], "silent: the page being played answers instead");
+  waiting = true;
+  app.notify("game.action", { id: "i2", type: "pour", potion: "bleu" });
+  await pause(20);
+  assert.deepEqual(results(app), [{ id: "i2", ok: true }]);
 });
 
 test("voice play: a page that did not turn it on ignores game.action (another page, keys)", async () => {

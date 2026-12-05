@@ -31,10 +31,14 @@ export function playerNames(players) {
 
 /**
  * The instructions for voice play: the pack's `voicePlay` paragraph (docteur.json) appended at the
- * end, so that it comes after, and wins over, the base rules. Unchanged when the pack has none.
+ * end. It lifts one base rule only (no questions); its `{regles}` takes the pack's `voicePlayRules`,
+ * which says so and that every other rule, the safety ones first, still applies. Unchanged when the
+ * pack has no paragraph.
  */
 export function withVoicePlay(instructions, texts) {
-  const paragraph = String(texts?.voicePlay ?? '').trim();
+  const paragraph = String(texts?.voicePlay ?? '')
+    .replace('{regles}', () => String(texts?.voicePlayRules ?? '').trim())
+    .trim();
   if (!paragraph) return instructions;
   return `${String(instructions).trimEnd()}\n\n${paragraph}\n`;
 }

@@ -24,3 +24,17 @@ test("the players panel gives names only when every player has one", () => {
   assert.deepEqual(playerNames([]), []);
   assert.deepEqual(playerNames(null), []);
 });
+
+test("a lone child without a name: never numbered, and his name is never asked, in every language", async () => {
+  const { withVoicePlay } = await import("../web/persona.js");
+  for (const lang of ["fr", "en", "es", "de", "pt"]) {
+    const pack = (name) => readFileSync(new URL(`../content/${lang}/${name}`, import.meta.url), "utf8");
+    const texts = JSON.parse(pack("docteur.json"));
+    const solo = personaInstructions({ instructions: pack("instructions.txt"), texts }, [], { solo: true });
+    assert.ok(solo.includes(texts.soloRule), lang);
+    assert.ok(!solo.includes(texts.numberedRule), `${lang}: the numbered line is replaced`);
+    // By voice the paragraph comes last, with its sentence about the other rules in place.
+    const voice = withVoicePlay(solo, texts);
+    assert.ok(voice.includes(texts.voicePlayRules) && !voice.includes("{regles}"), lang);
+  }
+});
