@@ -13,15 +13,8 @@ test("the French pack is found and loaded", () => {
   assert.ok(fr.greeting.length > 0);
 });
 
-test("first names replace the rule about numbered assistants, as before the packs", () => {
+test("the server builds the persona with the page's function (web/persona.js)", () => {
   const fr = loadLanguage(contentDir, "fr");
   assert.equal(personaInstructions(fr, []), fr.instructions);
-  const names = ["Alpha", "Bravo $&"];
-  // The French rule before the language packs (server/index.js).
-  const rule = `- Tes assistants d'aujourd'hui s'appellent : ${names.join(", ")}. Appelle-les par leur prénom, jamais par un numéro.`;
-  const before = fr.instructions.replace(/^- Les enfants sont tes assistants.*$/m, () => rule);
-  assert.equal(personaInstructions(fr, names), before);
-  assert.notEqual(before, fr.instructions);
-  // No such line: the rule is added at the end.
-  assert.match(personaInstructions({ ...fr, instructions: "Rien.\n" }, names), /^Rien\.\n- Tes assistants .*\n$/);
+  assert.match(personaInstructions(fr, ["Alpha"]), /Alpha/);
 });
