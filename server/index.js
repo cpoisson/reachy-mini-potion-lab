@@ -50,6 +50,8 @@ function docteurBridge() {
   return createDocteurBridge({
     rpc: createRpc({ url: rpcUrl }),
     robot,
+    // Which side of the robot the screen is on, from the robot's point of view.
+    screenSide: process.env.SCREEN_SIDE === "right" ? "right" : "left",
     persona: {
       name: "docteur_zinzibus_labo",
       instructions: personaInstructions(),

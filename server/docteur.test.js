@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composeEvent, composeGesture, createDocteurBridge, isSilent } from "./docteur.js";
+import { composeEvent, composeGesture, composeLook, createDocteurBridge, isSilent } from "./docteur.js";
 
 const quiet = { info() {}, warn() {} };
 const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g" };
@@ -143,4 +143,33 @@ test("a gesture is its own message, sent before the line, once the tool has run"
   const late = createDocteurBridge({ rpc: fakeRpc(), robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
   await late.start();
   await late.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
+});
+
+test("composeLook: towards the screen, away from it, back to the children", () => {
+  assert.match(composeLook({ where: "screen" }), /Ne dis rien.*move_head.*« left »/);
+  assert.match(composeLook({ where: "away" }), /« right »/);
+  assert.match(composeLook({ where: "front" }), /« front »/);
+  assert.match(composeLook({ where: "screen", screenSide: "right" }), /« right »/);
+  assert.match(composeLook({ where: "away", screenSide: "right" }), /« left »/);
+  assert.equal(composeLook({ where: "up" }), null);
+});
+
+test("a head turn is its own message; a line waits for it and is never cut by one", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 200 } });
+  await bridge.start();
+  const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
+
+  assert.deepEqual(bridge.look("screen"), { ok: true });
+  const saying = bridge.say("Pas mal.", { category: "good_pour" });
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(said().length, 1, "the line waits for the head turn");
+  assert.match(said()[0], /move_head/);
+  // A turn asked while a line is being said is dropped.
+  assert.deepEqual(bridge.look("away"), { ok: false });
+  rpc.emit("conversation.activity", { reason: "tool_result_ready" });
+  await saying;
+  assert.equal(said().length, 2);
+  assert.match(said()[1], /Idée : Pas mal\.$/);
+  assert.deepEqual(bridge.look("nowhere"), { ok: false });
 });

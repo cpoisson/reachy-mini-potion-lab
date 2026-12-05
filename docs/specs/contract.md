@@ -134,6 +134,11 @@ Avec le Docteur :
   arrive quand il a fini de parler, avec `durationMs: 0` et `transcript` (ce qu'il a dit).
 - Les lignes d'information (recette, tour, touches) lui sont données « à annoncer » ; les autres
   sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
+- `POST /api/look` `{ where }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
+  `move_head`, dans un message à part qui ne coupe jamais une réplique. La page l'envoie quand la
+  fiole est secouée (vers l'écran, une fois sur quatre à l'opposé), à une explosion (à l'opposé),
+  puis de face après sa réplique. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
+  robot se trouve l'écran.
 - `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
 - Les gestes passent par ses propres outils. `POST /api/say` accepte `gesture` (un mouvement de
   `emotions.json`) : aux moments forts (réaction, explosion, accueil, au revoir, record,

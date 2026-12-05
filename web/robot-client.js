@@ -97,3 +97,12 @@ export async function mic(on) {
     return { ok: false, muted: true };
   }
 }
+
+// Head turn: "screen", "away" or "front" (Docteur voice only). Never waited for.
+export async function look(where) {
+  try {
+    return await post("/api/look", { where });
+  } catch {
+    return { ok: false };
+  }
+}

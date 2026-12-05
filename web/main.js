@@ -232,6 +232,23 @@ async function main() {
   labForEngine.setPrompt = (kind) => lab.setPrompt(kind === 'next' ? 'shake' : kind);
   // With the Docteur, a gesture travels with the line that follows it.
   let pendingGesture = null;
+  // He faces the children, except at key moments: he watches the screen when the flask is
+  // shaken (now and then he turns away instead), and turns away from an explosion.
+  let turned = false;
+  const turn = (where) => {
+    if (!docteur) return;
+    turned = where !== 'front';
+    robot.look(where);
+  };
+  labForEngine.shake = () => {
+    turn(Math.random() < 0.25 ? 'away' : 'screen');
+    return lab.shake();
+  };
+  labForEngine.react = (effect) => {
+    if (effect === 'explosion') turn('away');
+    return lab.react(effect);
+  };
+  const FACE_AGAIN_AFTER = new Set(['reaction', 'forbidden_hit', 'memory_fail']);
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
@@ -255,6 +272,7 @@ async function main() {
       if (!docteur) lab.setSubtitle(text);
       try {
         await robot.say(text, meta);
+        if (turned && FACE_AGAIN_AFTER.has(meta.category)) turn('front');
       } catch (error) {
         console.warn('say failed', error);
       } finally {
