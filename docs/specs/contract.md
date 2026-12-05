@@ -144,8 +144,8 @@ Avec le Docteur :
   `emotions.json`) : aux moments forts (réaction, explosion, accueil, au revoir, record,
   découverte), le serveur envoie d'abord un message « fais seulement ce geste, sans parler »,
   puis la réplique une fois l'outil lancé (environ 0,5 s de plus). Ne jamais demander un geste
-  dans le message de la réplique : il fait le geste et se tait. `POST /api/emote` ne fait rien :
-  un mouvement lancé par le daemon pendant que l'application tourne est presque annulé.
+  dans le message de la réplique : il fait le geste et se tait. `POST /api/emote` envoie un geste seul,
+  silencieux, par le même moyen (écran d'accueil) ; il est ignoré pendant que le Docteur parle.
 - À l'arrêt du serveur, l'application reste lancée sur le robot, micro rouvert.
 
 ## Route B : le labo à l'écran
@@ -233,7 +233,9 @@ Modes :
 
 **Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`) et
 fait parler Reachy en boucle avec la catégorie `title` de `lines.json` (il se présente et raconte
-les bêtises de son labo), une réplique toutes les cinq secondes environ, jusqu'à la grande barre.
+les bêtises de son labo), une réplique courte environ toutes les trente secondes, jusqu'à la grande barre. Entre deux
+répliques il patiente en silence, avec un petit geste à mi-chemin (`POST /api/emote`, ou un regard
+vers l'écran).
 La touche le coupe aussitôt et le moteur démarre au menu, sans la réplique `welcome`
 (`settings.skipWelcome`).
 
