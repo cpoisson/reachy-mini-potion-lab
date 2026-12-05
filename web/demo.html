@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Labo — démo</title>
+  <link rel="stylesheet" href="styles/lab.css" data-lab-css>
+  <style>
+    /* Demo-only legend: never part of the game screen. */
+    .demo-legend {
+      position: fixed; right: 10px; bottom: 10px; z-index: 10;
+      font: 12px/1.45 ui-monospace, Menlo, monospace; color: #eee;
+      background: rgba(0, 0, 0, 0.72); border: 1px solid #555; border-radius: 6px;
+      padding: 8px 12px; max-width: 360px; pointer-events: none; white-space: pre;
+    }
+    .demo-legend b { color: #ffd84a; }
+    .demo-legend .log { color: #9f9; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main id="lab"></main>
+  <div class="demo-legend" id="legend"></div>
+  <script type="module">
+    import { createLab, EFFECT_IDS } from "./ui/lab.js";
+
+    async function loadJson(name) {
+      for (const url of [`/content/${name}`, `../content/${name}`]) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch { /* try the next path */ }
+      }
+      return null;
+    }
+
+    const potionsFile = await loadJson("potions.json");
+    if (!potionsFile) throw new Error("content/potions.json not found");
+    const reactionsFile = await loadJson("reactions.json");
+    const reactions = reactionsFile?.reactions ?? EFFECT_IDS.map((id) => ({ id, name: `Réaction ${id}`, effect: id }));
+
+    const lab = createLab(document.getElementById("lab"), {
+      potions: potionsFile.potions,
+      mixes: potionsFile.mixes,
+      reactions,
+    });
+    window.lab = lab;
+
+    const potions = potionsFile.potions;
+    const byKey = new Map(potions.map((p) => [p.key, p.id]));
+    const EFFECT_KEYS = "azetyuipqsdfg";
+    const effectByKey = new Map([...EFFECT_KEYS].map((k, i) => [k, EFFECT_IDS[i]]));
+    const MODES = [
+      { key: "1", id: "recette", label: "Recette", hint: "Suis la recette du professeur" },
+      { key: "2", id: "piege", label: "Piège", hint: "Attention à la potion interdite" },
+      { key: "3", id: "memoire", label: "Mémoire", hint: "Refais la suite de couleurs" },
+      { key: "4", id: "libre", label: "Libre", hint: "Invente ta propre potion" },
+    ];
+    const ids = potions.map((p) => p.id);
+    const OBJECTIVES = [
+      { steps: ["bleu", "jaune"], done: 0, forbidden: [], hidden: false },
+      { steps: ["bleu", "jaune", "rouge"], done: 1, forbidden: [], hidden: false },
+      { steps: ["rouge", "vert", "bleu", "orange"], done: 2, forbidden: ["mauve"], hidden: false },
+      { steps: ["vert", "mauve", "jaune", "bleu", "rouge", "orange"], done: 2, forbidden: [], hidden: true },
+      { steps: Array.from({ length: 12 }, (_, i) => ids[i % ids.length]), done: 5, forbidden: [], hidden: true },
+      null,
+    ];
+    const SUBTITLES = [
+      "Nom d'une éprouvette ! Mes assistants sont arrivés !",
+      "Assistant numéro deux, verse la potion bleue !",
+      "Magnifique ! Ça devait faire de la pluie, et ça fait un arc-en-ciel ! Par ma blouse blanche, quelle couleur, bravo mes génies !",
+      null,
+    ];
+    let lastPotion = ids[0], obj = -1, sub = -1, mode = -1, turn = 0, record = 0, found = 0, prompt = 0, menu = false, robot = 0;
+    const log = [];
+
+    function track(name, promise) {
+      const t0 = performance.now();
+      Promise.resolve(promise).then(() => {
+        log.unshift(`${name} resolved ${Math.round(performance.now() - t0)} ms`);
+        log.length = Math.min(log.length, 5);
+        render();
+      });
+    }
+
+    async function chaos() {
+      const calls = [
+        () => track("pour", lab.pour(ids[(Math.random() * 6) | 0])),
+        () => track("react", lab.react(EFFECT_IDS[(Math.random() * EFFECT_IDS.length) | 0])),
+        () => track("shake", lab.shake()),
+        () => track("celebrate", lab.celebrate()),
+        () => lab.flashPotion(ids[(Math.random() * 6) | 0], ["hint", "ok", "bad"][(Math.random() * 3) | 0]),
+        () => track("reset", lab.reset()),
+        () => lab.setObjective(OBJECTIVES[(Math.random() * OBJECTIVES.length) | 0]),
+        () => lab.setTurn(1 + ((Math.random() * 5) | 0)),
+        () => lab.setPrompt(["shake", "next", null][(Math.random() * 3) | 0]),
+        () => lab.react("nope"),
+        () => lab.pour("nope"),
+        () => lab.setObjective({}),
+        () => lab.setGrimoire({}),
+      ];
+      for (let i = 0; i < 40; i++) {
+        calls[(Math.random() * calls.length) | 0]();
+        await new Promise((r) => setTimeout(r, Math.random() * 90));
+      }
+      track("final reset", lab.reset());
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key;
+      const lower = k.length === 1 ? k.toLowerCase() : k;
+      if (byKey.has(lower)) {
+        lastPotion = byKey.get(lower);
+        if (e.shiftKey) lab.flashPotion(lastPotion, "hint");
+        else track(`pour ${lastPotion}`, lab.pour(lastPotion));
+      } else if (effectByKey.has(lower)) {
+        const id = effectByKey.get(lower);
+        track(`react ${id}`, lab.react(id));
+      } else if (k === " ") track("shake", lab.shake());
+      else if (lower === "k") lab.flashPotion(lastPotion, "ok");
+      else if (lower === "l") lab.flashPotion(lastPotion, "bad");
+      else if (lower === "c") track("celebrate", lab.celebrate());
+      else if (lower === "x") track("reset", lab.reset());
+      else if (lower === "n") lab.setObjective(OBJECTIVES[(obj = (obj + 1) % OBJECTIVES.length)]);
+      else if (k >= "0" && k <= "5") lab.setTurn(k === "0" ? null : Number(k));
+      else if (k === "Enter") lab.setPrompt([null, "shake", "next"][(prompt = (prompt + 1) % 3)]);
+      else if (k === "Tab") lab.setSubtitle(SUBTITLES[(sub = (sub + 1) % SUBTITLES.length)]);
+      else if (lower === "w") {
+        found = (found + 1) % (reactions.length + 2);
+        lab.setGrimoire(found > reactions.length ? null : { discovered: reactions.slice(0, found).map((r) => r.id), total: reactions.length });
+      } else if (k === "ArrowUp") lab.setRecord(++record);
+      else if (k === "ArrowDown") lab.setRecord((record = Math.max(0, record - 1)) || null);
+      else if (k === "ArrowRight" || k === "ArrowLeft") {
+        mode = (mode + (k === "ArrowRight" ? 1 : MODES.length)) % (MODES.length + 1);
+        lab.setMode(MODES[mode] ?? null);
+      } else if (k === "Escape") lab.showMenu((menu = !menu) ? MODES : null);
+      else if (k === "Home") lab.setRobotStatus(["live", "mock", null][(robot = (robot + 1) % 3)]);
+      else if (k === "Backspace" || k === "Delete") chaos();
+      else if (lower === "h") legend.hidden = !legend.hidden;
+      else return;
+      e.preventDefault();
+      render();
+    });
+
+    const legend = document.getElementById("legend");
+    let fps = 0, frames = 0, since = performance.now();
+    (function loop(now) {
+      frames++;
+      if (now - since >= 1000) {
+        fps = Math.round((frames * 1000) / (now - since));
+        frames = 0;
+        since = now;
+        render();
+      }
+      requestAnimationFrame(loop);
+    })(performance.now());
+
+    function render() {
+      const fx = [...EFFECT_KEYS].map((k, i) => `${k}=${EFFECT_IDS[i]}`);
+      legend.innerHTML =
+        `<b>Démo du labo</b>  ${fps} fps   (h : masquer)\n` +
+        `<b>b j v r o m</b>  verser   <b>Maj+lettre</b>  hint\n` +
+        `<b>k</b> / <b>l</b>  ok / bad (dernière potion)\n` +
+        `<b>Espace</b> secouer  <b>c</b> fête  <b>x</b> reset\n` +
+        `${fx.slice(0, 5).join(" ")}\n${fx.slice(5, 10).join(" ")}\n${fx.slice(10).join(" ")}\n` +
+        `<b>n</b> consigne  <b>1-5/0</b> assistant  <b>Entrée</b> prompt\n` +
+        `<b>Tab</b> sous-titre  <b>w</b> grimoire  <b>↑↓</b> record\n` +
+        `<b>←→</b> mode  <b>Échap</b> menu  <b>Début</b> pastille robot\n` +
+        `<b>Retour arrière</b> chaos (40 appels au hasard)\n` +
+        `<span class="log">${log.join("\n")}</span>`;
+    }
+    render();
+  </script>
+</body>
+</html>
