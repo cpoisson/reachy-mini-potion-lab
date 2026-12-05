@@ -975,3 +975,4 @@ html, body {
 .players-actions { display: flex; justify-content: flex-end; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 2.8); }
 .players-btn { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); }
 .players-btn--ok { background: linear-gradient(#ffe680, #ffc93c); border-color: #b98a12; }
+.players-btn--forget { margin-right: auto; }

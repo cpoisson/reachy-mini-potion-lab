@@ -369,7 +369,8 @@ export function createDocteurVoice({
 
     // Opens the microphone for one child's answer, closes it as soon as the child has finished (so
     // nobody talks over the reply), and resolves once the Docteur has answered. `heard` is false
-    // when nobody spoke within `timeoutMs`. What the child said never leaves the robot's app.
+    // when nobody spoke within `timeoutMs`. What the child says is sent, by the robot's app, to its
+    // cloud voice service, which answers; the game writes none of it anywhere.
     async listen({ timeoutMs = t.listenMs } = {}) {
       const answer = { heard: false, robot: robotState(), voice: "docteur" };
       if (!ready) return answer;

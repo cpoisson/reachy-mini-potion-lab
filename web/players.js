@@ -1,14 +1,31 @@
-// The players: how many, and a name or nickname for each. Kept in this browser only
-// (localStorage): nothing is sent to the server, nothing can end up in the repository.
+// The players: how many, and a name or nickname for each. Kept in this browser (localStorage), never
+// in the repository. With the Docteur voice the names are sent to the robot and, through it, to its
+// cloud voice service: in the persona (inside the Reachy Mini app) and in the lines that call a child.
 
 const KEY = 'savant-fou:players';
 export const MAX_PLAYERS = 12;
 const MAX_NAME = 20;
 
+/**
+ * One name as the Docteur may hear it: letters of any script (with their accents), spaces, apostrophes
+ * and hyphens only, spaces collapsed, 20 characters at most. A name is only a name: nothing typed
+ * here can read as a sentence or an instruction to him.
+ */
+export function cleanName(name) {
+  return String(name ?? '')
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .replace(/[^\p{L}\p{M} '’-]/gu, '')
+    .replace(/ +/g, ' ')
+    .trim()
+    .slice(0, MAX_NAME)
+    .trim();
+}
+
 /** A clean list of 1 to 12 names; an empty name means « Assistant n ». Null when the list is unusable. */
 export function normalizePlayers(list) {
   if (!Array.isArray(list) || list.length < 1) return null;
-  return list.slice(0, MAX_PLAYERS).map((name) => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim());
+  return list.slice(0, MAX_PLAYERS).map(cleanName);
 }
 
 /** Same names, for another number of players: cut, or completed with empty names. */
@@ -36,11 +53,21 @@ export function savePlayers(list, storage = globalThis.localStorage) {
   return clean;
 }
 
+/** Forgets the players kept in this browser. */
+export function forgetPlayers(storage = globalThis.localStorage) {
+  try {
+    storage.removeItem(KEY);
+  } catch {
+    // Nothing kept, nothing to forget.
+  }
+}
+
 export const playersPanelOpen = () => Boolean(document.querySelector('.players-panel'));
 
 /**
  * Opens the panel over the page. Resolves with `{ players, lang }` when validated (Entrée or the
- * button), or null when cancelled (Échap or the button). `texts`: the pack's screen texts;
+ * button), `{ forget: true }` when the players are to be forgotten (the button), or null when
+ * cancelled (Échap or the button). `texts`: the pack's screen texts;
  * with more than one language in `langs`, the panel also offers the language (`lang`: the current one).
  */
 export function openPlayersPanel(current, { texts = {}, langs = [], lang = null } = {}) {
@@ -71,11 +98,13 @@ export function openPlayersPanel(current, { texts = {}, langs = [], lang = null 
   const languageRow = el('label', 'players-row');
   languageRow.append(el('span', 'players-label', texts.language), language);
   const actions = el('div', 'players-actions');
+  const forget = el('button', 'players-btn players-btn--forget', texts.playersForget);
+  forget.type = 'button';
   const cancel = el('button', 'players-btn', texts.cancel);
   cancel.type = 'button';
   const ok = el('button', 'players-btn players-btn--ok', texts.ok);
   ok.type = 'submit';
-  actions.append(cancel, ok);
+  actions.append(forget, cancel, ok);
   box.append(
     el('h2', 'players-title', texts.playersTitle),
     row,
@@ -118,6 +147,7 @@ export function openPlayersPanel(current, { texts = {}, langs = [], lang = null 
       close({ players: normalizePlayers(read()), lang: language.value || lang });
     });
     cancel.addEventListener('click', () => close(null));
+    forget.addEventListener('click', () => close({ forget: true }));
     panel.addEventListener('keydown', (event) => {
       event.stopPropagation(); // typing a name must not pour a potion or start the game
       if (event.key === 'Escape') {

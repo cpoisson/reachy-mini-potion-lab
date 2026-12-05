@@ -13,7 +13,8 @@
     "players": "jugadores",
     "playersTitle": "Los jugadores",
     "playersCount": "¿Cuántos jugadores?",
-    "playersNote": "Un nombre o apodo por jugador, o nada. Se quedan en este equipo.",
+    "playersNote": "Un nombre o apodo por jugador, o nada. Se guardan en este navegador y se envían al robot y a su servicio de voz durante la partida.",
+    "playersForget": "Olvidar a los jugadores",
     "language": "Idioma",
     "cancel": "Cancelar (Esc)",
     "ok": "Aceptar (Enter)"

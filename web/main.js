@@ -5,7 +5,7 @@ import { runGame } from './engine/game.js';
 import { numberWords } from './engine/words.js';
 import { loadContent } from './content.js';
 import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
-import { loadPlayers, savePlayers, openPlayersPanel, playersPanelOpen } from './players.js';
+import { loadPlayers, savePlayers, forgetPlayers, openPlayersPanel, playersPanelOpen } from './players.js';
 import * as apiRobot from './robot-client.js';
 import { chooseRobot } from './robot-mode.js';
 
@@ -240,6 +240,12 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
         robot.stop().catch(() => {});
         const next = await openPlayersPanel(players(), { texts: screen, ...languages });
         if (!next) return;
+        // Forgotten: the page starts again without them, on this title screen.
+        if (next.forget) {
+          forgetPlayers();
+          location.reload();
+          return;
+        }
         // Another language: the page starts again in it (?lang=, remembered in this browser).
         if (next.lang && next.lang !== languages.lang) {
           savePlayers(next.players);
@@ -352,6 +358,8 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
 
 async function main() {
   robot = await chooseRobot().catch(() => apiRobot);
+  // The page is closed or left: the robot's microphone must not stay open behind it.
+  window.addEventListener('pagehide', () => robot.muteOnLeave?.());
   const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
   const lang = chooseLanguage(config);
   // The server follows the page: the Docteur's situations and persona, the Mac voice.

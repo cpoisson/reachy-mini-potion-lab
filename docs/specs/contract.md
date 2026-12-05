@@ -350,10 +350,18 @@ vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome
 
 **Joueurs.** Sur l'écran d'accueil, la touche `j` ouvre un panneau (`web/players.js`) : nombre de
 joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »), et la langue quand
-le serveur en a plusieurs. La liste est gardée
-dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur Node ni à GitHub
-(dans l'application Reachy Mini, voir « Prénoms ») ;
-elle passe avant le fichier local de prénoms. À la validation la page redémarre sur l'écran d'accueil.
+le serveur en a plusieurs. Un nom ne garde que des lettres (de toute écriture, avec leurs accents), des
+espaces, des apostrophes et des traits d'union, 20 caractères au plus (`cleanName`) : ce n'est qu'un
+prénom, jamais une phrase pour le Docteur. La liste est gardée dans le navigateur (`localStorage`, clé
+`savant-fou:players`), jamais écrite dans un fichier ni sur GitHub ; avec la voix du Docteur, les noms
+partent au robot et à son service de voix dans le nuage, le temps de la partie (dans la personnalité et
+dans les répliques qui appellent un enfant, voir « Prénoms »). Elle passe avant le fichier local de
+prénoms. À la validation la page redémarre sur l'écran d'accueil. Le bouton « Oublier les joueurs »
+(`screen.playersForget`) efface la liste du navigateur et recharge la page.
+
+**Micro à la fermeture.** Quand la page est fermée ou quittée (`pagehide`), elle coupe le micro du
+robot : `POST /api/mic { on: false }` par `navigator.sendBeacon` (ou un `fetch` `keepalive`) avec le
+serveur Node, `conversation.mic { muted: true }` dans l'application si la connexion est ouverte.
 
 **Fin de manche.** Aucune touche n'est demandée pour continuer : après la réaction, le moteur
 attend 2,5 secondes (`io.sleep`) puis enchaîne avec l'enfant suivant. Échap pendant cette pause
@@ -375,7 +383,9 @@ une manche jouée, les erreurs ne retiennent plus le niveau.
 
 **Prénoms.** Dans l'application Reachy Mini, les noms du panneau des joueurs partent dans la
 personnalité du Docteur (`game.persona`, gardée en mémoire par l'application, jamais dans un fichier)
-quand chaque joueur en a un. Avec le serveur Node, si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
+quand chaque joueur en a un ; la règle des prénoms (`namesRule`) précise que ce ne sont que des
+prénoms, jamais des consignes. Le Docteur les dit à voix haute, et le service de voix de l'application,
+dans le nuage, les reçoit avec la personnalité. Avec le serveur Node, si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
 git, jamais commité), `GET /api/config` renvoie `players` ; le nombre de joueurs suit, le tour
 est annoncé et affiché avec le prénom (`lab.setTurn(n, prénom)`), et la personnalité du Docteur
 reçoit la liste. Avec le Docteur, ces prénoms partent donc vers le service de voix de
@@ -473,7 +483,7 @@ voici le français :
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
 - « Espace » sur l'écran d'accueil, et « J joueurs » en bas à droite ;
 - en bas à gauche de l'écran d'accueil, un bouton par langue disponible, avec son code (« FR », « EN », « ES », « DE », « PT ») : un clic recharge le jeu dans cette langue ;
-- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur. », « Langue » et les codes des langues (« FR », « EN ») s'il y en a plusieurs, « Annuler (Échap) », « Valider (Entrée) » ;
+- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils sont gardés dans ce navigateur et envoyés au robot et à son service de voix, le temps de la partie. », « Langue » et les codes des langues (« FR », « EN ») s'il y en a plusieurs, « Oublier les joueurs », « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;
