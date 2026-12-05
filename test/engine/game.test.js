@@ -387,53 +387,50 @@ test("idle: one reminder per idleMs, never faster", T, async () => {
   assert.ok(waits.every((e) => e.args[0] === 20000));
 });
 
-test("idle while waiting for Entrée uses the next_team line", T, async () => {
-  const f = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, WAIT(25000), NEXT] });
-  assert.equal(f.cats().filter((c) => c === "next_team").length, 1);
-  assert.equal(f.cats().filter((c) => c === "idle").length, 0);
+test("the end of a round asks for no key: a short pause, then the next child", T, async () => {
+  const f = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, P("rouge")] });
+  assert.equal(f.cats().includes("next_team"), false);
+  assert.equal(prompts(f).includes("next"), false);
+  assert.ok(f.log.some((e) => e.name === "sleep" && e.args[0] >= 2000));
+  assert.deepEqual(inviteLines(f), ["libre_invite un", "libre_invite deux"]);
+  assert.deepEqual(pours(f), ["bleu", "jaune", "rouge"]);
 });
 
 test("inputs during speech and animation are dropped, not queued", T, async () => {
   const f = await play({
     noise: [
       { on: "say", match: /^intro r01/, inputs: [P("vert"), P("bleu"), P("bleu")] },
-      { on: "lab.react", inputs: [NEXT, NEXT] },
+      { on: "lab.react", inputs: [NEXT, P("rouge")] },
     ],
-    script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, WAIT(25000), NEXT],
+    script: [MODE("1"), P("bleu"), P("jaune"), SHAKE],
   });
   assert.deepEqual(pours(f), ["bleu", "jaune"]);
   assert.equal(f.cats().includes("wrong_pour"), false);
-  // the Entrée pressed during the reaction did not count: the wait went idle
-  assert.equal(f.cats().filter((c) => c === "next_team").length, 1);
   // the engine drained with timeoutMs 0 before each real wait
   assert.ok(f.log.some((e) => e.name === "nextInput" && e.args[0] === 0));
 });
 
-test("the space bar continues at the end of a round exactly like Entrée, in every mode", T, async () => {
-  const keys = { next: NEXT, shake: SHAKE };
+test("rounds chain by themselves in every mode", T, async () => {
   const runs = {
-    recette: (k) => [MODE("1"), P("bleu"), P("jaune"), SHAKE, k, P("bleu")],
-    piege: (k) => [MODE("2"), P("bleu"), P("rouge"), k, P("bleu")],
-    memoire: (k) => [MODE("3"), P("bleu"), k, P("bleu")],
-    libre: (k) => [MODE("4"), P("bleu"), P("jaune"), SHAKE, k, P("bleu")],
+    recette: [MODE("1"), P("bleu"), P("jaune"), SHAKE, P("bleu")],
+    piege: [MODE("2"), P("bleu"), P("rouge"), P("bleu")],
+    memoire: [MODE("3"), P("bleu"), P("rouge")],
+    libre: [MODE("4"), P("bleu"), P("jaune"), SHAKE, P("bleu")],
   };
   for (const [mode, script] of Object.entries(runs)) {
-    const withEnter = await play({ script: script(keys.next) });
-    const withSpace = await play({ script: script(keys.shake) });
-    assert.deepEqual(withSpace.trace(), withEnter.trace(), mode);
-    assert.equal(withSpace.labCalls("reset").length >= 1, true, mode);
-    assert.deepEqual(prompts(withSpace).slice(-2), ["next", null], mode);
+    const f = await play({ script });
+    assert.equal(f.labCalls("reset").length >= 1, true, mode);
+    assert.equal(prompts(f).includes("next"), false, mode);
+    assert.equal(f.cats().includes("next_team"), false, mode);
   }
 });
 
-test("a space bar pressed during the reaction animation is dropped, it cannot also continue", T, async () => {
+test("a space bar pressed during the reaction animation is dropped, it shakes nothing later", T, async () => {
   const f = await play({
     noise: [{ on: "lab.react", inputs: [SHAKE, SHAKE] }],
-    script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, WAIT(25000), SHAKE],
+    script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, P("bleu")],
   });
   assert.equal(f.labCalls("shake").length, 1);
-  // the presses during the animation did not continue: the wait went idle once, then the real press worked
-  assert.equal(f.cats().filter((c) => c === "next_team").length, 1);
   assert.equal(f.labCalls("reset").length >= 1, true);
 });
 
@@ -540,14 +537,14 @@ test("chaos: 2000 random key presses, bursts and silences never crash or hang th
 
 const prompts = (f) => f.labCalls("setPrompt").map((a) => a[0]);
 
-test("prompts: shake while waiting for Espace, next while waiting for Entrée, cleared on receipt", T, async () => {
-  const f = await play({ script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, NEXT] });
-  assert.deepEqual(prompts(f).slice(0, 4), ["shake", null, "next", null]);
+test("prompts: shake while waiting for Espace, cleared on receipt", T, async () => {
+  const f = await play({ script: [MODE("1"), P("bleu"), P("jaune"), SHAKE] });
+  assert.deepEqual(prompts(f), ["shake", null]);
   const t = f.trace();
   assert.ok(t.indexOf("lab.setPrompt") < t.indexOf("lab.shake"));
   // idle reminder keeps the prompt up, it is cleared once only
-  const g = await play({ script: [MODE("1"), P("bleu"), P("jaune"), WAIT(25000), SHAKE, NEXT] });
-  assert.deepEqual(prompts(g).slice(0, 4), ["shake", null, "next", null]);
+  const g = await play({ script: [MODE("1"), P("bleu"), P("jaune"), WAIT(25000), SHAKE] });
+  assert.deepEqual(prompts(g), ["shake", null]);
 });
 
 test("prompts: cleared when the wait is abandoned by menu or abort", T, async () => {
@@ -555,15 +552,23 @@ test("prompts: cleared when the wait is abandoned by menu or abort", T, async ()
   assert.deepEqual(prompts(m), ["shake", null]);
   const a = await play({ script: [MODE("1"), P("bleu"), P("jaune"), ABORT] });
   assert.deepEqual(prompts(a), ["shake", null]);
-  const n = await play({ script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, MENU, ABORT] });
-  assert.deepEqual(prompts(n), ["shake", null, "next", null]);
 });
 
-test("prompts in Libre: shake only once two potions are in; Mémoire failure asks for Entrée", T, async () => {
-  const f = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, NEXT] });
-  assert.deepEqual(prompts(f).slice(0, 4), ["shake", null, "next", null]);
-  const g = await play({ script: [MODE("3"), P("bleu"), NEXT] });
-  assert.deepEqual(prompts(g).slice(0, 2), ["next", null]);
+test("Échap during the pause at the end of a round leaves for the menu", T, async () => {
+  const f = await play({
+    script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, MODE("4")],
+    noise: [{ on: "lab.celebrate", inputs: [MENU] }],
+  });
+  const cats = f.cats();
+  assert.equal(cats[cats.lastIndexOf("menu") + 1], "mode_libre");
+  assert.equal(cats.filter((c) => c === "intro").length, 1); // no second recipe was started
+});
+
+test("prompts in Libre: shake only once two potions are in; no prompt after a Mémoire failure", T, async () => {
+  const f = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE] });
+  assert.deepEqual(prompts(f), ["shake", null]);
+  const g = await play({ script: [MODE("3"), P("bleu"), P("rouge")] });
+  assert.deepEqual(prompts(g), []);
 });
 
 test("record display: shown on entering Mémoire, updated when beaten, cleared on leaving", T, async () => {
@@ -587,47 +592,43 @@ test("Invention is offered on key 5 only when the io can listen", T, async () =>
   assert.deepEqual(withIt.cats().slice(0, 3), ["welcome", "menu", "mode_invention"]);
 });
 
-test("Invention: two ingredients spoken one after the other, then shake and the Docteur's own result", T, async () => {
-  const f = await play({ script: [MODE("5"), SHAKE, SHAKE, SHAKE, NEXT], listens: [true, true] });
+test("Invention: no key to speak; two ingredients, then shake and the Docteur's own result", T, async () => {
+  const f = await play({ script: [MODE("5"), SHAKE], listens: [true, true] });
   const t = f.trace();
   const from = idx(t, "say:mode_invention");
   assert.deepEqual(
     t.slice(from, idx(t, "lab.reset", from)).filter((x) => !/setTurn|setObjective|flashPotion/.test(x)),
     [
       "say:mode_invention", "say:invent_ask",
-      "lab.setPrompt:talk", "lab.setPrompt", "lab.setListening", "listen", "lab.setListening", "lab.pour:rouge",
-      "lab.setPrompt:talk", "lab.setPrompt", "lab.setListening", "listen", "lab.setListening", "lab.pour:vert",
+      "lab.setListening", "listen", "lab.setListening", "lab.pour:rouge",
+      "lab.setListening", "listen", "lab.setListening", "lab.pour:vert",
       "lab.setPrompt:shake", "lab.setPrompt", "lab.shake",
       "lab.react:feu_artifice", "emote:amazed1", "say:invent_result", "lab.celebrate",
-      "lab.setPrompt:next", "lab.setPrompt",
     ],
   );
+  assert.equal(prompts(f).includes("talk"), false);
   assert.equal(f.cats().includes("invent_nothing"), false);
   assert.equal(f.cats().includes("reaction"), false); // the result is his, not a stock reaction line
 });
 
 test("Invention: nothing heard is asked again once per ingredient, then the round goes on anyway", T, async () => {
-  const f = await play({ script: [MODE("5"), SHAKE, SHAKE, SHAKE, SHAKE, NEXT], listens: [false, false, true] });
+  const f = await play({ script: [MODE("5"), SHAKE], listens: [false, false, true] });
   assert.equal(f.cats().filter((c) => c === "invent_nothing").length, 1); // not after the last try
-  assert.equal(f.log.filter((e) => e.name === "listen").length, 3);
-  assert.equal(f.labCalls("pour").length, 2);
+  assert.equal(f.log.filter((e) => e.name === "listen").length >= 3, true);
+  assert.equal(f.labCalls("pour").length >= 2, true);
   assert.notEqual(f.labCalls("pour")[0][0], f.labCalls("pour")[1][0]);
   assert.equal(f.labCalls("react").length, 1);
 });
 
 test("Invention: one child per round, and a failing microphone never blocks the game", T, async () => {
-  const f = await play({
-    script: [MODE("5"), SHAKE, SHAKE, SHAKE, SHAKE, NEXT, SHAKE, SHAKE, SHAKE, NEXT, SHAKE],
-    listens: ["throw", true, true, true, true, true],
-  });
+  const f = await play({ script: [MODE("5"), SHAKE, SHAKE], listens: ["throw", true, true, true, true, true, true] });
   const shown = [];
   let current = null;
   for (const e of f.log) {
     if (e.name === "lab.setTurn") current = e.args[0];
     if (e.name === "listen") shown.push(current);
   }
-  assert.deepEqual(shown, [1, 1, 1, 2, 2, 3]);
-  assert.equal(f.cats().filter((c) => c === "invent_ask").length, 3);
+  assert.deepEqual(shown.slice(0, 5), [1, 1, 1, 2, 2]);
   assert.equal(f.cats().includes("turn"), false); // he calls the child inside his question
   const reacts = f.labCalls("react").map((a) => a[0]);
   assert.notEqual(reacts[0], reacts[1]);
