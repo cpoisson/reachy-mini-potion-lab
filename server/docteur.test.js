@@ -50,6 +50,17 @@ test("composeEvent: info lines are announced, flavour lines are ideas", () => {
   assert.equal(composeEvent({ text: "Autre chose." }), "[LABO] À annoncer : Autre chose.");
 });
 
+test("composeEvent: the Piège doubt names both colours and asks him to have the child choose", () => {
+  const event = composeEvent({
+    text: "Je ne sais plus. C'est la potion verte ou la potion rouge ? Choisis pour moi.",
+    category: "piege_doubt",
+    detail: "Les deux potions : la potion verte et la potion rouge",
+  });
+  assert.match(event, /demande à l'assistant de choisir pour toi/);
+  assert.match(event, /Les deux potions : la potion verte et la potion rouge\. À annoncer : Je ne sais plus\./);
+  assert.match(composeEvent({ text: "Je le savais.", category: "piege_relief" }), /Idée : Je le savais\.$/);
+});
+
 test("colour names of the memory game are not spoken", async () => {
   assert.equal(isSilent("color_bleu"), true);
   assert.equal(isSilent("turn"), false);

@@ -17,12 +17,13 @@ const EFFECTS = [
 const FIXED_LINE_CATEGORIES = [
   'title', 'welcome', 'menu', 'mode_recette', 'mode_piege', 'mode_memoire', 'mode_libre',
   'mode_invention', 'invent_ask', 'invent_nothing',
-  'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'memory_watch',
+  'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'piege_doubt', 'piege_relief', 'memory_watch',
   'memory_your_turn', 'memory_fail', 'memory_record', 'libre_invite', 'libre_new',
   'libre_known', 'idle', 'next_team', 'goodbye', 'turn',
 ];
 const SIX_VARIANTS = ['good_pour', 'wrong_pour', 'idle', 'turn'];
-const PLACEHOLDERS = { turn: '{numero}', memory_record: '{record}' };
+const PLACEHOLDERS = { turn: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };
+const QUESTIONS_ALLOWED = ['invent_ask', 'piege_doubt'];
 const MAX_WORDS = 14;
 
 function load(name) {
@@ -189,10 +190,12 @@ for (const recipe of recipes) {
 
   checkSpeech(recipe.intro, `${where} (intro)`);
   if (typeof recipe.intro === 'string') {
-    // The potions must be named in order, using their colour names.
+    // The potions must be named in order, using their colour names. A trap names only the potions
+    // the Docteur is sure of: the last one is a doubt between it and the forbidden one.
     let cursor = 0;
     const lower = recipe.intro.toLowerCase();
-    for (const id of steps) {
+    const sure = isTrap ? steps.slice(0, -1) : steps;
+    for (const id of sure) {
       const at = lower.indexOf(COLOUR_WORD[id] ?? id, cursor);
       if (at === -1) {
         problem(`${where}: l'intro ne nomme pas « ${id} » dans l'ordre des étapes`);
@@ -201,9 +204,10 @@ for (const recipe of recipes) {
       cursor = at + (COLOUR_WORD[id] ?? id).length;
     }
     if (isTrap) {
-      for (const id of forbidden ?? []) {
-        if (!lower.includes(COLOUR_WORD[id] ?? id) || !lower.includes('surtout')) {
-          problem(`${where}: l'intro doit dire clairement de ne pas toucher « ${id} »`);
+      const names = (id) => new RegExp(`(?<!\\p{L})${COLOUR_WORD[id] ?? id}`, 'u').test(lower);
+      for (const id of [steps[steps.length - 1], ...(Array.isArray(forbidden) ? forbidden : [])]) {
+        if (id && !sure.includes(id) && names(id)) {
+          problem(`${where}: l'intro ne doit pas nommer « ${id} », la potion du doute`);
         }
       }
     }
@@ -239,18 +243,19 @@ for (const category of allCategories) {
   if (entry.variants.length < minimum) problem(`${where}: ${entry.variants.length} variantes, il en faut ${minimum}`);
   if (exact !== null && entry.variants.length !== exact) problem(`${where}: ${entry.variants.length} variante(s), il en faut ${exact}`);
 
-  const placeholder = PLACEHOLDERS[category];
+  const placeholders = [PLACEHOLDERS[category] ?? []].flat();
   entry.variants.forEach((text, i) => {
     const itemWhere = `${where} variante ${i + 1}`;
     if (category.startsWith('color_')) {
       checkSpeech(text, itemWhere, { maxWords: MAX_WORDS });
       return;
     }
-    // Only the Invention game opens the microphone: its question is the one Reachy may ask.
-    checkSpeech(text, itemWhere, { maxWords: MAX_WORDS, question: category === 'invent_ask' });
+    // Only two lines may ask a question: the Invention one (the microphone opens for the answer)
+    // and the Piège doubt (the child answers with one of the two potions).
+    checkSpeech(text, itemWhere, { maxWords: MAX_WORDS, question: QUESTIONS_ALLOWED.includes(category) });
     if (category === 'invent_ask' && !/\?\s*$/.test(String(text))) problem(`${itemWhere}: la réplique doit finir par une question`);
-    if (placeholder && !String(text).includes(placeholder)) {
-      problem(`${itemWhere}: placeholder « ${placeholder} » manquant`);
+    for (const placeholder of placeholders) {
+      if (!String(text).includes(placeholder)) problem(`${itemWhere}: placeholder « ${placeholder} » manquant`);
     }
   });
 }

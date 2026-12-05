@@ -22,7 +22,7 @@ export const STORE_KEYS = {
 
 export const MODES = [
   { key: "1", id: "recette", label: "Recette", hint: "Suis la recette" },
-  { key: "2", id: "piege", label: "Piège", hint: "Évite la potion interdite" },
+  { key: "2", id: "piege", label: "Piège", hint: "Devine la bonne potion" },
   { key: "3", id: "memoire", label: "Mémoire", hint: "Retiens la suite" },
   { key: "4", id: "libre", label: "Libre", hint: "Invente tes mélanges" },
   // Offered only when the io can listen to a child (io.listen, the Docteur voice).
@@ -49,6 +49,7 @@ export async function runGame(io, content) {
   const players = Math.max(1, Math.floor(c.settings.players));
   const idleMs = c.settings.idleMs;
   const potionIds = c.potions.map((p) => p.id);
+  const spokenName = new Map(c.potions.map((p) => [p.id, p.spoken ?? p.label ?? p.id]));
   const reactionById = new Map(c.reactions.map((r) => [r.id, r]));
   const fallback = c.reactions.find((r) => r.combo == null);
   const byCombo = new Map(c.reactions.filter((r) => r.combo).map((r) => [comboKey(r.combo), r]));
@@ -94,6 +95,7 @@ export async function runGame(io, content) {
     return text.replace(/\{(\w+)\}/g, (m, key) => {
       if (key === "numero") return numberWords(vars.numero ?? st.turn);
       if (key === "record") return numberWords(vars.record ?? st.record);
+      if (vars[key] != null) return String(vars[key]);
       return m;
     });
   }
@@ -277,7 +279,13 @@ export async function runGame(io, content) {
       lastId = recipe.id;
       const steps = recipe.steps;
       const forbidden = recipe.forbidden ?? [];
-      labNow("setObjective", { steps, done: 0, forbidden, hidden: false });
+      // In Piège the Docteur is sure of every potion but the last: the screen shows a « ? » in its
+      // place and no forbidden potion, and the last one is a gamble (see doubt()).
+      const sure = trap ? steps.slice(0, -1) : steps;
+      const objective = (done) => trap
+        ? { steps: sure, done, forbidden: [], hidden: false, doubt: true }
+        : { steps, done, forbidden, hidden: false };
+      labNow("setObjective", objective(0));
       await sayText(fill(recipe.intro), null);
       await startRoundTurn();
 
@@ -285,22 +293,16 @@ export async function runGame(io, content) {
       let warned = false;
       let boom = false;
       lastPraised = false;
-      while (done < steps.length) {
+      while (done < sure.length) {
         showTurn();
         const { potionId } = await awaitInput(isPotion);
-        if (forbidden.includes(potionId)) {
-          await labWait("pour", potionId);
-          await explode("forbidden_hit");
-          boom = true;
-          break;
-        }
-        if (potionId === steps[done]) {
+        if (potionId === sure[done]) {
           await labWait("pour", potionId);
           lab.flashPotion(potionId, "ok");
           done++;
           warned = false;
-          labNow("setObjective", { steps, done, forbidden, hidden: false });
-          if (done < steps.length) await maybePraise();
+          labNow("setObjective", objective(done));
+          if (done < sure.length) await maybePraise();
         } else {
           // One gentle line per expected potion at most, then the hint.
           lab.flashPotion(potionId, "bad");
@@ -308,9 +310,10 @@ export async function runGame(io, content) {
             warned = true;
             await speak("wrong_pour");
           }
-          lab.flashPotion(steps[done], "hint");
+          lab.flashPotion(sure[done], "hint");
         }
       }
+      if (trap) boom = await doubt(sure, [steps[steps.length - 1], forbidden[0]]);
 
       if (!boom) {
         await speak("ask_shake");
@@ -329,6 +332,37 @@ export async function runGame(io, content) {
       labNow("setObjective", null);
       await labWait("reset");
     }
+  }
+
+  // Piège: the Docteur has forgotten the last potion and hesitates between two, the recipe's
+  // last step and its forbidden potion. Which one explodes is drawn now, 50/50: neither the
+  // recipe nor the screen tells. Both bottles stay marked until the child picks one; any other
+  // potion is refused. Resolves true when the flask exploded.
+  async function doubt(sure, candidates) {
+    const bad = candidates[randInt(2)];
+    labNow("setChoice", candidates);
+    let potionId;
+    try {
+      await speak("piege_doubt", { premiere: spokenName.get(candidates[0]), seconde: spokenName.get(candidates[1]) });
+      showTurn();
+      ({ potionId } = await awaitInput((x) => {
+        if (!isPotion(x)) return false;
+        if (candidates.includes(x.potionId)) return true;
+        lab.flashPotion(x.potionId, "bad");
+        return false;
+      }));
+    } finally {
+      if (!signal.aborted) labNow("setChoice", null); // chosen, or left for the menu
+    }
+    await labWait("pour", potionId);
+    if (potionId === bad) {
+      await explode("forbidden_hit"); // « so it was the other one »
+      return true;
+    }
+    lab.flashPotion(potionId, "ok");
+    labNow("setObjective", { steps: [...sure, potionId], done: sure.length + 1, forbidden: [], hidden: false });
+    await speak("piege_relief");
+    return false;
   }
 
   // ---- Mémoire -------------------------------------------------------------

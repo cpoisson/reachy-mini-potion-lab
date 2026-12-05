@@ -43,6 +43,14 @@ function knownTexts(content) {
   const upTo = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
   texts.push(...fill('turn', 'numero', upTo(1, content.settings.players)));
   texts.push(...fill('memory_record', 'record', upTo(2, 10)));
+  // The doubt of each Piège recipe: its last step or its forbidden potion.
+  const spoken = new Map(content.potions.map((p) => [p.id, p.spoken]));
+  for (const recipe of content.recipes.filter((r) => r.forbidden?.length)) {
+    const [premiere, seconde] = [recipe.steps.at(-1), recipe.forbidden[0]].map((id) => spoken.get(id) ?? id);
+    for (const variant of content.lines.piege_doubt?.variants ?? []) {
+      texts.push(variant.replaceAll('{premiere}', premiere).replaceAll('{seconde}', seconde));
+    }
+  }
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
 }
 
@@ -57,15 +65,16 @@ function createDescriber(content) {
   for (const [category, entry] of Object.entries(content.lines)) {
     for (const variant of entry.variants ?? []) {
       if (!variant.includes('{')) exact.set(variant, { category });
-      else patterns.push([new RegExp(`^${variant.split(/\{\w+\}/).map(escapeRe).join('.+')}$`), { category }]);
+      else patterns.push([new RegExp(`^${variant.split(/\{\w+\}/).map(escapeRe).join('(.+)')}$`), { category }]);
     }
   }
   for (const recipe of content.recipes) {
-    const steps = recipe.steps.map((id) => spoken.get(id) ?? id).join(', puis ');
-    const forbidden = (recipe.forbidden ?? []).map((id) => spoken.get(id) ?? id).join(', ');
+    // A Piège recipe: he is sure of every potion but the last, which he will ask about later.
+    const trap = (recipe.forbidden ?? []).length > 0;
+    const steps = (trap ? recipe.steps.slice(0, -1) : recipe.steps).map((id) => spoken.get(id) ?? id).join(', puis ');
     exact.set(recipe.intro, {
       category: 'intro',
-      detail: `Potions à verser, dans cet ordre : ${steps}${forbidden ? `. Potion interdite : ${forbidden}` : ''}`,
+      detail: `Potions à verser, dans cet ordre : ${steps}${trap ? '. Tu as oublié la dernière : ne nomme aucune autre potion' : ''}`,
     });
   }
   for (const reaction of content.reactions) {
@@ -73,7 +82,17 @@ function createDescriber(content) {
       exact.set(line, { category: 'reaction', detail: `Résultat à l'écran : « ${reaction.name} »` });
     }
   }
-  return (text) => exact.get(text) ?? patterns.find(([re]) => re.test(text))?.[1] ?? {};
+  return (text) => {
+    if (exact.has(text)) return exact.get(text);
+    for (const [re, meta] of patterns) {
+      const found = re.exec(text);
+      if (!found) continue;
+      // The two colours he hesitates between, to be said exactly.
+      if (meta.category === 'piege_doubt') return { ...meta, detail: `Les deux potions : ${found[1]} et ${found[2]}` };
+      return meta;
+    }
+    return {};
+  };
 }
 
 // Keyboard → engine inputs. A key pressed while nobody is waiting is dropped,

@@ -101,7 +101,7 @@
       "level": 1,
       "steps": ["jaune", "vert"],
       "forbidden": ["rouge"],
-      "intro": "Mon pot de fleurs va rire. Il a de l'humour. La jaune, puis la verte. Surtout, ne touchez pas à la rouge.",
+      "intro": "Mon pot de fleurs va rire. Il a de l'humour. D'abord, la jaune. Ensuite, je ne sais plus.",
       "reaction": "jus_electrique"
     },
     {
@@ -109,7 +109,7 @@
       "level": 1,
       "steps": ["mauve", "bleu"],
       "forbidden": ["orange"],
-      "intro": "Mon escargot veut des lunettes. La mauve, puis la bleue. Surtout, ne touchez pas à l'orange.",
+      "intro": "Mon escargot veut des lunettes. D'abord, la mauve. La suivante, je l'ai oubliée.",
       "reaction": "bulles_chatouilleuses"
     },
     {
@@ -117,7 +117,7 @@
       "level": 2,
       "steps": ["bleu", "jaune", "vert"],
       "forbidden": ["mauve"],
-      "intro": "Je réveille mon hamster en pyjama. La bleue, la jaune, puis la verte. Surtout, ne touchez pas à la mauve.",
+      "intro": "Je réveille mon hamster en pyjama. La bleue, puis la jaune. La dernière m'échappe.",
       "reaction": "etoiles_filantes"
     },
     {
@@ -125,7 +125,7 @@
       "level": 2,
       "steps": ["rouge", "orange", "vert"],
       "forbidden": ["jaune"],
-      "intro": "Ma bouilloire doit chanter faux. Elle est déjà douée. La rouge, l'orange, puis la verte. Surtout, ne touchez pas à la jaune.",
+      "intro": "Ma bouilloire doit chanter faux. Elle est déjà douée. La rouge, puis l'orange. Après, trou de mémoire.",
       "reaction": "neige_en_ete"
     },
     {
@@ -133,7 +133,7 @@
       "level": 3,
       "steps": ["bleu", "rouge", "bleu", "mauve"],
       "forbidden": ["vert"],
-      "intro": "Des pommes de terre vont pousser au plafond. Il y a de la place. La bleue, la rouge, encore la bleue, puis la mauve. Surtout, ne touchez pas à la verte.",
+      "intro": "Des pommes de terre vont pousser au plafond. Il y a de la place. La bleue, la rouge, encore la bleue. La dernière, je l'ai perdue.",
       "reaction": "mousse_geante"
     },
     {
@@ -141,7 +141,7 @@
       "level": 3,
       "steps": ["jaune", "orange", "mauve", "jaune"],
       "forbidden": ["bleu"],
-      "intro": "Mon aspirateur va apprendre à conduire. Je serai passager. La jaune, l'orange, la mauve, puis encore la jaune. Surtout, ne touchez pas à la bleue.",
+      "intro": "Mon aspirateur va apprendre à conduire. Je serai passager. La jaune, l'orange, puis la mauve. La dernière, aucune idée.",
       "reaction": "potion_dodo"
     }
   ]

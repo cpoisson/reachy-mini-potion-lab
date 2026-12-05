@@ -60,6 +60,7 @@
       { steps: ["bleu", "jaune"], done: 0, forbidden: [], hidden: false },
       { steps: ["bleu", "jaune", "rouge"], done: 1, forbidden: [], hidden: false },
       { steps: ["rouge", "vert", "bleu", "orange"], done: 2, forbidden: ["mauve"], hidden: false },
+      { steps: ["bleu", "rouge", "bleu"], done: 3, forbidden: [], hidden: false, doubt: true },
       { steps: ["vert", "mauve", "jaune", "bleu", "rouge", "orange"], done: 2, forbidden: [], hidden: true },
       { steps: Array.from({ length: 12 }, (_, i) => ids[i % ids.length]), done: 5, forbidden: [], hidden: true },
       null,
@@ -70,7 +71,7 @@
       "Magnifique ! Ça devait faire de la pluie, et ça fait un arc-en-ciel ! Par ma blouse blanche, quelle couleur, bravo mes génies !",
       null,
     ];
-    let lastPotion = ids[0], obj = -1, sub = -1, mode = -1, turn = 0, record = 0, found = 0, prompt = 0, menu = false, title = false, robot = 0;
+    let lastPotion = ids[0], obj = -1, sub = -1, mode = -1, turn = 0, record = 0, found = 0, prompt = 0, menu = false, title = false, robot = 0, choice = false;
     const log = [];
 
     function track(name, promise) {
@@ -121,6 +122,7 @@
       else if (lower === "l") lab.flashPotion(lastPotion, "bad");
       else if (lower === "c") track("celebrate", lab.celebrate());
       else if (lower === "x") track("reset", lab.reset());
+      else if (k === "8") lab.setChoice((choice = !choice) ? ["rouge", "mauve"] : null);
       else if (lower === "n") lab.setObjective(OBJECTIVES[(obj = (obj + 1) % OBJECTIVES.length)]);
       else if (k >= "0" && k <= "5") lab.setTurn(k === "0" ? null : Number(k));
       else if (k === "Enter") lab.setPrompt([null, "shake", "next"][(prompt = (prompt + 1) % 3)]);
@@ -168,7 +170,7 @@
         `${fx.slice(0, 5).join(" ")}\n${fx.slice(5, 10).join(" ")}\n${fx.slice(10).join(" ")}\n` +
         `<b>n</b> consigne  <b>1-5/0</b> assistant  <b>Entrée</b> prompt\n` +
         `<b>Tab</b> sous-titre  <b>w</b> grimoire  <b>↑↓</b> record\n` +
-        `<b>←→</b> mode  <b>Échap</b> menu  <b>9</b> titre\n` +
+        `<b>←→</b> mode  <b>Échap</b> menu  <b>9</b> titre  <b>8</b> choix\n` +
         `<b>Début</b> pastille robot\n` +
         `<b>Retour arrière</b> chaos (40 appels au hasard)\n` +
         `<span class="log">${log.join("\n")}</span>`;

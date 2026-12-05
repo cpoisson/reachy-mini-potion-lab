@@ -31,7 +31,10 @@ const SITUATIONS = {
   welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
   menu: { what: "Le menu du jeu est affiché : chaque jeu a un numéro, à choisir au clavier.", info: true },
   mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },
-  mode_piege: { what: "Les enfants ont choisi le jeu du piège.", info: true },
+  mode_piege: {
+    what: "Les enfants ont choisi le jeu du piège : tu as oublié la dernière potion de chaque recette, ils t'aideront à choisir.",
+    info: true,
+  },
   mode_memoire: { what: "Les enfants ont choisi le jeu de mémoire.", info: true },
   mode_invention: { what: "Les enfants ont choisi le jeu de la potion inventée : ils vont te parler, un à la fois.", info: true },
   invent_ask: {
@@ -40,11 +43,25 @@ const SITUATIONS = {
   invent_nothing: { what: "Le micro était ouvert mais tu n'as rien entendu. L'assistant doit appuyer sur la grande barre, puis parler fort.", info: true },
   mode_libre: { what: "Les enfants ont choisi le jeu libre.", info: true },
   intro: { what: "Nouvelle recette à dicter.", info: true },
+  piege_doubt: {
+    what:
+      "Jeu du piège : il reste la dernière potion, et tu l'as oubliée. Tu hésites entre deux potions ; " +
+      "l'une des deux fait exploser la fiole, sans danger. Nomme les deux couleurs, puis demande à l'assistant " +
+      "de choisir pour toi en appuyant sur la touche de l'une des deux.",
+    info: true,
+  },
+  piege_relief: {
+    what: "L'assistant a choisi pour toi la bonne potion : rien n'a explosé. Tu es soulagé, mais de mauvaise foi : tu le savais depuis le début.",
+  },
   turn: { what: "C'est au tour d'un autre assistant de jouer.", info: true },
   good_pour: { what: "Un assistant vient de verser la bonne potion." },
   wrong_pour: { what: "Un assistant a versé une potion qui n'est pas dans la recette. Ce n'est pas grave, il va réessayer." },
   ask_shake: { what: "Toutes les potions sont dans la fiole. Il faut la secouer avec la grande barre du clavier.", info: true },
-  forbidden_hit: { what: "Un assistant a versé la potion interdite : la fiole vient d'exploser, sans danger." },
+  forbidden_hit: {
+    what:
+      "Jeu du piège : l'assistant a choisi pour toi une des deux potions, c'était la mauvaise. " +
+      "La fiole vient d'exploser, sans danger. C'était donc l'autre ; ce n'est pas sa faute, c'est toi qui avais oublié.",
+  },
   memory_watch: { what: "Jeu de mémoire : tu vas montrer une suite de potions à l'écran.", info: true },
   memory_your_turn: { what: "La suite a été montrée. À l'assistant de la refaire dans le même ordre.", info: true },
   memory_fail: { what: "Les enfants se sont trompés dans la suite : petite explosion, sans danger." },

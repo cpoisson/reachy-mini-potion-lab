@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Piège** : un pari ; le Docteur oublie la dernière potion et hésite entre deux couleurs, l'enfant choisit pour lui et l'une des deux, tirée au sort, explose (`lab.setChoice`, catégories `piege_doubt` et `piege_relief`) (#38).
 * **Jeu 5, Invention** : les enfants parlent au Docteur, un à la fois ; le micro s'ouvre avec Espace le temps d'une réponse (`io.listen`, `POST /api/listen`, `lab.setListening`) (#37).
 * **Tour de rôle** : dans chaque jeu un enfant joue une manche entière (un mélange en Libre, une partie en Mémoire) (#35).
 * **Tour de rôle et touches** : en Recette et Piège un enfant joue toute la recette et le niveau monte quand chacun a joué ; Espace continue aussi à la fin d'une manche ; personnalité mise à jour pour les prénoms (#21, #22).
