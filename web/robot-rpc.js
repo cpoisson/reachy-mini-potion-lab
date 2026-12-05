@@ -171,6 +171,14 @@ export function createRobotRpc({
       return voice.stop();
     },
 
+    // The page is going away (pagehide): the microphone is muted if the app is still connected.
+    // Not waited for; the app's own time limit closes it otherwise.
+    muteOnLeave() {
+      if (!rpc.connected) return false;
+      rpc.call('conversation.mic', { muted: true }, 3000).catch(() => {});
+      return true;
+    },
+
     async prewarm() {
       return voice.prewarm();
     },

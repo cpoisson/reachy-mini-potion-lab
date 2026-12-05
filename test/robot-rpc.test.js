@@ -220,3 +220,27 @@ test("mode: inside the Reachy Mini app, the page drives the robot over /rpc", as
   await pause(10);
   assert.deepEqual(app.calls.find(([m]) => m === "game.look")[1], { where: "screen", screen_side: "right" });
 });
+
+test("leaving the page mutes the microphone: conversation.mic inside the app, /api/mic with the Node server", async () => {
+  const { app, robot } = await started();
+  assert.equal(robot.muteOnLeave(), true);
+  await pause(20);
+  assert.deepEqual(app.calls.at(-1), ["conversation.mic", { muted: true }]);
+
+  const { rpc, robot: away } = setup({ reachable: false });
+  rpc.close();
+  assert.equal(away.muteOnLeave(), false);
+
+  const beacons = [];
+  const nav = { sendBeacon: (url, blob) => (beacons.push([url, blob]), true) };
+  assert.equal(apiRobot.muteOnLeave({ nav, fetchImpl: () => assert.fail("no fetch when the beacon is sent") }), true);
+  assert.equal(beacons[0][0], "/api/mic");
+  assert.deepEqual(JSON.parse(await beacons[0][1].text()), { on: false });
+
+  const fetched = [];
+  const fetchImpl = (url, init) => (fetched.push([url, init]), Promise.resolve({ ok: true }));
+  assert.equal(apiRobot.muteOnLeave({ nav: { sendBeacon: () => false }, fetchImpl }), true);
+  assert.equal(fetched[0][0], "/api/mic");
+  assert.equal(fetched[0][1].keepalive, true);
+  assert.deepEqual(JSON.parse(fetched[0][1].body), { on: false });
+});

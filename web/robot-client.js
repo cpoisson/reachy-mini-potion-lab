@@ -103,6 +103,23 @@ export async function mic(on) {
   }
 }
 
+// The page is going away (pagehide): closes the robot's microphone with a request that outlives
+// the page. Never throws.
+export function muteOnLeave({ nav = globalThis.navigator, fetchImpl = globalThis.fetch } = {}) {
+  const body = JSON.stringify({ on: false });
+  try {
+    if (nav?.sendBeacon?.("/api/mic", new Blob([body], { type: "application/json" }))) return true;
+  } catch {
+    // fall back to a keepalive request
+  }
+  try {
+    fetchImpl?.("/api/mic", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Head turn: "screen", "away" or "front" (Docteur voice only). Never waited for.
 export async function look(where) {
   try {

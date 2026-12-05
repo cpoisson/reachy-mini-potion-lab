@@ -358,6 +358,8 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
 
 async function main() {
   robot = await chooseRobot().catch(() => apiRobot);
+  // The page is closed or left: the robot's microphone must not stay open behind it.
+  window.addEventListener('pagehide', () => robot.muteOnLeave?.());
   const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
   const lang = chooseLanguage(config);
   // The server follows the page: the Docteur's situations and persona, the Mac voice.
