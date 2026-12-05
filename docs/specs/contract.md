@@ -139,6 +139,9 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.setSubtitle(text \| null)` | sous-titre de ce que dit Reachy |
 | `lab.setGrimoire({ discovered: [reactionId], total })` | grimoire des réactions trouvées |
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
+| `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
+| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (« Entrée ») ; `null` ou `reset()` la retire |
+| `lab.setRecord(n \| null)` | « Record 6 », en mode Mémoire ; `null` le retire |
 | `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
 
 Toutes les méthodes sont sûres à appeler dans n'importe quel ordre. Une
