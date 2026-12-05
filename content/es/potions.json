@@ -1,0 +1,8 @@
+{
+  "bleu": { "key": "z", "label": "Azul", "spoken": "la poción azul" },
+  "jaune": { "key": "a", "label": "Amarillo", "spoken": "la poción amarilla", "stem": "amarill" },
+  "vert": { "key": "v", "label": "Verde", "spoken": "la poción verde" },
+  "rouge": { "key": "r", "label": "Rojo", "spoken": "la poción roja", "stem": "roj" },
+  "orange": { "key": "n", "label": "Naranja", "spoken": "la poción naranja" },
+  "mauve": { "key": "m", "label": "Morado", "spoken": "la poción morada", "stem": "morad" }
+}
