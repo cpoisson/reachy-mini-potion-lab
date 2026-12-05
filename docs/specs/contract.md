@@ -66,6 +66,7 @@ web/engine/               route C
 test/engine/              route C
 web/main.js               orchestrateur (assemblage)
 web/settings.js           orchestrateur : les réglages du navigateur, `playMode`
+web/voice-play.js         orchestrateur : jeu à la voix (file des entrées, actions, micro)
 web/settings-screen.js    orchestrateur : l'écran des réglages
 web/players.js            orchestrateur : les noms des joueurs (`cleanName`, `normalizePlayers`)
 web/content.js            orchestrateur : charge les données et le paquet de langue
@@ -106,11 +107,11 @@ sa parole, l'écoute d'un enfant) et `web/persona.js` (la règle des prénoms). 
 `scripts/sync_game.sh` de l'application ne copie que `web/` et `content/`, jamais `local/`.
 
 **Dans l'application.** Méthodes JSON-RPC utilisées : `game.config` (→ `{ app, version, languages,
-language, persona }`), `conversation.status` (`backend_connected`), `game.persona { instructions,
-greeting, restart: false }`, `language.set { language, scope: "profile" }`, `conversation.mic { muted }`,
+language, persona, voice }`), `conversation.status` (`backend_connected`), `game.persona { instructions,
+greeting, restart: false }`, `game.voice` et `game.action_result` (voir « Jeu à la voix »), `language.set { language, scope: "profile" }`, `conversation.mic { muted }`,
 `conversation.say { text }`, `conversation.interrupt`, `game.emote { move }` (nom exact de
 `emotions.json`), `game.look { where, screen_side }`, `game.stop` (vide la file des mouvements) ;
-notifications `conversation.level`, `conversation.transcript`, `conversation.activity`.
+notifications `conversation.level`, `conversation.transcript`, `conversation.activity`, `game.action`.
 
 Au chargement, dans l'ordre : `GET /api/config` (404), `game.config`, puis la page charge son paquet de
 langue et attend que l'application soit prête (`conversation.status` toutes les 1,5 s, la pastille du
@@ -250,7 +251,7 @@ export function createLab(rootEl, { potions, mixes, reactions, texts }) // → l
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
 | `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
 | `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace »), `"next"` (fin de manche, « Espace » aussi) ou `"talk"` (« Espace » et un micro : appuyer pour parler) ; `null` ou `reset()` la retire |
-| `lab.setListening(on)` | micro ouvert : un grand micro qui pulse, à la place de la touche à presser |
+| `lab.setListening(on, kind?)` | micro ouvert : un grand micro qui pulse, à la place de la touche à presser ; avec `kind: "voice"` (jeu à la voix, micro ouvert à chaque attente) un petit micro à côté de la touche, et sous les cartes du menu |
 | `lab.setRecord(n \| null)` | « Record 6 », en mode Mémoire ; `null` le retire |
 | `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
 
@@ -285,7 +286,7 @@ io = {
   lab,                       // l'objet de la route B
   say(text),                 // Promise, résout à la fin de la parole ; gère aussi le sous-titre
   emote(move),               // Promise, résout tout de suite
-  nextInput({ timeoutMs }),  // Promise → input, ou null au délai
+  nextInput({ timeoutMs, verdict }),  // Promise → input, ou null au délai ; verdict : voir « Jeu à la voix »
   title(),                   // facultatif : écran d'accueil, résout quand on revient au menu (Échap sur le menu)
   listen({ timeoutMs }),     // facultatif : Promise → { heard } quand un enfant a parlé et que Reachy lui a répondu
   sleep(ms),                 // Promise
@@ -399,8 +400,50 @@ répliques qui appellent un enfant, voir « Prénoms »). Ils passent avant le f
 **Façon de jouer.** `playMode({ play, players, canListen })` (`web/settings.js`) rend `"voice"` ou
 `"keys"` : `"voice"` seulement si le robot peut écouter (`canListen`, la voix du Docteur) ; avec
 `play: "auto"`, `"voice"` pour un ou deux joueurs, `"keys"` à partir de trois. La page le passe au
-moteur dans `content.settings.playMode` (et le réglage brut dans `content.settings.play`). Pour
-l'instant rien ne s'en sert : le jeu à la voix viendra dans un autre changement.
+moteur dans `content.settings.playMode` (et le réglage brut dans `content.settings.play`). `canListen`
+y est « le jeu à la voix est possible » : seulement dans l'application Reachy Mini qui l'offre
+(`game.config` répond `voice`) ; avec le serveur Node, c'est toujours `"keys"`, et l'écran des réglages
+grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : on joue au clavier »). Voir
+« Jeu à la voix » ci-dessous.
+
+**Jeu à la voix.** Avec `playMode: "voice"`, dans l'application seulement (`web/voice-play.js`,
+`web/robot-rpc.js`) :
+
+- *Allumer, éteindre.* Au chargement, `game.persona` reçoit les instructions suivies du paragraphe
+  `voicePlay` du paquet (`docteur.json`), puis `game.voice { enabled: true, max_open_seconds: 120 }`,
+  avant `language.set` (la seule reconnexion prend personnalité et outils). Au clavier : instructions
+  sans paragraphe et `game.voice { enabled: false }`. Quand la connexion revient, `game.config` dit si
+  l'état est perdu : personnalité perdue, tout est refait ; seulement `voice.enabled` perdu,
+  `game.voice` est renvoyé seul.
+- *Les outils.* Le modèle a `game_choose { game }`, `game_pour { potion }` et `game_shake {}`. Chaque
+  appel arrive en notification `game.action { id, type: "choose" | "pour" | "shake", game?, potion? }`.
+  Seule la page qui a allumé le jeu à la voix répond (une autre page ouverte, comme le panneau de
+  l'application de bureau, l'ignore) ; elle répond tout de suite, avant toute animation,
+  `game.action_result { id, ok: true }` ou `{ id, ok: false, reason }`.
+- *Le verdict.* L'action devient l'entrée de sa touche (`choose` → `{ type: "mode", key }` du menu,
+  `pour` → `{ type: "potion", potionId }`, `shake` → `{ type: "shake" }`) et passe par la même file
+  que le clavier. Le moteur donne à chaque attente une fonction `verdict(input)`, sans effet, qui dit
+  ce qu'elle ferait de l'entrée : `"ok"` (prise), `"not_now"` (personne n'attend, ou pas cette
+  entrée : une couleur sur le menu, secouer avant deux potions en Libre, une autre couleur que les
+  deux du Piège, une quatrième potion en Libre), `"already_poured"` (Libre : déjà dans la fiole),
+  `"unknown"` (jeu ou couleur qui n'existe pas). L'action n'est donnée au moteur que si c'est `"ok"`,
+  et la première entrée termine l'attente : une touche et une action ne jouent jamais toutes les deux.
+  Les touches, elles, passent comme avant, quel que soit le verdict. Sur « ok » l'outil se tait et la
+  réplique `[LABO]` qui suit fait parler le Docteur ; sur un refus le modèle parle seul, la page
+  n'envoie rien.
+- *Chaque potion a sa réplique.* À la voix, chaque potion versée en Recette, Piège et Libre est suivie
+  d'une réplique (`good_pour`, ou `wrong_pour` à chaque erreur) ; au clavier, rien ne change (40 %).
+  Au début d'une manche de Recette (`intro`) et de Libre (`libre_invite`), la précision envoyée au
+  Docteur se termine par `page.voiceRound` : l'enfant va dire les couleurs puis « secoue ».
+- *Le micro.* Ouvert (`conversation.mic { muted: false }`, petit micro à l'écran) quand le moteur
+  attend un enfant (menu, potion, secousse) et que le Docteur a fini sa réplique ; coupé pendant ses
+  répliques `[LABO]`, les animations, après Échap, à la fin d'une manche et à la fermeture de la
+  page. L'application coupe le micro au bout de 120 s et le rouvrir sans le couper ne prolonge pas :
+  toutes les 100 s d'ouverture, la page le coupe et le rouvre. La touche `p` tenue l'ouvre toujours,
+  dans les deux façons de jouer. Invention garde son écoute à elle (`io.listen`).
+- *Ce qui reste au clavier.* L'écran d'accueil (Espace pour commencer), les réglages, Échap (menu,
+  puis écran d'accueil). À la voix, Mémoire et Piège prennent les potions dites par le même chemin,
+  sans réplique de plus en Mémoire.
 
 **Micro à la fermeture.** Quand la page est fermée ou quittée (`pagehide`), elle coupe le micro du
 robot : `POST /api/mic { on: false }` par `navigator.sendBeacon` (ou un `fetch` `keepalive`) avec le
