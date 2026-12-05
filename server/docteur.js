@@ -11,7 +11,11 @@
 //    about every 80 ms, and `conversation.transcript {final:true}` once the
 //    sentence is generated (sound may still be playing).
 //  - Asking for a gesture in the same message makes him call the tool and say
-//    nothing: gestures are never requested through `say`.
+//    nothing. So a gesture is its own message (« gesture only, say nothing »),
+//    sent just before the line: the tool runs about 0.5 s later, then he speaks.
+//  - A move started through the daemon while the app runs is almost cancelled
+//    by the app (a dance moved the head by about 5 degrees): gestures go
+//    through the persona's own tools.
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,10 +42,37 @@ const SITUATIONS = {
   libre_new: { what: "Cette réaction est nouvelle : elle entre dans ton grimoire." },
   libre_known: { what: "Cette réaction est déjà dans ton grimoire." },
   idle: { what: "Personne n'a touché au clavier depuis un moment." },
-  next_team: { what: "La manche est finie. Pour continuer, il faut appuyer sur la touche Entrée.", info: true },
+  next_team: { what: "La manche est finie. Pour continuer, il faut appuyer sur la grande barre du clavier.", info: true },
   goodbye: { what: "Le jeu est fini, les enfants s'en vont." },
   reaction: { what: "La fiole a été secouée." },
 };
+
+// The moments worth a gesture. Frequent lines (a pour, a turn) get none: each
+// gesture costs a model turn, and the app already moves him while he talks.
+const GESTURE_CATEGORIES = new Set([
+  "reaction", "forbidden_hit", "memory_fail", "memory_record", "libre_new", "welcome", "goodbye",
+]);
+
+// Recorded move of the game (content/emotions.json, without its number) → intent of the
+// app's play_emotion tool. Dances use the dance tool.
+const EMOTION_INTENTS = {
+  scared: "scared", fear: "scared", surprised: "surprised", amazed: "amazed", sleep: "sleepy", tired: "tired",
+  electric: "electric", proud: "success", success: "success", cheerful: "happy", laughing: "happy",
+  enthusiastic: "excited", confused: "confused", oops: "embarrassed", welcoming: "welcoming",
+  loving: "loving", grateful: "grateful", thoughtful: "thinking", curious: "attentive", attentive: "attentive",
+  impatient: "impatient", waiting: "bored", boredom: "bored", understanding: "yes_understanding",
+  helpful: "helpful", yes: "yes", no: "no", sad: "sad", relief: "relief",
+};
+
+/** The gesture-only message for a move of the game, or null when there is no fitting tool. */
+export function composeGesture({ move, category }) {
+  if (!move || !GESTURE_CATEGORIES.has(category)) return null;
+  const base = String(move).replace(/[0-9]+$/, "");
+  const order = base === "dance"
+    ? "appelle l'outil dance"
+    : EMOTION_INTENTS[base] && `appelle l'outil play_emotion avec l'émotion « ${EMOTION_INTENTS[base]} »`;
+  return order ? `[LABO] Silence. Ne dis rien. Fais seulement un geste : ${order}.` : null;
+}
 
 /** Categories the Docteur stays silent on: the screen shows them better and faster. */
 export const isSilent = (category) => typeof category === "string" && category.startsWith("color_");
@@ -159,17 +190,21 @@ export function createDocteurBridge({
   now = () => Date.now(),
   timings = {},
 }) {
-  const t = { startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, ...timings };
+  const t = { startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, gestureMs: 2000, ...timings };
   let ready = false;
   let lastLevelAt = 0;
   let speaking = false;
   let transcript = null; // last final assistant transcript since the current say
   let generation = 0; // each say bumps it; an older say stops waiting
+  let toolRuns = 0; // tool results seen, to know a requested gesture has started
 
   rpc.on("conversation.level", (p) => {
     if (p.role !== "assistant") return;
     lastLevelAt = now();
     speaking = true;
+  });
+  rpc.on("conversation.activity", (p) => {
+    if (p.reason === "tool_result_ready") toolRuns++;
   });
   rpc.on("conversation.transcript", (p) => {
     if (p.role === "assistant" && p.final) transcript = String(p.text ?? "");
@@ -245,6 +280,19 @@ export function createDocteurBridge({
         return answer;
       }
       if (!ready) return { ...answer, durationMs: Math.min(6000, 400 + text.length * 55) };
+      // A gesture first, as its own message, then the line once the tool has run.
+      const gesture = composeGesture({ move: meta.gesture, category: meta.category });
+      if (gesture) {
+        const before = toolRuns;
+        const askedAt = now();
+        try {
+          await rpc.call("conversation.say", { text: gesture });
+          while (toolRuns === before && now() - askedAt < t.gestureMs && mine === generation) await sleep(t.tickMs);
+        } catch (err) {
+          log.warn?.(`[docteur] gesture failed: ${err.message}`);
+        }
+        if (mine !== generation) return answer;
+      }
       speaking = false;
       transcript = null;
       const startedAt = now();
@@ -269,7 +317,7 @@ export function createDocteurBridge({
       return { ...answer, transcript };
     },
 
-    // Gestures come from the app itself (its gesture model follows what he says).
+    // A gesture travels with the line it belongs to (`meta.gesture` of `say`), never alone.
     emote() {
       return { ok: true, robot: bridge.robotState };
     },

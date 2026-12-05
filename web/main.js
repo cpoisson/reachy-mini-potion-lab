@@ -196,6 +196,10 @@ async function main() {
     currentTurn = n;
     lab.setTurn(n, names[n - 1]);
   };
+  // The space bar both shakes and continues: the screen always shows « Espace ».
+  labForEngine.setPrompt = (kind) => lab.setPrompt(kind === 'next' ? 'shake' : kind);
+  // With the Docteur, a gesture travels with the line that follows it.
+  let pendingGesture = null;
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
@@ -215,6 +219,8 @@ async function main() {
         text = `${name}, à toi.`;
         meta = { category: 'turn', detail: `C'est au tour de ${name}` };
       }
+      if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
+      pendingGesture = null;
       if (!docteur) lab.setSubtitle(text);
       try {
         await robot.say(text, meta);
@@ -225,7 +231,8 @@ async function main() {
       }
     },
     async emote(move) {
-      robot.emote(move).catch((error) => console.warn('emote failed', error));
+      if (docteur) pendingGesture = { move, at: Date.now() };
+      else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
     nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null }),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

@@ -135,8 +135,12 @@ Avec le Docteur :
 - Les lignes d'information (recette, tour, touches) lui sont données « à annoncer » ; les autres
   sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
 - `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
-- `POST /api/emote` ne fait rien : ses gestes viennent de l'application. Ne jamais lui demander
-  un geste dans le message : il fait le geste et se tait.
+- Les gestes passent par ses propres outils. `POST /api/say` accepte `gesture` (un mouvement de
+  `emotions.json`) : aux moments forts (réaction, explosion, accueil, au revoir, record,
+  découverte), le serveur envoie d'abord un message « fais seulement ce geste, sans parler »,
+  puis la réplique une fois l'outil lancé (environ 0,5 s de plus). Ne jamais demander un geste
+  dans le message de la réplique : il fait le geste et se tait. `POST /api/emote` ne fait rien :
+  un mouvement lancé par le daemon pendant que l'application tourne est presque annulé.
 - À l'arrêt du serveur, l'application reste lancée sur le robot, micro rouvert.
 
 ## Route B : le labo à l'écran

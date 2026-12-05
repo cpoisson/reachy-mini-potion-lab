@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composeEvent, createDocteurBridge, isSilent } from "./docteur.js";
+import { composeEvent, composeGesture, createDocteurBridge, isSilent } from "./docteur.js";
 
 const quiet = { info() {}, warn() {} };
 const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g" };
@@ -114,4 +114,33 @@ test("mic opens only while asked", async () => {
   await bridge.start();
   assert.deepEqual(await bridge.mic(true), { ok: true, muted: false });
   assert.deepEqual(await bridge.mic(false), { ok: true, muted: true });
+});
+
+test("composeGesture: strong moments only, with the app's own tools", () => {
+  assert.match(composeGesture({ move: "scared1", category: "forbidden_hit" }), /Ne dis rien.*play_emotion.*« scared »/);
+  assert.match(composeGesture({ move: "dance1", category: "reaction" }), /appelle l'outil dance\.$/);
+  assert.match(composeGesture({ move: "sleep1", category: "reaction" }), /« sleepy »/);
+  assert.equal(composeGesture({ move: "yes1", category: "good_pour" }), null); // frequent line: no gesture
+  assert.equal(composeGesture({ move: "toc-toc-toc", category: "reaction" }), null); // no fitting tool
+  assert.equal(composeGesture({ category: "reaction" }), null);
+});
+
+test("a gesture is its own message, sent before the line, once the tool has run", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 300 } });
+  await bridge.start();
+  const saying = bridge.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
+  await new Promise((r) => setTimeout(r, 40));
+  const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
+  assert.equal(said().length, 1, "the line waits for the gesture");
+  assert.match(said()[0], /Fais seulement un geste/);
+  rpc.emit("conversation.activity", { reason: "tool_result_ready" });
+  await saying;
+  assert.equal(said().length, 2);
+  assert.match(said()[1], /Idée : Boum\.$/);
+
+  // If he never runs the tool, the line still goes out.
+  const late = createDocteurBridge({ rpc: fakeRpc(), robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
+  await late.start();
+  await late.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
 });
