@@ -7,24 +7,17 @@
 import { createDocteurVoice } from './docteur-core.js';
 import { personaInstructions, playerNames } from './persona.js';
 import { BASE } from './base.js';
+import { loadSettings, sessionSettings } from './settings.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const SCREEN_KEY = 'savant-fou:screen';
 
 /**
  * The side of the robot the screen is on, from the robot's point of view: `?screen=left|right` in
- * the address, then remembered in this browser; `left` by default.
+ * the address for this session, else the one of the settings screen (web/settings.js); `left` by default.
  */
 export function chooseScreenSide(search = '', storage = globalThis.localStorage) {
-  const asked = new URLSearchParams(search).get('screen');
-  try {
-    if (asked === 'left' || asked === 'right') storage?.setItem(SCREEN_KEY, asked);
-    const remembered = storage?.getItem(SCREEN_KEY);
-    if (remembered === 'left' || remembered === 'right') return remembered;
-  } catch {
-    // Private browsing: only the address counts.
-  }
-  return asked === 'right' ? 'right' : 'left';
+  const { settings } = loadSettings(storage);
+  return sessionSettings(settings, search).screen ?? 'left';
 }
 
 /**
@@ -92,7 +85,7 @@ export function createRobotRpc({
   const robot = {
     async getConfig() {
       const lang = langs.includes(app.language) ? app.language : langs.includes('fr') ? 'fr' : langs[0];
-      return { robot: voice.robotState, voice: 'docteur', lang, langs };
+      return { robot: voice.robotState, voice: 'docteur', lang, langs, screenSide };
     },
 
     // The language is applied with the persona (start), at every page load.
@@ -154,8 +147,9 @@ export function createRobotRpc({
       return voice.emote(move);
     },
 
-    async look(where) {
-      return voice.look(where);
+    // `side`: the screen's side for this turn, else the one given at creation.
+    async look(where, side) {
+      return voice.look(where, side);
     },
 
     async listen(options = {}) {

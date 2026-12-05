@@ -120,10 +120,11 @@ export function muteOnLeave({ nav = globalThis.navigator, fetchImpl = globalThis
   }
 }
 
-// Head turn: "screen", "away" or "front" (Docteur voice only). Never waited for.
-export async function look(where) {
+// Head turn: "screen", "away" or "front" (Docteur voice only). Never waited for. `screenSide`: the
+// robot's "left" or "right" when chosen on the page, else the server's SCREEN_SIDE.
+export async function look(where, screenSide) {
   try {
-    return await post("/api/look", { where });
+    return await post("/api/look", { where, ...(screenSide === "left" || screenSide === "right" ? { screenSide } : {}) });
   } catch {
     return { ok: false };
   }

@@ -41,3 +41,18 @@ export async function loadContent(lang) {
   const [data, pack] = await Promise.all([load(DATA_JSON), load(PACK_JSON, `${lang}/`)]);
   return mergeContent(data, pack);
 }
+
+/**
+ * Each language of `langs` named in its own language (`name` of its pack.json), for the settings
+ * screen: [{ code, name }]. A pack that does not load is named by its code.
+ */
+export async function loadLanguageNames(langs) {
+  return Promise.all(langs.map(async (code) => {
+    try {
+      const pack = await loadJson(`${code}/pack`);
+      return { code, name: typeof pack.name === "string" && pack.name.trim() ? pack.name : code.toUpperCase() };
+    } catch {
+      return { code, name: code.toUpperCase() };
+    }
+  }));
+}

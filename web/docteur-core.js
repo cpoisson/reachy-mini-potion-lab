@@ -412,14 +412,15 @@ export function createDocteurVoice({
 
     // A head turn: "screen", "away" or "front". Inside the app it moves him at once, even while he
     // speaks. With Pollen's app it is a message that never interrupts a line: asked while he
-    // speaks, it is dropped.
-    look(where) {
+    // speaks, it is dropped. `side`: the screen's side for this turn, else `screenSide`.
+    look(where, side) {
+      const screen = side === "left" || side === "right" ? side : screenSide;
       if (game) {
         if (!LOOKS.includes(where)) return { ok: false };
-        gameMove("game.look", { where, screen_side: screenSide });
+        gameMove("game.look", { where, screen_side: screen });
         return { ok: true };
       }
-      const message = composeLook({ where, screenSide }, texts());
+      const message = composeLook({ where, screenSide: screen }, texts());
       if (!ready || !message || saying > 0) return { ok: false };
       afterLines(message, "look");
       return { ok: true };

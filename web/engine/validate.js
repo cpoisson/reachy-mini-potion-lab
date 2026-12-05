@@ -36,7 +36,7 @@ export function normalizeContent(content) {
     reactions: pick(c.reactions, "reactions"),
     recipes: pick(c.recipes, "recipes"),
     lines: rawLines && typeof rawLines === "object" ? rawLines : null,
-    settings: { players: 5, idleMs: 20000, ...(c.settings ?? {}) },
+    settings: { players: 1, idleMs: 20000, ...(c.settings ?? {}) },
     emotions: Array.isArray(rawEmotions) ? rawEmotions : null,
     // From the language pack (content/<lang>/pack.json).
     numbers: Array.isArray(c.numbers) ? c.numbers : null,

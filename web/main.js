@@ -3,9 +3,10 @@
 import { createLab } from './ui/lab.js';
 import { runGame } from './engine/game.js';
 import { numberWords } from './engine/words.js';
-import { loadContent } from './content.js';
+import { loadContent, loadLanguageNames } from './content.js';
 import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
-import { loadPlayers, savePlayers, forgetPlayers, openPlayersPanel, playersPanelOpen } from './players.js';
+import { loadSettings, saveSettings, forgetNames, sessionSettings, pickLanguage, playMode } from './settings.js';
+import { openSettings, settingsOpen, gearIcon, SETTINGS_KEY_NAME } from './settings-screen.js';
 import * as apiRobot from './robot-client.js';
 import { chooseRobot } from './robot-mode.js';
 
@@ -14,21 +15,13 @@ import { chooseRobot } from './robot-mode.js';
 let robot = apiRobot;
 
 const STORE_PREFIX = 'savant-fou:';
-const LANG_KEY = `${STORE_PREFIX}lang`;
 
-// The language of the game: `?lang=xx` in the address (then remembered in this browser), else the
-// one remembered, else the server's (GAME_LANG). Only a language the server has a pack for.
-function chooseLanguage(config) {
-  const langs = Array.isArray(config.langs) && config.langs.length ? config.langs : [config.lang ?? 'fr'];
-  const asked = new URLSearchParams(location.search).get('lang');
-  let remembered = null;
-  try {
-    if (asked && langs.includes(asked)) localStorage.setItem(LANG_KEY, asked);
-    remembered = localStorage.getItem(LANG_KEY);
-  } catch {
-    // Private browsing: the language is simply not remembered.
-  }
-  return [asked, remembered, config.lang].find((lang) => lang && langs.includes(lang)) ?? langs[0];
+// The page starts again with the saved settings: what the address asked for this session goes away.
+function reloadWithSettings() {
+  const url = new URL(location.href);
+  for (const name of ['lang', 'enfants', 'screen']) url.searchParams.delete(name);
+  if (url.href === location.href) location.reload();
+  else location.assign(url);
 }
 
 // Fills `{name}` placeholders of a pack text.
@@ -136,7 +129,7 @@ function createInputs(potions, { talkKey = null } = {}) {
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || playersPanelOpen()) return;
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || settingsOpen()) return;
     if (talkKey && event.key.toLowerCase() === talkKey) return event.preventDefault();
     const input = toInput(event);
     if (!input) return;
@@ -199,18 +192,19 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // is pressed. One event at a time, with a long silence after each: a short line,
 // a small gesture or glance, or now and then an experiment of his own in the lab
 // (web/title.js), which he may comment on. The key cuts everything at once.
-async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe, docteur, look, players, screen, page, languages }) {
+// The settings open from the gear button or SETTINGS_KEY; on the very first visit, by themselves,
+// before he says anything.
+async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe, docteur, look, screen, page, languages, settings, firstVisit = false }) {
   lab.showTitle?.(true);
-  // The only other key of the title screen opens the players panel (number and names, and the
-  // language): J in French, the pack's `playersKey`. Potion keys do nothing here, so it may be one.
-  const panelKey = String(screen.playersKey ?? '').toLowerCase();
-  const hint = document.createElement('div');
-  hint.className = 'title-hint';
+  // The gear, bottom right, with its key: the same in every language, never a potion key.
+  const gear = document.createElement('button');
+  gear.type = 'button';
+  gear.className = 'title-settings';
   const keycap = document.createElement('span');
   keycap.className = 'keycap';
-  keycap.textContent = panelKey.toUpperCase();
-  hint.append(keycap, ` ${screen.players ?? ''}`);
-  document.body.append(hint);
+  keycap.textContent = SETTINGS_KEY_NAME;
+  gear.append(gearIcon(), ` ${screen.settings ?? ''} `, keycap);
+  document.body.append(gear);
   // The languages, always visible and clickable: the page starts again in the chosen one.
   const langBar = document.createElement('div');
   langBar.className = 'title-langs';
@@ -222,46 +216,51 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
       if (code === languages.lang) button.setAttribute('aria-current', 'true');
       button.addEventListener('click', () => {
         if (code === languages.lang) return;
-        const url = new URL(location.href);
-        url.searchParams.set('lang', code);
-        location.assign(url);
+        saveSettings({ ...loadSettings().settings, lang: code });
+        reloadWithSettings();
       });
       langBar.append(button);
     }
     document.body.append(langBar);
   }
+  // Validated: everything is saved and the page starts again, on this title screen. Cancelled on the
+  // very first visit: the defaults are saved, so that it does not open by itself again.
+  const showSettings = async ({ first = false } = {}) => {
+    robot.stop().catch(() => {});
+    const next = await openSettings(settings.current, {
+      texts: screen,
+      langs: await languages.names,
+      canListen: settings.canListen,
+      showScreen: docteur,
+      screenSide: settings.screenSide,
+    });
+    if (!next) {
+      if (first) saveSettings(loadSettings().settings);
+      return;
+    }
+    if (next.forget) forgetNames();
+    else saveSettings(next.settings);
+    reloadWithSettings();
+    await new Promise(() => {}); // the page is going away
+  };
+  gear.addEventListener('click', () => {
+    if (!settingsOpen()) showSettings();
+  });
+  if (firstVisit) await showSettings({ first: true });
   let started = false;
   let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
-    const onKey = async (event) => {
-      if (event.repeat || playersPanelOpen()) return;
-      if (panelKey && event.key.toLowerCase() === panelKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    const onKey = (event) => {
+      if (event.repeat || settingsOpen()) return;
+      if (event.key === SETTINGS_KEY_NAME && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
-        robot.stop().catch(() => {});
-        const next = await openPlayersPanel(players(), { texts: screen, ...languages });
-        if (!next) return;
-        // Forgotten: the page starts again without them, on this title screen.
-        if (next.forget) {
-          forgetPlayers();
-          location.reload();
-          return;
-        }
-        // Another language: the page starts again in it (?lang=, remembered in this browser).
-        if (next.lang && next.lang !== languages.lang) {
-          savePlayers(next.players);
-          const url = new URL(location.href);
-          url.searchParams.set('lang', next.lang);
-          location.assign(url);
-          return;
-        }
-        // New players: the page starts again with them, on this title screen.
-        if (savePlayers(next.players)) location.reload();
+        showSettings();
         return;
       }
       if (event.code !== 'Space') return;
       event.preventDefault();
       window.removeEventListener('keydown', onKey);
-      hint.remove();
+      gear.remove();
       langBar.remove();
       started = true;
       stopped = robot.stop().catch(() => {});
@@ -342,6 +341,11 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
     const past = [];
     await wait(700);
     while (!started) {
+      // Quiet while the settings are open.
+      if (settingsOpen()) {
+        await wait(500);
+        continue;
+      }
       const kind = nextTitleEvent(past);
       past.push(kind);
       past.splice(0, past.length - 4);
@@ -361,12 +365,15 @@ async function main() {
   // The page is closed or left: the robot's microphone must not stay open behind it.
   window.addEventListener('pagehide', () => robot.muteOnLeave?.());
   const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
-  const lang = chooseLanguage(config);
+  // The settings of this browser (web/settings.js); the address may override them for this session.
+  const { settings: saved, firstVisit } = loadSettings();
+  const langs = Array.isArray(config.langs) && config.langs.length ? config.langs : [config.lang ?? 'fr'];
+  const session = sessionSettings(saved, location.search, langs);
+  const lang = pickLanguage({ asked: session.lang, server: config.lang, langs });
   // The server follows the page: the Docteur's situations and persona, the Mac voice.
   if (config.lang && lang !== config.lang) await robot.setLang(lang).catch(() => {});
   const content = await loadContent(lang);
-  const enfants = Number(new URLSearchParams(location.search).get('enfants'));
-  if (enfants >= 1 && enfants <= 12) content.settings = { ...content.settings, players: enfants };
+  const languageNames = loadLanguageNames(langs);
   const page = content.docteur.page ?? {};
   document.documentElement.lang = lang;
   document.title = `${content.screen.titleSmall ?? ''} ${content.screen.titleBig ?? ''}`.trim() || document.title;
@@ -378,12 +385,20 @@ async function main() {
   });
   lab.setRobotStatus(config.robot);
   robot.onStatus?.((state) => lab.setRobotStatus(state));
-  // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
+  // With the Docteur voice nothing is synthesised ahead, and he chooses his own words. Only he can
+  // hear a child (io.listen).
   const docteur = config.voice === 'docteur';
-  // Names come from the players panel of this browser (web/players.js), else from a local file
-  // on the server; the number of players follows them. An empty name is « Assistant n ».
-  const names = loadPlayers() ?? (Array.isArray(config.players) ? config.players : []);
-  if (names.length) content.settings = { ...content.settings, players: names.length };
+  const canListen = docteur;
+  // The players: the number chosen in the settings (1 by default); the names given there, else those
+  // of a local file on the server, whose number then counts. An empty name is « Assistant n ».
+  const fileNames = !session.names.length && Array.isArray(config.players) ? config.players : [];
+  const names = session.names.length ? session.names : fileNames;
+  const players = names.length || session.players;
+  // `playMode`: "voice" (the child speaks to the Docteur) or "keys". Only stored and passed on for now:
+  // the voice way of playing is not built yet.
+  content.settings = { ...content.settings, players, play: session.play, playMode: playMode({ play: session.play, players, canListen }) };
+  // The robot's side the screen is on, when chosen here or in the address (else the server's or the app's).
+  const screenSide = session.screen ?? undefined;
   // Inside the Reachy Mini app the page sets up the Docteur itself: his persona in this language,
   // with these names, the app's language, the microphone off. Not waited for: he joins when ready.
   robot.start?.({ lang, players: names, texts: content.docteur });
@@ -403,7 +418,7 @@ async function main() {
   const turn = (where) => {
     if (!docteur) return;
     turned = where !== 'front';
-    robot.look(where);
+    robot.look(where, screenSide);
   };
   labForEngine.shake = () => {
     turn(Math.random() < 0.25 ? 'away' : 'screen');
@@ -417,7 +432,8 @@ async function main() {
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
-  const showTitle = () => titleScreen({
+  const showTitle = ({ firstVisit: first = false } = {}) => titleScreen({
+    firstVisit: first,
     lab,
     lines: content.lines,
     reactions: content.reactions,
@@ -426,12 +442,16 @@ async function main() {
     describe,
     docteur,
     look: turn,
-    players: () => (names.length ? names : Array.from({ length: content.settings.players }, () => '')),
     screen: content.screen,
     page,
-    languages: { lang, langs: Array.isArray(config.langs) ? config.langs : [lang] },
+    languages: { lang, langs, names: languageNames },
+    settings: {
+      current: { ...session, lang, players, names },
+      canListen,
+      screenSide: session.screen ?? config.screenSide ?? 'left',
+    },
   });
-  await showTitle();
+  await showTitle({ firstVisit });
   content.settings = { ...content.settings, skipWelcome: true };
 
   const abort = new AbortController();
@@ -478,7 +498,7 @@ async function main() {
     // Échap on the menu: back to the title screen, until the space bar.
     title: showTitle,
     // Only the Docteur can hear a child: without him the engine does not offer the Invention game.
-    ...(docteur ? { listen: (options) => robot.listen(options) } : {}),
+    ...(canListen ? { listen: (options) => robot.listen(options) } : {}),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     random: Math.random,
     signal: abort.signal,
