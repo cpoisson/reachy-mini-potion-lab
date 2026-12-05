@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Écran d'accueil** : le Docteur fait de temps en temps une expérience tout seul (bouteilles, secousse, réaction le plus souvent ratée) et la commente de mauvaise foi (catégorie `title_experiment`) ; le titre monte au-dessus de la fiole et « Espace » descend sur la paillasse (#39).
 * **Jeu libre** : places à remplir à l'écran (`setObjective` : `slots`, `needed`), une consigne par enfant (`libre_invite` avec `{numero}`), le but dit à l'entrée (#42).
 * **Piège** : un pari ; le Docteur oublie la dernière potion et hésite entre deux couleurs, l'enfant choisit pour lui et l'une des deux, tirée au sort, explose (`lab.setChoice`, catégories `piege_doubt` et `piege_relief`) (#38).
 * **Jeu 5, Invention** : les enfants parlent au Docteur, un à la fois ; le micro s'ouvre avec Espace le temps d'une réponse (`io.listen`, `POST /api/listen`, `lab.setListening`) (#37).

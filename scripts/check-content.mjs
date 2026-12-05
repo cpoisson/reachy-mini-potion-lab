@@ -15,7 +15,7 @@ const EFFECTS = [
   'fumee', 'etoiles', 'electrique', 'danse', 'dodo', 'pschitt',
 ];
 const FIXED_LINE_CATEGORIES = [
-  'title', 'welcome', 'menu', 'mode_recette', 'mode_piege', 'mode_memoire', 'mode_libre',
+  'title', 'title_experiment', 'welcome', 'menu', 'mode_recette', 'mode_piege', 'mode_memoire', 'mode_libre',
   'mode_invention', 'invent_ask', 'invent_nothing',
   'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'piege_doubt', 'piege_relief', 'memory_watch',
   'memory_your_turn', 'memory_fail', 'memory_record', 'libre_invite', 'libre_new',

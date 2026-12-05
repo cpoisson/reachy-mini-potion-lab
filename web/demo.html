@@ -22,6 +22,7 @@
   <div class="demo-legend" id="legend"></div>
   <script type="module">
     import { createLab, EFFECT_IDS } from "./ui/lab.js";
+    import { pickExperiment, playExperiment } from "./title.js";
 
     async function loadJson(name) {
       for (const url of [`/content/${name}`, `../content/${name}`]) {
@@ -139,6 +140,11 @@
         lab.showMenu((menu = !menu) ? MODES : null);
         if (menu) title = false; // showMenu(modes) also hides the title
       } else if (k === "9") lab.showTitle((title = !title));
+      else if (k === "7") {
+        const exp = pickExperiment(reactions, ids);
+        log.unshift(`expérience ${exp.pour.join("+")} → ${exp.reaction.effect}`);
+        track("expérience + reset", playExperiment(lab, exp).then(() => new Promise((r) => setTimeout(r, 800))).then(() => lab.reset()));
+      }
       else if (k === "Home") lab.setRobotStatus(["live", "mock", null][(robot = (robot + 1) % 3)]);
       else if (k === "Backspace" || k === "Delete") chaos();
       else if (lower === "h") legend.hidden = !legend.hidden;
@@ -170,7 +176,7 @@
         `${fx.slice(0, 5).join(" ")}\n${fx.slice(5, 10).join(" ")}\n${fx.slice(10).join(" ")}\n` +
         `<b>n</b> consigne  <b>1-5/0</b> assistant  <b>Entrée</b> prompt\n` +
         `<b>Tab</b> sous-titre  <b>w</b> grimoire  <b>↑↓</b> record\n` +
-        `<b>←→</b> mode  <b>Échap</b> menu  <b>9</b> titre  <b>8</b> choix\n` +
+        `<b>←→</b> mode  <b>Échap</b> menu  <b>9</b> titre  <b>8</b> choix  <b>7</b> expérience\n` +
         `<b>Début</b> pastille robot\n` +
         `<b>Retour arrière</b> chaos (40 appels au hasard)\n` +
         `<span class="log">${log.join("\n")}</span>`;
