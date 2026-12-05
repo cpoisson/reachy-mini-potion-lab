@@ -356,6 +356,11 @@ async function main() {
         text = `${name}, à toi.`;
         meta = { category: 'turn', detail: `C'est au tour de ${name}` };
       }
+      // In Libre the instruction itself calls the child.
+      if (meta.category === 'libre_invite' && name) {
+        text = text.replace(/Assistant numéro [\p{L}-]+/u, name);
+        meta = { ...meta, detail: `C'est au tour de ${name}` };
+      }
       // In Invention he calls the child himself, inside his question.
       if (meta.category === 'invent_ask' && currentTurn) {
         const who = name ? `${name} : appelle-le par son prénom` : `l'assistant numéro ${numberWords(currentTurn)}`;

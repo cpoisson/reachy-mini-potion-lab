@@ -47,7 +47,7 @@ const SITUATIONS = {
     what: "Jeu de la potion inventée. Demande à cet assistant quel ingrédient il met dans ta potion. Ensuite le micro s'ouvre et tu entends sa réponse. Quand tu l'entends, commente son ingrédient en une ou deux phrases, sans poser d'autre question, puis dis-lui de secouer avec la grande barre.",
   },
   invent_nothing: { what: "Le micro était ouvert mais tu n'as rien entendu. L'assistant doit appuyer sur la grande barre, puis parler fort.", info: true },
-  mode_libre: { what: "Les enfants ont choisi le jeu libre.", info: true },
+  mode_libre: { what: "Les enfants ont choisi le jeu libre : chacun invente un mélange, et les réactions nouvelles entrent dans ton grimoire.", info: true },
   intro: { what: "Nouvelle recette à dicter.", info: true },
   piege_doubt: {
     what:
@@ -72,7 +72,7 @@ const SITUATIONS = {
   memory_your_turn: { what: "La suite a été montrée. À l'assistant de la refaire dans le même ordre.", info: true },
   memory_fail: { what: "Les enfants se sont trompés dans la suite : petite explosion, sans danger." },
   memory_record: { what: "Les enfants viennent de battre leur record de mémoire.", info: true },
-  libre_invite: { what: "Jeu libre : un assistant choisit deux ou trois potions, puis secoue.", info: true },
+  libre_invite: { what: "Jeu libre : c'est au tour d'un assistant. Appelle-le, dis-lui de choisir deux potions, celles qu'il veut, puis de secouer avec la grande barre.", info: true },
   libre_new: { what: "Cette réaction est nouvelle : elle entre dans ton grimoire." },
   libre_known: { what: "Cette réaction est déjà dans ton grimoire." },
   idle: { what: "Personne n'a touché au clavier depuis un moment." },
