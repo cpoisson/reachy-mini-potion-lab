@@ -50,6 +50,7 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], langu
       return {
         robot: bridge.robotState,
         voice: bridge.voice ?? "tts",
+        ...(bridge.screenSide ? { screenSide: bridge.screenSide } : {}),
         ...(language ? { lang: language.current, langs: language.available } : {}),
         ...(players.length ? { players } : {}),
       };
@@ -69,8 +70,10 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], langu
         await language.set(body.lang);
         return { lang: language.current };
       case "/api/look":
-        // Head turn towards the screen, away from it, or back to the children (Docteur voice only).
-        return bridge.look && ["screen", "away", "front"].includes(body.where) ? bridge.look(body.where) : { ok: false };
+        // Head turn towards the screen, away from it, or back to the children (Docteur voice only),
+        // on the side the page chose (`screenSide`), else on SCREEN_SIDE.
+        if (!bridge.look || !["screen", "away", "front"].includes(body.where)) return { ok: false };
+        return bridge.look(body.where, ["left", "right"].includes(body.screenSide) ? body.screenSide : undefined);
       case "/api/mic":
         // Push-to-talk, only with the Docteur voice.
         return bridge.mic ? bridge.mic(body.on === true) : { ok: false, muted: true };

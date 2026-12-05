@@ -252,3 +252,27 @@ test("language: config reports it, POST /api/lang switches to a pack found, refu
     await app.close();
   }
 });
+
+test("head turn: the page's screen side goes with it, the server's SCREEN_SIDE otherwise; config tells it", async () => {
+  const looks = [];
+  const bridge = {
+    robotState: "live",
+    voice: "docteur",
+    screenSide: "right",
+    look: (where, side) => (looks.push([where, side]), { ok: true }),
+  };
+  const server = createApp({ bridge, webDir: join(dir, "web"), contentDir: join(dir, "content"), log: silent });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = (body) => fetch(`${base}/api/look`, { method: "POST", body: JSON.stringify(body) }).then((r) => r.json());
+  try {
+    assert.deepEqual(await (await fetch(`${base}/api/config`)).json(), { robot: "live", voice: "docteur", screenSide: "right" });
+    await post({ where: "screen", screenSide: "left" });
+    await post({ where: "away" });
+    await post({ where: "front", screenSide: "up" });
+    assert.deepEqual(await post({ where: "nowhere", screenSide: "left" }), { ok: false });
+    assert.deepEqual(looks, [["screen", "left"], ["away", undefined], ["front", undefined]]);
+  } finally {
+    await new Promise((r) => (server.closeAllConnections(), server.close(r)));
+  }
+});
