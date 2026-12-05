@@ -38,7 +38,7 @@ function cleanText(value) {
   return value;
 }
 
-export function createApp({ bridge, tts, webDir, contentDir, log = console }) {
+export function createApp({ bridge, tts, webDir, contentDir, players = [], log = console }) {
   const emotionsFile = join(contentDir, "emotions.json");
   async function validMoves() {
     return new Set(JSON.parse(await readFile(emotionsFile, "utf8")).moves);
@@ -46,7 +46,7 @@ export function createApp({ bridge, tts, webDir, contentDir, log = console }) {
 
   async function api(req, res, pathname) {
     if (req.method === "GET" && pathname === "/api/config") {
-      return { robot: bridge.robotState, voice: bridge.voice ?? "tts" };
+      return { robot: bridge.robotState, voice: bridge.voice ?? "tts", ...(players.length ? { players } : {}) };
     }
     if (req.method !== "POST") throw new HttpError(404, "not found");
     const body = await readJson(req);

@@ -228,6 +228,12 @@ par un seul enfant : avant chaque choix, Reachy appelle l'assistant suivant
 (`lab.setTurn(n | null)`). Le numéro avance d'un cran à chaque potion versée
 et continue d'une manche à l'autre, pour que tout le monde joue autant.
 
+**Prénoms.** Si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
+git, jamais commité), `GET /api/config` renvoie `players` ; le nombre de joueurs suit, le tour
+est annoncé et affiché avec le prénom (`lab.setTurn(n, prénom)`), et la personnalité du Docteur
+reçoit la liste. Avec le Docteur, ces prénoms partent donc vers le service de voix de
+l'application de conversation.
+
 Sans action pendant 20 s, Reachy relance les enfants. Les enfants appuient
 souvent n'importe où et très vite : les entrées reçues pendant une parole ou
 une animation sont ignorées, pas mises en file.
@@ -303,7 +309,7 @@ L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
 - le nom du mode en cours ;
 - la consigne sous forme de pastilles de couleur, sans phrase ; une potion
   interdite est barrée ;
-- « Assistant 3 » pour le tour de rôle ;
+- « Assistant 3 » pour le tour de rôle, ou le prénom de l'enfant ;
 - le sous-titre de ce que dit Reachy ;
 - « Espace » quand il faut secouer, « Entrée » quand il faut continuer ;
 - le grimoire : « Grimoire 4 / 15 » et le nom des réactions trouvées ;

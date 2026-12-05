@@ -236,7 +236,7 @@ export function buildScene(potions) {
       <div class="hud-record" hidden>Record <b></b></div>
     </div>
     <div class="hud-objective" hidden></div>
-    <div class="hud-turn" hidden>Assistant <b></b></div>
+    <div class="hud-turn" hidden><span class="hud-turn-word">Assistant </span><b></b></div>
     <div class="hud-grimoire" hidden>
       <div class="grim-title">Grimoire <b></b></div>
       <ul class="grim-list"></ul>
