@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Avant publication** : le panneau des joueurs dit vrai (les noms partent au robot et à son service de voix), un nom ne garde que des lettres, bouton « Oublier les joueurs », micro coupé quand la page se ferme, règles de la personnalité pour des enfants (rien de personnel, rien à manger, ni personnes réelles ni marques, plus de nombre fixe d'enfants) dans les cinq langues, « fregona » remplacée en espagnol (#71).
 * **Application** : la page trouve ses fichiers à partir de l'adresse de ses scripts (`web/base.js`), pour marcher sous `/static/` dans l'application comme à la racine avec le serveur Node (#69).
 * **Langues** : un bouton par langue, visible sur l'écran d'accueil (#67).
 * **Dans l'application Reachy Mini** : servie par l'application (`http://reachy-mini.local:7860/`), la page pilote le robot elle-même sur `/rpc` (`game.persona`, `language.set`, `game.emote`, `game.look`…) ; la voix du Docteur et la règle des prénoms passent dans `web/` (`docteur-core.js`, `persona.js`), partagées avec le serveur Node qui ne change pas ; `content/langs.json`, `?screen=left|right` ; voir « Deux façons de tourner » dans `docs/specs/contract.md` (#65).
