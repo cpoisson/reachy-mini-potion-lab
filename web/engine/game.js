@@ -36,6 +36,7 @@ const LIBRE_MIN = 2; // potions needed before the shake
 const LIBRE_MAX = 3;
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LISTEN_TRIES = 2;
+const INVENT_INGREDIENTS = 2;
 
 class Quit extends Error {}   // io.signal aborted
 class ToMenu extends Error {} // {type:"menu"} received
@@ -537,28 +538,42 @@ export async function runGame(io, content) {
       labNow("setObjective", null);
       showTurn();
       await speak("invent_ask"); // he calls the child himself, in the question
-      let heard = false;
-      for (let attempt = 1; attempt <= LISTEN_TRIES && !heard; attempt++) {
-        await awaitInput(isShake, { prompt: "talk" });
-        labNow("setListening", true);
-        try {
-          heard = Boolean((await guard(io.listen({ timeoutMs: LISTEN_MS })))?.heard);
-        } catch (e) {
-          if (e instanceof Quit || signal.aborted) throw new Quit();
-          // a failing microphone never blocks the game
+      // Two ingredients, one spoken answer each. After the first the Docteur asks for the second
+      // himself; after the second he asks for the shake. Each one drops a potion into the flask.
+      const dropped = [];
+      for (let ingredient = 1; ingredient <= INVENT_INGREDIENTS; ingredient++) {
+        let heard = false;
+        for (let attempt = 1; attempt <= LISTEN_TRIES && !heard; attempt++) {
+          await awaitInput(isShake, { prompt: "talk" });
+          labNow("setListening", true);
+          try {
+            heard = Boolean((await guard(io.listen({ timeoutMs: LISTEN_MS })))?.heard);
+          } catch (e) {
+            if (e instanceof Quit || signal.aborted) throw new Quit();
+            // a failing microphone never blocks the game
+          }
+          labNow("setListening", false);
+          if (!heard && attempt < LISTEN_TRIES) await speak("invent_nothing");
         }
-        labNow("setListening", false);
-        if (!heard && attempt < LISTEN_TRIES) await speak("invent_nothing");
+        // Heard or not, something goes into the flask (never the same colour twice).
+        const colours = potionIds.filter((id) => !dropped.includes(id));
+        const colour = colours[randInt(colours.length)];
+        dropped.push(colour);
+        await labWait("pour", colour);
       }
-      // Heard or not, something goes into the flask and the child shakes.
-      await labWait("pour", potionIds[randInt(potionIds.length)]);
       await awaitInput(isShake, { prompt: "shake" });
       await labWait("shake");
       const fresh = pool.filter((r) => r.id !== lastReaction);
       const candidates = fresh.length > 0 ? fresh : pool;
       const reaction = candidates[randInt(candidates.length)];
       lastReaction = reaction.id;
-      await playReactionOf(reaction);
+      // The effect is drawn at random, but the result is the Docteur's: he makes up what the
+      // potion does from the two ingredients he heard (invent_result).
+      await playReaction({
+        effect: reaction.effect,
+        emotion: reaction.emotion ?? null,
+        text: fill(pickVariant("invent_result", c.lines.invent_result.variants)),
+      });
       if (reaction.effect !== "pschitt") await labWait("celebrate");
       nextTurn(); // the next question is for the next child
       await awaitInput(isNext, { idle: "next_team", prompt: "next" });

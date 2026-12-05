@@ -107,12 +107,12 @@
     "emotion": null,
     "variants": [
       "Je prépare une potion pour faire voler le radiateur. Que mets-tu dedans ?",
-      "Il me faut une potion pour rendre les chaussettes invisibles. Ton ingrédient ?",
+      "Il me faut une potion pour rendre les chaussettes invisibles. Premier ingrédient ?",
       "Je veux une potion qui fait danser les escargots. Qu'ajoutes-tu ?",
       "Potion pour faire pousser des moustaches aux grenouilles. Que mets-tu dedans ?",
       "Je cherche une potion contre les lundis. Quel ingrédient proposes-tu ?",
       "Une potion pour que la pluie sente la fraise. Que faut-il ajouter ?",
-      "Je fabrique une potion pour chatouiller les nuages. Ton ingrédient secret ?",
+      "Je fabrique une potion pour chatouiller les nuages. Ton premier ingrédient ?",
       "Potion pour transformer les brocolis en bonbons. Presque prête. Que manque-t-il ?"
     ]
   },
@@ -123,6 +123,16 @@
       "Rien entendu. Mes oreilles sont en option. Appuie sur la grande barre, puis parle.",
       "Silence dans le labo. Appuie sur la grande barre et dis ton ingrédient.",
       "Je n'ai pas compris. Ce n'est pas ma faute. Recommence, plus fort."
+    ]
+  },
+  "invent_result": {
+    "emotion": null,
+    "variants": [
+      "Voilà. Exactement ce que j'avais prévu. À peu près.",
+      "Intéressant. Personne n'avait jamais osé ce mélange. On comprend pourquoi.",
+      "Ça marche. Je ne sais pas à quoi ça sert, mais ça marche.",
+      "Résultat inattendu. Je le note comme une réussite.",
+      "Bien. Cette potion existe maintenant. Tant pis pour le monde."
     ]
   },
   "good_pour": {

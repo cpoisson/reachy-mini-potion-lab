@@ -49,7 +49,10 @@ const SITUATIONS = {
   mode_memoire: { what: "Les enfants ont choisi le jeu de mémoire.", info: true },
   mode_invention: { what: "Les enfants ont choisi le jeu de la potion inventée : ils vont te parler, un à la fois.", info: true },
   invent_ask: {
-    what: "Jeu de la potion inventée. Demande à cet assistant quel ingrédient il met dans ta potion. Ensuite le micro s'ouvre et tu entends sa réponse. Quand tu l'entends, commente son ingrédient en une ou deux phrases, sans poser d'autre question, puis dis-lui de secouer avec la grande barre.",
+    what: "Jeu de la potion inventée, avec deux ingrédients. Demande à cet assistant son premier ingrédient pour ta potion. Ensuite le micro s'ouvre et tu entends sa réponse. Quand tu entends le premier ingrédient : commente-le en une phrase, puis demande-lui un deuxième ingrédient. Quand tu entends le deuxième : commente-le en une phrase, sans autre question, puis dis-lui de secouer avec la grande barre. N'annonce pas encore le résultat.",
+  },
+  invent_result: {
+    what: "La fiole de la potion inventée vient d'être secouée. Invente toi-même le résultat, bizarre et drôle, à partir des deux ingrédients que l'assistant t'a dits : dis ce que la potion fait maintenant, en deux phrases courtes au plus, avec ton sérieux habituel. Cite les deux ingrédients.",
   },
   invent_nothing: { what: "Le micro était ouvert mais tu n'as rien entendu. L'assistant doit appuyer sur la grande barre, puis parler fort.", info: true },
   mode_libre: { what: "Les enfants ont choisi le jeu libre : chacun invente un mélange, et les réactions nouvelles entrent dans ton grimoire.", info: true },
