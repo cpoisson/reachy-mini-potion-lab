@@ -253,13 +253,14 @@ Modes :
    de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
    grimoire (`store`).
 5. **Invention** (seulement si `io.listen` existe, donc avec la voix du Docteur) : les enfants
-   parlent. Reachy demande à un enfant quel ingrédient mettre dans une potion absurde
-   (`invent_ask`). L'enfant appuie sur Espace (`setPrompt("talk")`), le micro s'ouvre
-   (`setListening(true)`, `io.listen`), il répond à voix haute, Reachy commente et lui dit de
-   secouer. Une potion tombe dans la fiole, Espace, puis une réaction. Le jeu ne comprend pas ce
-   que dit l'enfant : la potion et la réaction sont tirées au hasard parmi celles qui ont un combo,
-   jamais deux fois la même de suite. Si rien n'est entendu, Reachy le dit (`invent_nothing`) et
-   l'enfant réessaie une fois ; après deux essais la manche continue quand même.
+   parlent. Reachy demande à un enfant deux ingrédients pour une potion absurde (`invent_ask`).
+   Pour chacun, l'enfant appuie sur Espace (`setPrompt("talk")`), le micro s'ouvre
+   (`setListening(true)`, `io.listen`), il répond à voix haute et une potion tombe dans la fiole.
+   Après le premier, Reachy demande lui-même le deuxième ; après le deuxième, il dit de secouer.
+   Espace, un effet tiré au hasard (jamais deux fois le même de suite), et Reachy invente le
+   résultat, bizarre et drôle, à partir des deux ingrédients entendus (`invent_result`). Le jeu ne
+   comprend pas ce que dit l'enfant : seul Reachy le sait. Si rien n'est entendu, Reachy le dit
+   (`invent_nothing`) et l'enfant réessaie une fois ; après deux essais la manche continue.
 
 **Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`), puis
 joue un événement à la fois, chacun suivi de dix à seize secondes de silence, jusqu'à la grande
@@ -349,7 +350,7 @@ une animation sont ignorées, pas mises en file.
 chacune. Le moteur en tire une au hasard. Catégories attendues :
 
 `welcome`, `menu`, `mode_recette`, `mode_piege`, `mode_memoire`, `mode_libre`,
-`mode_invention`, `invent_ask` (la seule catégorie qui finit par une question), `invent_nothing`,
+`mode_invention`, `invent_ask` (la seule catégorie qui finit par une question), `invent_nothing`, `invent_result`,
 `good_pour`, `wrong_pour`, `ask_shake`, `forbidden_hit`, `memory_watch`,
 `memory_your_turn`, `memory_fail`, `memory_record`, `libre_invite`,
 `libre_new`, `libre_known`, `idle`, `next_team`, `goodbye`, et
