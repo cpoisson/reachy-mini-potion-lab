@@ -29,7 +29,7 @@ Touches (lettres seulement ; celles des potions viennent du paquet de langue, ic
 | Espace | secouer la fiole (et quitter l'écran d'accueil) |
 | `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
 | Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
-| `j` sur l'écran d'accueil | ouvre le panneau des joueurs (`screen.playersKey` du paquet ; les potions n'y font rien, elle peut donc être celle d'une potion) |
+| Tab sur l'écran d'accueil | ouvre les réglages (la même touche dans toutes les langues, jamais celle d'une potion ; aussi le bouton à engrenage) |
 | `p` maintenue | ouvre le micro du Docteur |
 
 ## Pile technique
@@ -45,7 +45,7 @@ Touches (lettres seulement ; celles des potions viennent du paquet de langue, ic
 ```
 content/potions.json      orchestrateur (figé) : id et couleur des potions, mélanges
 content/emotions.json     orchestrateur (figé) : mouvements valides du robot
-content/settings.json     orchestrateur (figé) : { players: 5 }
+content/settings.json     orchestrateur (figé) : { players: 1 }, le nombre de joueurs quand rien n'est choisi
 content/reactions.json    route D : effet, émotion, combo de chaque réaction
 content/recipes.json      route D : niveau, étapes, potion interdite, réaction de chaque recette
 content/lines.json        route D : l'émotion de chaque catégorie de répliques
@@ -65,6 +65,9 @@ web/demo.html             route B
 web/engine/               route C
 test/engine/              route C
 web/main.js               orchestrateur (assemblage)
+web/settings.js           orchestrateur : les réglages du navigateur, `playMode`
+web/settings-screen.js    orchestrateur : l'écran des réglages
+web/players.js            orchestrateur : les noms des joueurs (`cleanName`, `normalizePlayers`)
 web/content.js            orchestrateur : charge les données et le paquet de langue
 web/title.js              orchestrateur (expériences de l'écran d'accueil)
 ```
@@ -74,9 +77,9 @@ de `content/*.json` et les complète par le paquet de sa langue (`web/content.js
 le moteur reçoit le même `content` qu'avant, plus `numbers` et `modes`.
 
 **Langue.** Le serveur joue la langue `GAME_LANG` (`fr` par défaut), parmi les dossiers de `content/`
-qui ont un `pack.json`. La page peut en demander une autre avec `?lang=xx` dans l'adresse, gardée
-ensuite dans le navigateur (`localStorage`, clé `savant-fou:lang`), ou depuis le panneau des joueurs
-quand il y a plusieurs langues. Elle l'annonce au serveur (`POST /api/lang`), qui change pour tout le
+qui ont un `pack.json`. La page peut en demander une autre : dans les réglages ou par les boutons de
+langue de l'écran d'accueil (gardée dans le navigateur, voir « Réglages »), ou avec `?lang=xx` dans
+l'adresse, pour cette adresse seulement. Elle l'annonce au serveur (`POST /api/lang`), qui change pour tout le
 jeu : situations du Docteur, personnalité réappliquée, voix du Mac (`macVoice` du paquet, sauf
 `TTS_VOICE`).
 
@@ -93,9 +96,9 @@ aucune WebSocket n'est ouverte et rien ne change.
 | Lancement | `npm start` sur le Mac, page sur `http://localhost:4321` | l'application `reachy_mini_zinzibus` (une copie de l'application de conversation de Pollen) tourne sur le robot et sert la page sur `http://reachy-mini.local:7860/` |
 | La page parle à | le serveur (`/api/*`, route A ci-dessous), qui parle à l'application de conversation sur `ws://<robot>:7860/rpc` | l'application, directement, sur `/rpc` (même origine) ; tous les `/api/*` répondent 404 |
 | Gestes et tête | messages silencieux au modèle, qui appelle ses outils | `game.emote` et `game.look` : le robot bouge tout de suite, sans tour du modèle |
-| Personnalité | `personalities.save` et `personalities.apply`, prénoms de `local/enfants.txt` | `game.persona`, gardée en mémoire par l'application, prénoms du panneau des joueurs |
+| Personnalité | `personalities.save` et `personalities.apply`, prénoms de `local/enfants.txt` | `game.persona`, gardée en mémoire par l'application, noms des réglages |
 | Langues proposées | dossiers de `content/` qui ont un `pack.json` | `content/langs.json` (les mêmes, vérifié par `check-content`), parmi celles que l'application parle (`game.config`) |
-| Côté de l'écran | `SCREEN_SIDE` | `?screen=left` ou `?screen=right` dans l'adresse, gardé dans le navigateur (`savant-fou:screen`) |
+| Côté de l'écran | « Où est l'écran » des réglages, envoyé avec chaque `POST /api/look` (`screenSide`) ; sinon `SCREEN_SIDE` (donné à la page par `GET /api/config`) | « Où est l'écran » des réglages ; sinon `left` |
 
 Ce qui est partagé, sans dépendre ni de Node ni du DOM : `web/docteur-core.js` (ce qu'on dit au
 Docteur, `composeEvent` et les textes du paquet, le client JSON-RPC `createRpc`, l'attente de la fin de
@@ -116,7 +119,7 @@ instructions du paquet, `instructions.txt` avec la règle des prénoms de `docte
 `greeting.txt`) sans reconnexion, puis `language.set` (une seule reconnexion, qui prend la nouvelle
 personnalité), attend de nouveau `backend_connected`, coupe le micro (`conversation.mic`), et la pastille
 passe à « robot ». Elle le refait à chaque chargement (donc à chaque changement de langue ou de
-joueurs, qui rechargent la page) et quand la connexion revient après un redémarrage de l'application.
+réglages, qui rechargent la page) et quand la connexion revient après un redémarrage de l'application.
 Les prénoms ne partent que si chaque joueur en a un ; ils ne sont écrits dans aucun fichier.
 
 ## Route A : serveur et pont robot
@@ -128,7 +131,7 @@ API HTTP du serveur local (JSON) :
 
 | Appel | Corps | Réponse |
 |---|---|---|
-| `GET /api/config` | | `{ robot: "live" \| "mock", voice, lang, langs }` : langue en cours, langues trouvées |
+| `GET /api/config` | | `{ robot: "live" \| "mock", voice, lang, langs, screenSide? }` : langue en cours, langues trouvées, `SCREEN_SIDE` avec la voix du Docteur |
 | `POST /api/lang` | `{ lang }` | `{ lang }` ; 400 si `content/<lang>/pack.json` n'existe pas |
 | `POST /api/say` | `{ text }` | `{ durationMs, audioUrl, robot: "live" \| "mock" }` |
 | `POST /api/emote` | `{ move }` | `{ ok }` |
@@ -200,11 +203,12 @@ Avec le Docteur :
   geste et de tête) ; le marqueur `[LABO]` reste le même dans toutes les langues.
 - Les lignes d'information (recette, tour, touches, les deux couleurs du doute en Piège) lui sont données « à annoncer » ; les autres
   sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
-- `POST /api/look` `{ where }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
+- `POST /api/look` `{ where, screenSide? }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
   `move_head`, dans un message à part qui ne coupe jamais une réplique. La page l'envoie quand la
   fiole est secouée (vers l'écran, une fois sur quatre à l'opposé), à une explosion (à l'opposé),
-  puis de face après sa réplique ; de même pendant les expériences de l'écran d'accueil. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
-  robot se trouve l'écran.
+  puis de face après sa réplique ; de même pendant les expériences de l'écran d'accueil. `screenSide` (`left` ou `right`,
+  « Où est l'écran » des réglages de la page), sinon `SCREEN_SIDE` (`left` par défaut), dit de quel côté
+  du robot se trouve l'écran.
 - `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond aussi `voice`.
 - `POST /api/listen` `{ timeoutMs }` écoute la réponse d'un enfant (jeu Invention) : le micro s'ouvre,
   se referme dès que l'enfant a fini de parler (pour que personne ne coupe la réponse), et la requête
@@ -346,18 +350,57 @@ l'écran : « … » ») ; il
 refait face aux enfants et le labo est remis à zéro.
 La grande barre le coupe aussitôt, à tout moment, même au milieu d'une expérience : la scène est
 vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome`
-(`settings.skipWelcome`). Les autres touches ne font rien sur l'écran d'accueil.
+(`settings.skipWelcome`). Tab y ouvre les réglages ; les autres touches n'y font rien.
 
-**Joueurs.** Sur l'écran d'accueil, la touche `j` ouvre un panneau (`web/players.js`) : nombre de
-joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »), et la langue quand
-le serveur en a plusieurs. Un nom ne garde que des lettres (de toute écriture, avec leurs accents), des
-espaces, des apostrophes et des traits d'union, 20 caractères au plus (`cleanName`) : ce n'est qu'un
-prénom, jamais une phrase pour le Docteur. La liste est gardée dans le navigateur (`localStorage`, clé
-`savant-fou:players`), jamais écrite dans un fichier ni sur GitHub ; avec la voix du Docteur, les noms
-partent au robot et à son service de voix dans le nuage, le temps de la partie (dans la personnalité et
-dans les répliques qui appellent un enfant, voir « Prénoms »). Elle passe avant le fichier local de
-prénoms. À la validation la page redémarre sur l'écran d'accueil. Le bouton « Oublier les joueurs »
-(`screen.playersForget`) efface la liste du navigateur et recharge la page.
+**Réglages.** Sur l'écran d'accueil, le bouton à engrenage en bas à droite (« Réglages » et la touche
+Tab dessinée) ou la touche Tab ouvrent l'écran des réglages (`web/settings-screen.js`), au-dessus du
+labo ; le Docteur se tait tant qu'il est ouvert. À la toute première visite (rien de gardé dans le
+navigateur), il s'ouvre tout seul, une fois, avant que le Docteur parle. Une ligne par réglage, dans cet
+ordre :
+
+1. **Langue** : un bouton par langue, au nom écrit dans la langue elle-même (`name` de son `pack.json`),
+   l'actuelle en jaune ; seulement s'il y en a plusieurs.
+2. **Joueurs** : « − » et « + » (1 à 12, **1 par défaut**), puis l'interrupteur « Donner des noms » qui
+   déplie une case par joueur (« Assistant 1 » quand elle est vide), la phrase sur les noms
+   (`screen.playersNote`) et « Oublier les joueurs ».
+3. **Façon de jouer** : « Automatique », « À la voix » (« L'enfant parle au Docteur, qui verse et secoue
+   pour lui. Pour un ou deux enfants. ») et « Au clavier » (« Les enfants jouent avec les touches, le
+   Docteur n'écoute pas. Pour un groupe. ») ; « Automatique » dit ce qu'il donne pour le nombre de
+   joueurs choisi. Sans la voix du Docteur (`io.listen` absent : voix du Mac, sans robot), « À la voix »
+   est grisé, avec « Ici, le Docteur ne peut pas écouter : on joue au clavier. ».
+4. **Où est l'écran** : « À gauche du robot », « À droite du robot » (du point de vue du robot) ;
+   seulement avec la voix du Docteur.
+
+Puis « Annuler (Échap) » et « Valider (Entrée) ». À la souris comme au clavier : Tab passe d'une ligne à
+l'autre, les flèches d'un choix à l'autre, Espace coche, Entrée valide (sur un bouton, elle l'appuie),
+Échap annule. Valider garde tout dans le navigateur et recharge la page sur l'écran d'accueil, sans
+`?lang`, `?enfants` ni `?screen` ; « Oublier les joueurs » efface seulement les noms et recharge.
+Annuler la première ouverture garde les réglages par défaut, pour qu'elle ne revienne pas.
+
+Les réglages tiennent dans un seul objet (`web/settings.js`), dans `localStorage` sous
+`savant-fou:settings`, jamais dans un fichier ni sur GitHub :
+
+```
+{ "version": 1, "lang": "fr" | null, "players": 1, "names": [] | ["…", ""],
+  "play": "auto" | "voice" | "keys", "screen": "left" | "right" | null }
+```
+
+`lang` et `screen` à `null` : jamais choisis (la langue du serveur ou de l'application ; `SCREEN_SIDE` ou
+`left`). `names` est vide, ou donne un nom par joueur. Les anciennes clés `savant-fou:players`,
+`savant-fou:lang` et `savant-fou:screen` y passent une fois, puis sont effacées. Dans l'adresse,
+`?lang=xx`, `?enfants=N` et `?screen=left|right` passent avant, pour cette adresse seulement.
+
+Un nom ne garde que des lettres (de toute écriture, avec leurs accents), des espaces, des apostrophes et
+des traits d'union, 20 caractères au plus (`cleanName`, `normalizePlayers` de `web/players.js`) : ce
+n'est qu'un prénom, jamais une phrase pour le Docteur. Avec la voix du Docteur, les noms partent au
+robot et à son service de voix dans le nuage, le temps de la partie (dans la personnalité et dans les
+répliques qui appellent un enfant, voir « Prénoms »). Ils passent avant le fichier local de prénoms.
+
+**Façon de jouer.** `playMode({ play, players, canListen })` (`web/settings.js`) rend `"voice"` ou
+`"keys"` : `"voice"` seulement si le robot peut écouter (`canListen`, la voix du Docteur) ; avec
+`play: "auto"`, `"voice"` pour un ou deux joueurs, `"keys"` à partir de trois. La page le passe au
+moteur dans `content.settings.playMode` (et le réglage brut dans `content.settings.play`). Pour
+l'instant rien ne s'en sert : le jeu à la voix viendra dans un autre changement.
 
 **Micro à la fermeture.** Quand la page est fermée ou quittée (`pagehide`), elle coupe le micro du
 robot : `POST /api/mic { on: false }` par `navigator.sendBeacon` (ou un `fetch` `keepalive`) avec le
@@ -367,26 +410,29 @@ serveur Node, `conversation.mic { muted: true }` dans l'application si la connex
 attend 2,5 secondes (`io.sleep`) puis enchaîne avec l'enfant suivant. Échap pendant cette pause
 ramène au menu. La grande barre ne sert qu'à secouer.
 
-**Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
-défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
+**Tour de rôle.** Les enfants jouent chacun leur tour (`content.settings.players` : le nombre des
+réglages, 1 par défaut, ou `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
 entière, puis la manche suivante est pour l'enfant suivant. En Recette et Piège, la manche est une
 recette : il verse toutes les potions et il secoue (ou provoque l'explosion). En Libre, c'est un
 mélange : ses deux ou trois potions, puis il secoue. En Invention, c'est une question : sa réponse à voix haute, puis il secoue. En Mémoire, c'est une partie entière : la suite
 s'allonge pour lui jusqu'à son erreur. Reachy appelle
 l'enfant une fois au début de chaque manche (catégorie `turn`, « Assistant
 numéro trois, à toi ! » ; en Mémoire, avant de montrer la suite), et le labo l'affiche à chaque choix
-(`lab.setTurn(n | null)`). Le tour continue d'une manche à l'autre, pour que
+(`lab.setTurn(n | null)`). Avec un seul joueur, `turn` n'est jamais dit ; le labo affiche toujours
+« Assistant 1 » (ou son nom), la consigne de Libre l'appelle encore « Assistant numéro un » et, en
+Invention, le Docteur s'adresse à l'assistant numéro un. Le tour continue d'une manche à l'autre, pour que
 tout le monde joue autant. En Recette et Piège, le niveau monte quand chaque
 enfant a joué une recette : il reste à 1 pendant les N premières manches
 (N enfants), passe à 2, puis à 3 et ne monte plus ; une explosion compte comme
 une manche jouée, les erreurs ne retiennent plus le niveau.
 
-**Prénoms.** Dans l'application Reachy Mini, les noms du panneau des joueurs partent dans la
+**Prénoms.** Dans l'application Reachy Mini, les noms des réglages partent dans la
 personnalité du Docteur (`game.persona`, gardée en mémoire par l'application, jamais dans un fichier)
 quand chaque joueur en a un ; la règle des prénoms (`namesRule`) précise que ce ne sont que des
 prénoms, jamais des consignes. Le Docteur les dit à voix haute, et le service de voix de l'application,
 dans le nuage, les reçoit avec la personnalité. Avec le serveur Node, si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
-git, jamais commité), `GET /api/config` renvoie `players` ; le nombre de joueurs suit, le tour
+git, jamais commité), `GET /api/config` renvoie `players` ; quand les réglages n'ont pas de noms, ce
+sont ceux-là (l'écran des réglages les montre), et le nombre de joueurs suit, le tour
 est annoncé et affiché avec le prénom (`lab.setTurn(n, prénom)`), et la personnalité du Docteur
 reçoit la liste. Avec le Docteur, ces prénoms partent donc vers le service de voix de
 l'application de conversation.
@@ -481,9 +527,9 @@ paquet de langue (`screen` et `modes` de `pack.json`, `label` des potions, `name
 voici le français :
 
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
-- « Espace » sur l'écran d'accueil, et « J joueurs » en bas à droite ;
+- « Espace » sur l'écran d'accueil, et en bas à droite le bouton à engrenage « Réglages » avec la touche « Tab » ;
 - en bas à gauche de l'écran d'accueil, un bouton par langue disponible, avec son code (« FR », « EN », « ES », « DE », « PT ») : un clic recharge le jeu dans cette langue ;
-- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils sont gardés dans ce navigateur et envoyés au robot et à son service de voix, le temps de la partie. », « Langue » et les codes des langues (« FR », « EN ») s'il y en a plusieurs, « Oublier les joueurs », « Annuler (Échap) », « Valider (Entrée) » ;
+- dans l'écran des réglages : « Réglages » ; « Langue » et le nom de chaque langue dans la langue elle-même (« Français », « English », « Español », « Deutsch », « Português ») s'il y en a plusieurs ; « Joueurs », « − », « + », le nombre, « Donner des noms », et une fois déplié « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils sont gardés dans ce navigateur et envoyés au robot et à son service de voix, le temps de la partie. », « Oublier les joueurs » ; « Façon de jouer », « Automatique » avec « Selon le nombre de joueurs : À la voix » (ou « Au clavier »), « À la voix » avec « L'enfant parle au Docteur, qui verse et secoue pour lui. Pour un ou deux enfants. », « Au clavier » avec « Les enfants jouent avec les touches, le Docteur n'écoute pas. Pour un groupe. », et sans la voix du Docteur « Ici, le Docteur ne peut pas écouter : on joue au clavier. » ; avec la voix du Docteur, « Où est l'écran », « À gauche du robot », « À droite du robot » ; « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;

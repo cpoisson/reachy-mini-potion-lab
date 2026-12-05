@@ -61,7 +61,7 @@ test("start: persona without reconnecting, then the language (one reconnection),
   assert.deepEqual(app.calls.find(([m]) => m === "language.set")[1], { language: "fr", scope: "profile" });
   assert.deepEqual(app.calls.at(-1), ["conversation.mic", { muted: true }]);
   assert.deepEqual(states, ["live"]);
-  assert.deepEqual(await robot.getConfig(), { robot: "live", voice: "docteur", lang: "fr", langs: ["de", "en", "es", "fr", "pt"] });
+  assert.deepEqual(await robot.getConfig(), { robot: "live", voice: "docteur", lang: "fr", langs: ["de", "en", "es", "fr", "pt"], screenSide: "left" });
 });
 
 test("start: the players' names go into the persona, and only there", async () => {
@@ -175,14 +175,22 @@ test("stop interrupts him, clears the moves, and ends a line being waited for", 
   assert.ok(Date.now() - t0 < 500);
 });
 
-test("the screen side comes from ?screen=, then from this browser", () => {
+test("the screen side comes from ?screen= for this session, then from the settings of this browser", () => {
   const store = new Map();
-  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
   assert.equal(chooseScreenSide("", storage), "left");
   assert.equal(chooseScreenSide("?screen=right", storage), "right");
-  assert.equal(chooseScreenSide("", storage), "right", "remembered");
+  assert.equal(chooseScreenSide("", storage), "left", "the address is not remembered");
+  store.set("savant-fou:settings", JSON.stringify({ version: 1, screen: "right" }));
+  assert.equal(chooseScreenSide("", storage), "right");
+  assert.equal(chooseScreenSide("?screen=left", storage), "left");
   assert.equal(chooseScreenSide("?screen=up", storage), "right");
-  assert.equal(chooseScreenSide("?screen=left", null), "left");
+  assert.equal(chooseScreenSide("?screen=right", null), "right");
+  // The key of before is moved into the settings.
+  store.clear();
+  store.set("savant-fou:screen", "right");
+  assert.equal(chooseScreenSide("", storage), "right");
+  assert.equal(store.has("savant-fou:screen"), false);
 });
 
 // ---- which client: web/robot-mode.js ----------------------------------------------------------
@@ -215,10 +223,13 @@ test("mode: inside the Reachy Mini app, the page drives the robot over /rpc", as
   const robot = await chooseRobot({ fetchImpl: contentFetch, WebSocketImpl: app.WebSocket, location: { ...location, search: "?screen=right" }, storage: null, log: quiet, timings: fast });
   assert.notEqual(robot, apiRobot);
   assert.equal(app.sockets[0].url, "ws://reachy-mini.local:7860/rpc");
-  assert.deepEqual(await robot.getConfig(), { robot: "mock", voice: "docteur", lang: "en", langs: ["en", "fr"] });
+  assert.deepEqual(await robot.getConfig(), { robot: "mock", voice: "docteur", lang: "en", langs: ["en", "fr"], screenSide: "right" });
   await robot.look("screen");
   await pause(10);
   assert.deepEqual(app.calls.find(([m]) => m === "game.look")[1], { where: "screen", screen_side: "right" });
+  await robot.look("screen", "left");
+  await pause(10);
+  assert.deepEqual(app.calls.filter(([m]) => m === "game.look").at(-1)[1], { where: "screen", screen_side: "left" });
 });
 
 test("leaving the page mutes the microphone: conversation.mic inside the app, /api/mic with the Node server", async () => {

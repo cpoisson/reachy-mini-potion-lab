@@ -38,8 +38,14 @@ export const PACK_FILES = [
   'instructions.txt', 'greeting.txt',
 ];
 // A potion key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
-// never `p`, held down to open the Docteur's microphone.
+// never `p`, held down to open the Docteur's microphone. The settings open with Tab, in every language.
 const RESERVED_KEYS = ['p'];
+// The texts of the settings screen (web/settings-screen.js), required in every pack, French included.
+export const SETTINGS_TEXTS = [
+  'settings', 'language', 'players', 'playersNames', 'playersNote', 'playersForget', 'play', 'playAuto',
+  'playAutoHint', 'playVoice', 'playVoiceHint', 'playKeys', 'playKeysHint', 'playNoVoice', 'screenSide',
+  'screenLeft', 'screenRight', 'cancel', 'ok',
+];
 
 // Rules for any sentence Reachy says aloud, in every language. `where` names the place in the report.
 function checkSpeech(problem, text, where, { maxWords = null, question = false } = {}) {
@@ -277,16 +283,16 @@ export function checkLanguage(dir, data, reference = null) {
   const pack = load('pack.json');
   if (pack) {
     const file = `${label}/pack.json`;
-    if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue) manquant`);
+    if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue, écrit dans la langue elle-même) manquant`);
     if (pack.macVoice != null && !isText(pack.macVoice)) problem(`${file}: « macVoice » doit être le nom d'une voix du Mac`);
     if (!pack.screen || typeof pack.screen !== 'object') problem(`${file}: « screen » (textes à l'écran) manquant`);
     else {
       if (reference?.pack) sameShape(file, pack.screen, reference.pack.screen, 'screen.');
       for (const [key, value] of Object.entries(pack.screen)) if (!isText(value)) problem(`${file}: « screen.${key} » vide`);
-      const panelKey = String(pack.screen.playersKey ?? '');
-      if (!/^\p{Ll}$/u.test(panelKey) || RESERVED_KEYS.includes(panelKey)) {
-        problem(`${file}: « screen.playersKey » doit être une lettre minuscule, pas ${RESERVED_KEYS.join(', ')} (« ${panelKey} »)`);
+      for (const key of SETTINGS_TEXTS) {
+        if (!isText(pack.screen[key])) problem(`${file}: « screen.${key} » (écran des réglages) manquant`);
       }
+      if ('playersKey' in pack.screen) problem(`${file}: « screen.playersKey » n'existe plus (les réglages s'ouvrent avec Tab)`);
     }
     for (const id of MODE_IDS) {
       const mode = pack.modes?.[id];

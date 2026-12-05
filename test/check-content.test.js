@@ -22,7 +22,8 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   assert.equal(problems.filter((p) => p.startsWith("fichier manquant")).length, PACK_FILES.length - 3);
   // Screen texts, games and numbers
   has(/pack\.json: « screen\.enter » manquant/);
-  has(/« screen\.playersKey » doit être une lettre minuscule, pas p/);
+  has(/« screen\.playersKey » n'existe plus/);
+  has(/« screen\.playVoice » \(écran des réglages\) manquant/);
   has(/jeu « modes\.piege » sans « label »/);
   has(/« numbers » doit donner les nombres en lettres/);
   // Potions: missing, unknown, keys

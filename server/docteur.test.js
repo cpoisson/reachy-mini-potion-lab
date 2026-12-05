@@ -143,6 +143,22 @@ test("a head turn is its own message; a line waits for it and is never cut by on
   assert.equal(said().length, 2);
   assert.match(said()[1], /Idée : Pas mal\.$/);
   assert.deepEqual(bridge.look("nowhere"), { ok: false });
+  assert.equal(bridge.screenSide, "left");
+});
+
+test("a head turn goes towards the side the page chose, else towards SCREEN_SIDE", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, screenSide: "left", log: quiet, timings: { ...fast, gestureMs: 30 } });
+  await bridge.start();
+  const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
+  bridge.look("screen", "right");
+  await new Promise((r) => setTimeout(r, 60));
+  bridge.look("screen");
+  await new Promise((r) => setTimeout(r, 60));
+  const [chosen, own] = said();
+  assert.ok(chosen && own, `two head turns sent: ${said().join(" | ")}`);
+  assert.match(chosen, /« right »/);
+  assert.match(own, /« left »/);
 });
 
 test("a silent gesture on its own: sent when he is quiet, dropped while he speaks", async () => {

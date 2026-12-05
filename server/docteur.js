@@ -126,7 +126,9 @@ export function createDocteurBridge({
 
     say: (text, meta) => voice.say(text, meta),
     listen: (options) => voice.listen(options),
-    look: (where) => voice.look(where),
+    look: (where, side) => voice.look(where, side),
+    // The side of the robot the screen is on (SCREEN_SIDE), told to the page (GET /api/config).
+    screenSide,
     emote: (move) => voice.emote(move),
     stop: () => voice.stop(),
     prewarm: () => voice.prewarm(),

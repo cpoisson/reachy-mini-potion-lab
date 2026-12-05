@@ -18,7 +18,7 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
 
 | Fichier | Ce qu'il contient |
 |---|---|
-| `pack.json` | nom de la langue, voix du Mac (`macVoice`), textes à l'écran (`screen`), nom et accroche des jeux du menu (`modes`), nombres en lettres (`numbers`, de zéro à vingt au moins) |
+| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; textes à l'écran (`screen`), dont ceux de l'écran des réglages ; nom et accroche des jeux du menu (`modes`) ; nombres en lettres (`numbers`, de zéro à vingt au moins) |
 | `potions.json` | pour chaque couleur : la touche (`key`), le nom sur la bouteille (`label`), le nom dit (`spoken`), et au besoin `stem` |
 | `reactions.json` | pour chaque réaction : son nom à l'écran (`name`) et trois répliques (`lines`) |
 | `recipes.json` | pour chaque recette : la réplique qui la dicte (`intro`) |
@@ -40,6 +40,9 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
   quand les prénoms des enfants sont connus, cette ligne est remplacée par `namesRule`.
 - `page.assistantNumber` est le début des répliques `libre_invite` (« Assistant numéro ») : il est
   remplacé par le prénom de l'enfant.
+- L'écran des réglages est lu par un parent, de loin : des textes courts. `playAutoHint` est suivi du
+  nom d'une façon de jouer (« Selon le nombre de joueurs : » puis « À la voix ») ; `playVoiceHint` et
+  `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer.
 
 ## Le ton
 
@@ -62,8 +65,7 @@ Elle ne peut pas être `p` (maintenue, elle ouvre le micro du Docteur) ; Espace,
 chiffres du menu ne sont pas des lettres. Si deux couleurs ont la même initiale (`azul`, `amarillo`),
 prenez une autre lettre du nom pour l'une d'elles.
 
-`screen.playersKey` est la touche du panneau des joueurs sur l'écran d'accueil (`j` comme
-« joueurs »). Les potions n'y font rien : elle peut être celle d'une potion, mais jamais `p`.
+Les réglages s'ouvrent avec Tab dans toutes les langues : il n'y a pas de touche à traduire pour eux.
 
 Si le nom d'une couleur change de forme dans les phrases (`amarillo`, « la amarilla »), donnez sa
 partie commune dans `stem` (`"stem": "amarill"`) : la vérification s'en sert pour retrouver les
@@ -86,6 +88,6 @@ respectée. Puis, pour entendre le jeu avec la voix du Mac :
 GAME_LANG=en npm run start:tts
 ```
 
-ou, sur un serveur déjà lancé, `http://localhost:4321/?lang=en` (la langue reste choisie dans ce
-navigateur ; elle se change aussi dans le panneau des joueurs). Choisissez une voix du Mac de la
+ou, sur un serveur déjà lancé, `http://localhost:4321/?lang=en` (pour cette adresse seulement ; la
+langue se garde dans les réglages, touche Tab sur l'écran d'accueil). Choisissez une voix du Mac de la
 langue dans `macVoice` (`say -v '?'` en donne la liste).
