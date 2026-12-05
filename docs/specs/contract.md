@@ -226,6 +226,9 @@ une animation sont ignorées, pas mises en file.
   chaque combo est unique. Le mode Libre cherche la réaction dont le combo est
   l'ensemble des potions versées.
 - `lines` : 2 ou 3 variantes de ce que dit Reachy.
+- Une seule réaction a `"combo": null` et l'effet `pschitt` : c'est le raté
+  joué en mode Libre quand aucun combo ne correspond. Elle ne compte pas dans
+  le grimoire et aucune recette ne la désigne.
 
 `content/recipes.json` :
 
