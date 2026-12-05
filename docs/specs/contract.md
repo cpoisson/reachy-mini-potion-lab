@@ -137,7 +137,7 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.react(effectId)` → Promise | joue la réaction en grand, résout à la fin (2 à 5 s) |
 | `lab.reset()` → Promise | vide la fiole, nettoie la scène |
 | `lab.setSubtitle(text \| null)` | sous-titre de ce que dit Reachy |
-| `lab.setGrimoire({ discovered: [reactionId], total })` | grimoire des réactions trouvées |
+| `lab.setGrimoire({ discovered: [reactionId], total } \| null)` | grimoire des réactions trouvées, affiché en mode Libre seulement ; `null` le retire |
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
 | `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
 | `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (« Entrée ») ; `null` ou `reset()` la retire |

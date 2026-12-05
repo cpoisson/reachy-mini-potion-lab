@@ -182,7 +182,7 @@ test("Libre: new, known and unknown combos; grimoire persisted", T, async () => 
   assert.equal(cats.filter((c) => c === "libre_known").length, 1);
   assert.deepEqual(f.labCalls("celebrate").length, 2);
   assert.deepEqual(f.storeValue(STORE_KEYS.grimoire), ["mousse_fiole", "arc_en_ciel"]);
-  assert.deepEqual(f.labCalls("setGrimoire").at(-1), [{ discovered: ["mousse_fiole", "arc_en_ciel"], total: 5 }]);
+  assert.deepEqual(f.labCalls("setGrimoire").filter(([g]) => g).at(-1), [{ discovered: ["mousse_fiole", "arc_en_ciel"], total: 5 }]);
   assert.deepEqual(f.labCalls("setGrimoire")[0], [{ discovered: [], total: 5 }]);
   // fallback uses its own name's emotion and lines, never enters the grimoire
   const t = f.trace();
