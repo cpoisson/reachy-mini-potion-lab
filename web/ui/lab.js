@@ -517,15 +517,19 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     els.grimoire.hidden = false;
   }
 
-  function setTurn(n) {
+  // `name` (optional): the child's first name, shown instead of « Assistant 3 ».
+  function setTurn(n, name) {
     const v = n == null ? null : Math.floor(Number(n));
     if (!Number.isFinite(v)) {
       els.turn.hidden = true;
       return;
     }
     const b = els.turn.querySelector("b");
-    const changed = b.textContent !== String(v) || els.turn.hidden;
-    b.textContent = String(v);
+    const label = typeof name === "string" && name.trim() ? name.trim() : String(v);
+    const word = els.turn.querySelector(".hud-turn-word");
+    if (word) word.hidden = label !== String(v);
+    const changed = b.textContent !== label || els.turn.hidden;
+    b.textContent = label;
     els.turn.hidden = false;
     if (changed) pop(els.turn);
   }

@@ -187,6 +187,15 @@ async function main() {
   lab.setRobotStatus(config.robot);
   // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
   const docteur = config.voice === 'docteur';
+  // First names come from a local file on the server; the number of players follows them.
+  const names = Array.isArray(config.players) ? config.players : [];
+  if (names.length) content.settings = { ...content.settings, players: names.length };
+  let currentTurn = null;
+  const labForEngine = Object.create(lab);
+  labForEngine.setTurn = (n) => {
+    currentTurn = n;
+    lab.setTurn(n, names[n - 1]);
+  };
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
@@ -198,11 +207,17 @@ async function main() {
   window.addEventListener('pagehide', () => abort.abort());
 
   const io = {
-    lab,
+    lab: labForEngine,
     async say(text) {
+      let meta = describe(text);
+      const name = names[currentTurn - 1];
+      if (meta.category === 'turn' && name) {
+        text = `${name}, à toi.`;
+        meta = { category: 'turn', detail: `C'est au tour de ${name}` };
+      }
       if (!docteur) lab.setSubtitle(text);
       try {
-        await robot.say(text, describe(text));
+        await robot.say(text, meta);
       } catch (error) {
         console.warn('say failed', error);
       } finally {

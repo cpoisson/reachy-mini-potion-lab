@@ -22,6 +22,29 @@ const tts = createTts({
   voicesDir: join(root, "voices"),
   synth: macSynth({ voice: process.env.TTS_VOICE ?? "Thomas", rate: process.env.TTS_RATE }),
 });
+// First names of the children, one per line, in a git-ignored file: never committed.
+function readPlayers() {
+  try {
+    return readFileSync(join(root, "local", "enfants.txt"), "utf8")
+      .split("\n")
+      .map((line) => line.trim().slice(0, 30))
+      .filter(Boolean)
+      .slice(0, 12);
+  } catch {
+    return [];
+  }
+}
+const players = readPlayers();
+
+// With first names, the persona's rule about numbered assistants is replaced.
+function personaInstructions() {
+  const base = readFileSync(join(root, "docteur", "instructions.txt"), "utf8");
+  if (!players.length) return base;
+  const rule = `- Tes assistants d'aujourd'hui s'appellent : ${players.join(", ")}. Appelle-les par leur prénom, jamais par un numéro.`;
+  const numbered = /^- Les enfants sont tes assistants.*$/m;
+  return numbered.test(base) ? base.replace(numbered, rule) : `${base.trimEnd()}\n${rule}\n`;
+}
+
 function docteurBridge() {
   const rpcUrl = process.env.DOCTEUR_RPC_URL ?? `ws://${new URL(robotUrl).hostname}:7860/rpc`;
   return createDocteurBridge({
@@ -29,7 +52,7 @@ function docteurBridge() {
     robot,
     persona: {
       name: "docteur_zinzibus_labo",
-      instructions: readFileSync(join(root, "docteur", "instructions.txt"), "utf8"),
+      instructions: personaInstructions(),
       greeting: readFileSync(join(root, "docteur", "greeting.txt"), "utf8").trim(),
       tools: "play_emotion\nstop_emotion\ndance\nstop_dance\nmove_head\nidle_do_nothing\n",
       voice: process.env.DOCTEUR_VOICE ?? "Aiden",
@@ -37,10 +60,10 @@ function docteurBridge() {
   });
 }
 const bridge = voice === "docteur" ? docteurBridge() : createBridge({ robot, tts, mode });
-const server = createApp({ bridge, tts, webDir: join(root, "web"), contentDir: join(root, "content") });
+const server = createApp({ bridge, tts, players, webDir: join(root, "web"), contentDir: join(root, "content") });
 
 server.listen(port, () => {
-  console.log(`Le labo du Docteur Zinzibus: http://localhost:${port} (voix: ${voice})`);
+  console.log(`Le labo du Docteur Zinzibus: http://localhost:${port} (voix: ${voice}, ${players.length || "aucun"} prénom${players.length > 1 ? "s" : ""})`);
   bridge.start();
 });
 
