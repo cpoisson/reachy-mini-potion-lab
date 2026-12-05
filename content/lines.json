@@ -2,222 +2,234 @@
   "welcome": {
     "emotion": "welcoming1",
     "variants": [
-      "Nom d'une éprouvette ! Mes assistants sont arrivés !",
-      "Bienvenue dans mon labo, mes petits génies !",
-      "Ah, enfin de la compagnie pour fabriquer des potions extraordinaires !",
-      "Bonjour, mes assistants ! Préparez vos blouses, le labo ouvre !"
+      "Ah. Des assistants. J'avais justement une potion à rattraper.",
+      "Bonjour, les petits humains. Ne touchez à rien. Enfin si, mais doucement.",
+      "Entrez. Ne marchez pas dans la mousse, elle est encore en cours.",
+      "Bonjour. Je suis le Docteur Zinzibus. Le plafond est un peu collant."
     ]
   },
   "menu": {
     "emotion": "helpful1",
     "variants": [
-      "Quatre jeux dans mon labo ! Appuyez sur un, deux, trois ou quatre.",
-      "Choisissez votre expérience : appuyez sur un, deux, trois ou quatre.",
-      "Voici les quatre jeux du labo. Appuyez sur un, deux, trois ou quatre !",
-      "Il y a quatre jeux au labo. Appuyez sur un, deux, trois ou quatre."
+      "Quatre jeux au laboratoire. Appuyez sur un, deux, trois ou quatre.",
+      "J'ai quatre expériences à vous proposer. Appuyez sur un, deux, trois ou quatre.",
+      "Il y a quatre jeux. Choisissez. Appuyez sur un, deux, trois ou quatre.",
+      "Quatre jeux, un seul clavier. Appuyez sur un, deux, trois ou quatre."
     ]
   },
   "mode_recette": {
     "emotion": "thoughtful1",
     "variants": [
-      "Le mode recette ! Je vous dicte la recette, vous versez en suivant.",
-      "Mode recette, mes génies ! Suivez mes indications à la lettre.",
-      "Une recette secrète ! Versez les potions dans le bon ordre.",
-      "Nous allons suivre une recette, mes assistants. Attention au bon ordre !"
+      "Mode recette. Je dicte, vous versez, dans l'ordre. Moi, je regarde.",
+      "La recette. Écoutez-moi, puis versez les potions dans le même ordre.",
+      "Recette du jour. Je lis, vous versez. C'est un partage des tâches.",
+      "Les recettes. Versez dans l'ordre que je dis. Moi, je supervise."
     ]
   },
   "mode_piege": {
     "emotion": "curious1",
     "variants": [
-      "Le mode piège ! Une potion est interdite, écoutez bien mon conseil.",
-      "Mode piège, mes génies ! Une potion est à éviter absolument.",
-      "Le mode piège ! Méfiez-vous d'une potion, elle n'est pas gentille.",
-      "Piège ! Je vous préviens, une de mes potions fait des bêtises."
+      "Mode piège. Une potion est interdite. Je vous dirai laquelle, normalement.",
+      "Le piège. Il y a une potion à ne pas toucher. Écoutez bien.",
+      "Mode piège. Une potion est de mauvaise humeur. Évitez-la, je vous dirai laquelle.",
+      "Piège. Une potion fait des bêtises, ne la versez pas. Pas ma faute."
     ]
   },
   "mode_memoire": {
     "emotion": "attentive1",
     "variants": [
-      "Le mode mémoire ! Regardez bien, je montre la suite, puis vous la refaites.",
-      "Mode mémoire, mes génies ! Observez bien mes potions, puis refaites la suite.",
-      "Mémoire d'éléphant, mes assistants ! Regardez, puis refaites tout.",
-      "Le mode mémoire commence ! Un assistant à la fois, je vous prie."
+      "Mode mémoire. Je montre une suite, vous la refaites. Moi, je n'essaie même pas.",
+      "Mémoire. Regardez la suite de potions, puis refaites-la dans le même ordre.",
+      "Mode mémoire. Regardez bien, puis refaites. Un assistant à la fois, c'est mieux.",
+      "Un jeu de mémoire. Je montre, vous retenez, vous refaites. Simple, en théorie."
     ]
   },
   "mode_libre": {
     "emotion": "enthusiastic1",
     "variants": [
-      "Le mode libre ! Versez les potions de votre choix, puis secouez la fiole.",
-      "Mode libre, mes génies ! Mélangez ce qui vous passe par la tête.",
-      "Liberté totale au labo ! Deux ou trois potions, et hop, on secoue.",
-      "Le mode libre ! Mélangez deux ou trois potions, puis la grande barre !"
+      "Mode libre. Versez ce que vous voulez, puis secouez. Je n'engage aucune responsabilité.",
+      "Jeu libre. Mélangez deux ou trois potions, puis secouez. On verra bien.",
+      "Mode libre. Pas de recette. Mélangez à votre guise. Je n'ai rien vu.",
+      "Le mode libre. Versez, secouez, observez. C'est ça, la science."
     ]
   },
   "good_pour": {
     "emotion": "yes1",
     "variants": [
-      "Bravo, mes génies !",
-      "Magnifique !",
-      "Parfait, c'est exactement ça !",
-      "Nom d'une éprouvette, bien versé !",
-      "Quelle belle potion !",
-      "Voilà, c'est versé !"
+      "Pas mal.",
+      "Correct. Je note.",
+      "Tiens. Ça a marché.",
+      "Voilà. Exactement.",
+      "Bien. Je l'avais prévu.",
+      "Ça passe. Continuez."
     ]
   },
   "wrong_pour": {
     "emotion": "oops1",
     "variants": [
-      "Oh non, pas celle-là ! Ce n'est pas grave, on recommence.",
-      "Oups ! Cette potion s'est trompée de recette, c'est sa faute.",
-      "Saperlipopette de pipette, ce n'était pas la bonne ! Je me suis trompé.",
-      "Ce n'est pas la bonne potion. Ma faute, j'ai mal lu le grimoire !",
-      "Par ma blouse blanche, la potion a fait sa tête de mule !",
-      "Pas tout à fait ! Ce n'est pas grave, mes génies, on continue."
+      "Pas celle-là. La potion s'est trompée de fiole. Réessayez.",
+      "Ah. Mauvaise potion. Je n'ai pas de mains, je ne pouvais pas vérifier.",
+      "Ce n'est pas la bonne. Ces étiquettes sont illisibles, de toute façon.",
+      "Non. Cette potion se prenait pour une autre. Recommencez.",
+      "Raté. La potion l'a fait exprès. Essayez encore.",
+      "Hm. Ce n'est pas celle de la recette. Elle a dû changer de place."
     ]
   },
   "ask_shake": {
     "emotion": "impatient1",
     "variants": [
-      "Comptez avec moi : trois, deux, un, appuyez sur la grande barre !",
-      "Tous ensemble, secouez ! Comptez trois, deux, un, puis la grande barre !",
-      "Secouez la fiole, mes génies ! Trois, deux, un, la grande barre !",
-      "Allez, on secoue ! Trois, deux, un, la grande barre, tous ensemble !"
+      "Comptez avec moi. Trois, deux, un. Appuyez sur la grande barre.",
+      "Tout est dans la fiole. Trois, deux, un, appuyez sur la grande barre.",
+      "Pour secouer, comptez trois, deux, un. Puis appuyez sur la grande barre.",
+      "Trois, deux, un, puis la grande barre. Je me recule, par précaution."
     ]
   },
   "forbidden_hit": {
     "emotion": "scared1",
     "variants": [
-      "Oh non, la potion interdite ! Bouchez-vous les oreilles !",
-      "Boum ! Magnifique ! Encore raté, c'est la faute de cette potion !",
-      "Nom d'une éprouvette ! Cette potion-là est très capricieuse, elle explose !",
-      "Saperlipopette ! Fumée, étincelles, et un grand boum ! Magnifique !"
+      "Ah. Elle a explosé. Je l'avais pourtant bien regardée.",
+      "Boum. Cette potion a mauvais caractère. Ce n'est pas votre faute.",
+      "Elle a explosé. Je l'avais prévenue, mais elle n'écoute jamais.",
+      "Boum. Je voulais la retenir, mais voilà, zéro main. Tout le monde va bien."
     ]
   },
   "memory_watch": {
     "emotion": "attentive2",
     "variants": [
-      "Regardez bien mes potions, je vais vous montrer la suite.",
-      "Ouvrez grand les yeux, mes génies ! Voici la suite.",
-      "Observez bien, je verse dans l'ordre, enfin j'espère !",
-      "Silence au labo, la suite arrive. Regardez bien !"
+      "Regardez bien la suite de potions. Je ne la répéterai pas.",
+      "Observez. Je montre une suite. Retenez-la, c'est tout le jeu.",
+      "Attention aux potions, elles vont défiler. Regardez l'ordre.",
+      "Regardez la suite. Moi, je la connais déjà. Enfin, je crois."
     ]
   },
   "memory_your_turn": {
     "emotion": "helpful2",
     "variants": [
-      "À vous, mes assistants ! Refaites la suite, dans le même ordre.",
-      "C'est à vous de jouer ! Refaites exactement la même suite.",
-      "Votre tour, mes génies ! Suivez le même ordre que moi.",
-      "Maintenant, à vous ! Une potion après l'autre, sans vous presser."
+      "À vous. Refaites la suite, dans le même ordre.",
+      "Maintenant, refaites la suite. Même ordre, sinon la potion proteste.",
+      "C'est à vous, les assistants. Même suite, même ordre.",
+      "Votre tour. Refaites la même suite. Je vous regarde avec confiance, ou presque."
     ]
   },
   "memory_fail": {
     "emotion": "oops2",
     "variants": [
-      "Oh là là, la potion s'est emballée, c'est sa faute !",
-      "Boum ! Une petite explosion, la potion a fait sa maligne !",
-      "Magnifique ! Encore raté ! Mes potions ont mal retenu la suite.",
-      "Par ma blouse blanche, la mémoire des potions est bien trop petite !"
+      "Ah. La potion s'est emballée. Je n'y suis pour rien, vous non plus.",
+      "Boum. La suite a pris la fuite. Elle fait toujours ça.",
+      "Raté. La potion a changé la suite toute seule. Je l'ai vue.",
+      "Boum. Je surveillais la potion, mais sans mains, c'est compliqué."
     ]
   },
   "memory_record": {
     "emotion": "proud1",
     "variants": [
-      "Votre record est de {record} potions ! Bravo, mes génies !",
-      "Nouveau record au labo : {record} potions ! Quelle mémoire !",
-      "Record du labo : {record} potions retenues ! Je suis très fier.",
-      "Bravo, {record} potions de suite ! Mes assistants ont une mémoire d'éléphant."
+      "Votre record est de {record} potions. Je n'avais pas prévu ça.",
+      "Record battu. {record} potions. Je dirai que c'était prévu.",
+      "{record} potions de suite. Je suis impressionné. Un peu. Légèrement.",
+      "{record} potions. Nouveau record. C'est presque suspect."
     ]
   },
   "libre_invite": {
     "emotion": "thoughtful2",
     "variants": [
-      "Choisissez deux ou trois potions, mes génies, et on mélange !",
-      "Deux ou trois potions, pas une de plus ! Mélangez-les, mes assistants.",
-      "Versez deux ou trois potions, puis secouez la fiole !",
-      "On ne sait jamais ce qui va sortir ! Mélangez deux ou trois potions."
+      "Choisissez deux ou trois potions, puis secouez la fiole.",
+      "Deux ou trois potions, pas plus, puis secouez. Le reste, c'est de la chance.",
+      "Versez deux ou trois potions, puis secouez. Je préfère ne pas regarder.",
+      "À vous de choisir. Deux ou trois potions, puis on secoue."
     ]
   },
   "libre_new": {
     "emotion": "amazed1",
     "variants": [
-      "Une réaction jamais vue ! Elle rejoint mon grimoire !",
-      "Incroyable ! Je ne l'avais jamais vue, elle entre dans le grimoire !",
-      "Nouvelle découverte ! Mes génies, ajoutons ça au grimoire !",
-      "Historique ! Une réaction que personne n'avait jamais vue au labo !"
+      "Tiens. Je n'avais jamais vu ça. Je l'écris dans le grimoire.",
+      "Nouveau. Je vais prétendre que je l'avais prévu. Dans le grimoire.",
+      "Une première. Entrée dans le grimoire, avec mon nom dessus.",
+      "Celle-là n'existait pas hier. Je la range dans le grimoire."
     ]
   },
   "libre_known": {
     "emotion": "understanding1",
     "variants": [
-      "Je la connais déjà, celle-là. Elle est bien dans le grimoire.",
-      "Ah, cette réaction-là, je l'ai déjà notée dans mon grimoire !",
-      "Encore cette réaction ! Elle est déjà dans mon grimoire, bravo quand même.",
-      "Je connais cette réaction par cœur. Refaisons-la, pour le plaisir !"
+      "Celle-là, je la connais. Elle est déjà dans le grimoire.",
+      "Déjà vue. Le grimoire a bonne mémoire, lui.",
+      "On l'a déjà faite. Je ne vais pas la noter deux fois.",
+      "Ça me dit quelque chose. Oui, elle est déjà dans le grimoire."
     ]
   },
   "idle": {
     "emotion": "waiting",
     "variants": [
-      "Hé, mes génies, je m'ennuie tout seul dans mon labo !",
-      "Mes assistants, je vous attends ! Appuyez sur une touche pour commencer.",
-      "Le labo est bien calme. Une potion ne se verse pas toute seule !",
-      "Pas un bruit au labo ! Je compte jusqu'à dix en bâillant.",
-      "Ma fiole s'impatiente. Appuyez sur une touche, mes génies !",
-      "Je suis prêt, mes génies, à vous de jouer !"
+      "Je m'ennuie. Je vais compter les carreaux du plafond, sous la mousse.",
+      "Le labo est calme. Ça me rend suspicieux.",
+      "Personne ne verse. Moi, je ne peux pas, vous savez pourquoi.",
+      "Je regarde la fiole. Elle me regarde aussi. Ça devient gênant.",
+      "Je ne suis pas pressé. J'ai tout mon temps, et un plafond à nettoyer.",
+      "Je réfléchis à une nouvelle catastrophe. Prenez votre temps."
     ]
   },
   "next_team": {
     "emotion": "enthusiastic2",
     "variants": [
-      "Nouvelle équipe ! Appuyez sur la touche Entrée pour continuer.",
-      "Place à la suivante ! Appuyez sur Entrée, mes génies.",
-      "Une autre équipe prend le labo ! Entrée, et on continue.",
-      "Bon, on passe la main ! Appuyez sur Entrée pour la suite."
+      "Manche terminée. Appuyez sur la touche Entrée pour continuer.",
+      "Suite des expériences. Appuyez sur la touche Entrée, quand vous voulez.",
+      "Bien. Appuyez sur la touche Entrée, et on recommence tout.",
+      "Appuyez sur la touche Entrée. Avec un peu de chance, ça marchera encore."
     ]
   },
   "goodbye": {
     "emotion": "loving1",
     "variants": [
-      "Merci, mes assistants ! À la prochaine expérience !",
-      "Le labo ferme, mes génies. Vous avez été extraordinaires !",
-      "Bravo à toute mon équipe de génies ! À bientôt au labo !",
-      "Au revoir, mes petits savants ! Je garde vos potions au chaud."
+      "Au revoir, les assistants. Je vais nettoyer. Enfin, regarder la mousse.",
+      "C'est fini. Merci, vous n'avez presque rien cassé.",
+      "À bientôt. Si vous revenez, apportez une serpillière.",
+      "Au revoir. Le plafond vous remercie. Moi aussi, un peu."
     ]
   },
   "turn": {
     "emotion": "come1",
     "variants": [
-      "Assistant numéro {numero}, à toi !",
-      "Assistant numéro {numero}, c'est ton tour !",
-      "À toi, assistant numéro {numero} !",
-      "Assistant numéro {numero}, à toi de verser !",
-      "Assistant numéro {numero}, la potion t'attend !",
-      "Numéro {numero}, à toi la fiole !"
+      "Assistant numéro {numero}. À toi.",
+      "Assistant numéro {numero}, c'est ton tour.",
+      "Assistant numéro {numero}. La fiole t'attend.",
+      "Numéro {numero}. Verse, s'il te plaît.",
+      "Assistant numéro {numero}, à toi l'honneur.",
+      "Au tour de l'assistant numéro {numero}."
     ]
   },
   "color_bleu": {
     "emotion": null,
-    "variants": ["Bleu !"]
+    "variants": [
+      "Bleu !"
+    ]
   },
   "color_jaune": {
     "emotion": null,
-    "variants": ["Jaune !"]
+    "variants": [
+      "Jaune !"
+    ]
   },
   "color_vert": {
     "emotion": null,
-    "variants": ["Vert !"]
+    "variants": [
+      "Vert !"
+    ]
   },
   "color_rouge": {
     "emotion": null,
-    "variants": ["Rouge !"]
+    "variants": [
+      "Rouge !"
+    ]
   },
   "color_orange": {
     "emotion": null,
-    "variants": ["Orange !"]
+    "variants": [
+      "Orange !"
+    ]
   },
   "color_mauve": {
     "emotion": null,
-    "variants": ["Mauve !"]
+    "variants": [
+      "Mauve !"
+    ]
   }
 }
