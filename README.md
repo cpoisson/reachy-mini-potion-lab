@@ -12,7 +12,7 @@ npm run start:mock # sans robot, la page joue les voix
 Puis ouvrir `http://localhost:4321` en plein écran.
 
 Touches : `b` bleu, `j` jaune, `v` vert, `r` rouge, `o` orange, `m` mauve,
-Espace pour secouer, Entrée pour continuer, Échap pour le menu,
+Espace pour secouer et pour continuer (Entrée marche aussi), Échap pour le menu,
 `p` maintenue pour parler au Docteur.
 
 Documentation : [docs/index.md](docs/index.md).

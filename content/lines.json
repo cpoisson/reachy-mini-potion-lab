@@ -170,10 +170,10 @@
   "next_team": {
     "emotion": "enthusiastic2",
     "variants": [
-      "Manche terminée. Appuyez sur la touche Entrée pour continuer.",
-      "Suite des expériences. Appuyez sur la touche Entrée, quand vous voulez.",
-      "Bien. Appuyez sur la touche Entrée, et on recommence tout.",
-      "Appuyez sur la touche Entrée. Avec un peu de chance, ça marchera encore."
+      "Manche terminée. Pour la suite, la grande barre, quand vous voulez.",
+      "Expérience suivante. La grande barre, sans précipitation.",
+      "Bien. Encore la grande barre, et on recommence tout.",
+      "Tapez la grande barre. Avec un peu de chance, ça marchera encore."
     ]
   },
   "goodbye": {
