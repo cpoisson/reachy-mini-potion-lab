@@ -463,7 +463,8 @@ export async function runGame(io, content) {
   // ---- main ------------------------------------------------------------------
   try {
     await loadState();
-    await speak("welcome");
+    // A title screen already welcomed the children (settings.skipWelcome).
+    if (!c.settings.skipWelcome) await speak("welcome");
     for (;;) {
       const mode = await chooseMode();
       labNow("setMode", { id: mode.id, label: mode.label });

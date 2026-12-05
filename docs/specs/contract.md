@@ -153,6 +153,7 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 
 | Méthode | Rôle |
 |---|---|
+| `lab.showTitle(on)` | écran d'accueil plein écran : le titre et la touche « Espace » ; `showMenu` le retire aussi |
 | `lab.showMenu(modes \| null)` | menu plein écran `[{ key: "1", id, label, hint }]`, `null` le ferme |
 | `lab.setMode({ id, label } \| null)` | bandeau du mode en cours |
 | `lab.setObjective(obj \| null)` | consigne affichée : `{ steps: [potionId], done: n, forbidden: [potionId], hidden: bool }`. `hidden` masque les étapes (mode mémoire) |
@@ -224,6 +225,12 @@ Modes :
 4. **Libre** : 2 ou 3 potions au choix, Espace, et la réaction correspondante
    de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
    grimoire (`store`).
+
+**Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`) et
+fait parler Reachy en boucle avec la catégorie `title` de `lines.json` (il se présente et raconte
+les bêtises de son labo), une réplique toutes les cinq secondes environ, jusqu'à la grande barre.
+La touche le coupe aussitôt et le moteur démarre au menu, sans la réplique `welcome`
+(`settings.skipWelcome`).
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
 défaut, modifiable par `?enfants=N` dans l'adresse). En Recette et Piège, un seul enfant joue toute la recette : il verse
@@ -313,7 +320,8 @@ drôle, pas dangereuse.
 
 L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
 
-- le titre « Le labo du Docteur Zinzibus » (menu seulement) ;
+- le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
+- « Espace » sur l'écran d'accueil ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;

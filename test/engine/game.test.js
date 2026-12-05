@@ -26,6 +26,13 @@ const turnAtPours = (f) => {
 };
 const intros = (f) => f.says().filter((s) => s.startsWith("intro")).map((s) => s.replace("intro ", ""));
 
+test("start after a title screen: no welcome line, straight to the menu", T, async () => {
+  const content = makeContent();
+  content.settings.skipWelcome = true;
+  const f = await play({ script: [MODE("4")] }, content);
+  assert.deepEqual(f.cats().slice(0, 2), ["menu", "mode_libre"]);
+});
+
 test("start: welcome, menu with keys 1 to 4, then the chosen mode", T, async () => {
   const f = await play({ script: [MODE("4")] });
   assert.deepEqual(f.cats().slice(0, 3), ["welcome", "menu", "mode_libre"]);
