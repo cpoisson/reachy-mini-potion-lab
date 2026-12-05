@@ -1,0 +1,40 @@
+{
+  "name": "Español",
+  "macVoice": "Mónica",
+  "screen": {
+    "titleSmall": "El laboratorio del",
+    "titleBig": "Doctor Zinzibus",
+    "space": "Espacio",
+    "enter": "Enter",
+    "assistant": "Asistente",
+    "record": "Récord",
+    "grimoire": "Grimorio",
+    "playersKey": "j",
+    "players": "jugadores",
+    "playersTitle": "Los jugadores",
+    "playersCount": "¿Cuántos jugadores?",
+    "playersNote": "Un nombre o apodo por jugador, o nada. Se quedan en este equipo.",
+    "language": "Idioma",
+    "cancel": "Cancelar (Esc)",
+    "ok": "Aceptar (Enter)"
+  },
+  "modes": {
+    "recette": { "label": "Receta", "hint": "Sigue la receta" },
+    "piege": { "label": "Trampa", "hint": "Adivina la poción correcta" },
+    "memoire": { "label": "Memoria", "hint": "Recuerda la serie" },
+    "libre": { "label": "Libre", "hint": "Inventa tus mezclas" },
+    "invention": { "label": "Invención", "hint": "Di tu ingrediente" }
+  },
+  "numbers": [
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+    "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve",
+    "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
+    "treinta", "treinta y uno", "treinta y dos", "treinta y tres", "treinta y cuatro", "treinta y cinco", "treinta y seis", "treinta y siete", "treinta y ocho", "treinta y nueve",
+    "cuarenta", "cuarenta y uno", "cuarenta y dos", "cuarenta y tres", "cuarenta y cuatro", "cuarenta y cinco", "cuarenta y seis", "cuarenta y siete", "cuarenta y ocho", "cuarenta y nueve",
+    "cincuenta", "cincuenta y uno", "cincuenta y dos", "cincuenta y tres", "cincuenta y cuatro", "cincuenta y cinco", "cincuenta y seis", "cincuenta y siete", "cincuenta y ocho", "cincuenta y nueve",
+    "sesenta", "sesenta y uno", "sesenta y dos", "sesenta y tres", "sesenta y cuatro", "sesenta y cinco", "sesenta y seis", "sesenta y siete", "sesenta y ocho", "sesenta y nueve",
+    "setenta", "setenta y uno", "setenta y dos", "setenta y tres", "setenta y cuatro", "setenta y cinco", "setenta y seis", "setenta y siete", "setenta y ocho", "setenta y nueve",
+    "ochenta", "ochenta y uno", "ochenta y dos", "ochenta y tres", "ochenta y cuatro", "ochenta y cinco", "ochenta y seis", "ochenta y siete", "ochenta y ocho", "ochenta y nueve",
+    "noventa", "noventa y uno", "noventa y dos", "noventa y tres", "noventa y cuatro", "noventa y cinco", "noventa y seis", "noventa y siete", "noventa y ocho", "noventa y nueve"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "arc_en_ciel": {
+    "name": "El arcoíris loco",
+    "lines": [
+      "Un arcoíris. Yo había previsto lluvia. Me adapto.",
+      "Ah. Es bonito. Anoto que era a propósito.",
+      "Siete colores en mi frasco. Yo solo había pedido dos."
+    ]
+  },
+  "boum_orange": {
+    "name": "El gran bum naranja",
+    "lines": [
+      "Ah. Ya está. Es exactamente lo que quería. Casi.",
+      "Bum. Mis antenas no están contentas. Yo, bien.",
+      "Bueno. Chisporrotea por todas partes. Lo llamo investigación."
+    ]
+  },
+  "mousse_savonneuse": {
+    "name": "La espuma que se desborda",
+    "lines": [
+      "Espuma. Otra vez. El techo empieza a acostumbrarse.",
+      "Se desborda. No soy yo, es ella, que tiene carácter.",
+      "Espuma por todas partes. Repito: cero manos. No pude detenerla."
+    ]
+  },
+  "neige_en_ete": {
+    "name": "La nieve en pleno verano",
+    "lines": [
+      "Nieve, en pleno verano. Yo no había pedido nada así.",
+      "Nieva en mi laboratorio. Es muy bonito. Y muy mojado.",
+      "Copos. Alguien olvidó cerrar el invierno."
+    ]
+  },
+  "feu_d_artifice": {
+    "name": "Los fuegos artificiales de bolsillo",
+    "lines": [
+      "Fuegos artificiales en un frasco. El reglamento no lo preveía.",
+      "Chisporrotea. Prefiero mirar de lejos. Por principio científico.",
+      "Unas chispas. Nada grave. El techo ha visto cosas peores."
+    ]
+  },
+  "slime_gluant": {
+    "name": "El slime que se pega a todo",
+    "lines": [
+      "Slime. Es pegajoso. Yo no soy responsable de eso.",
+      "Es viscoso. No lo toco. Ventaja: cero manos.",
+      "Avanza solo. Creo que me sigue."
+    ]
+  },
+  "bulles_chatouilleuses": {
+    "name": "Las burbujas con cosquillas",
+    "lines": [
+      "Burbujas. Suben hasta el techo, ya ocupado por la espuma.",
+      "Pop. Pop. Hacen ruido para nada. Como algunos científicos.",
+      "Estas burbujas me hacen cosquillas en las antenas. Aguanto con dignidad."
+    ]
+  },
+  "nuage_jaune": {
+    "name": "La nube que pica en la nariz",
+    "lines": [
+      "Una nube amarilla. Ya no veo mi microscopio. Qué se le va a hacer.",
+      "Huele raro. Nada peligroso. Bueno, creo.",
+      "Un humo amarillo. Acabará por irse. Normalmente."
+    ]
+  },
+  "etoiles_filantes": {
+    "name": "Las estrellas fugaces",
+    "lines": [
+      "Estrellas fugaces. Pidan un deseo. El mío, un techo limpio.",
+      "Caen estrellas del techo. No lo había previsto. Son bonitas.",
+      "Estrellas fugaces, en un laboratorio. Yo no me lo creo."
+    ]
+  },
+  "jus_electrique": {
+    "name": "El jugo que echa chispas",
+    "lines": [
+      "Zzzt. Mis antenas se levantan solas. No les pedí nada.",
+      "Echa chispas. Prefiero mantener la distancia. Científicamente.",
+      "Corriente en un frasco. Nadie me avisó. A mí tampoco."
+    ]
+  },
+  "potion_danseuse": {
+    "name": "La poción que baila",
+    "lines": [
+      "La poción baila. Yo no la había entrenado para eso.",
+      "Baila mejor que yo. No es difícil.",
+      "Bailen con ella, si quieren. Yo superviso."
+    ]
+  },
+  "potion_dodo": {
+    "name": "El frasco que duerme la siesta",
+    "lines": [
+      "Duerme. No hagan ruido. Es susceptible.",
+      "Zzz. La poción se durmió. La entiendo.",
+      "Bosteza. Demasiado trabajo para una poción. Lo conozco."
+    ]
+  },
+  "pschitt_doux": {
+    "name": "El psss suavecito",
+    "lines": [
+      "Psss. No pasa nada. Es culpa de la poción.",
+      "Un psss pequeñito. Las pociones están tímidas hoy. Tienen derecho.",
+      "Psss. Nada de nada. Digamos que el experimento es discreto."
+    ]
+  },
+  "mousse_geante": {
+    "name": "La espuma hasta el techo",
+    "lines": [
+      "Espuma hasta el techo. Como esta mañana. Ya es una rutina.",
+      "Se desborda del caldero. No tengo manos. Que no me pregunten nada.",
+      "Espuma enorme. La guardo para el grimorio. No pasará por la puerta."
+    ]
+  },
+  "boum_tricolore": {
+    "name": "El bum tricolor",
+    "lines": [
+      "Bum. Tres colores y un gran estruendo. Más o menos era el plan.",
+      "Otra explosión. Mis antenas dieron un salto. Son sensibles.",
+      "Ya está. Ruido. Mucho ruido. Para muy poca ciencia."
+    ]
+  }
+}
