@@ -1,4 +1,19 @@
 {
+  "title": {
+    "emotion": null,
+    "variants": [
+      "Bonjour. Je suis le Docteur Zinzibus. Spécialiste des potions. Presque toutes ont survécu.",
+      "Ce matin, une potion a repeint le plafond. En vert. Je préférais le blanc.",
+      "Hier, ma mousse a mangé une chaussette. Je ne sais pas laquelle.",
+      "Je n'ai pas de mains. Mes potions en profitent pour déborder.",
+      "Une fois, j'ai fait pleuvoir dans un tiroir. Il n'a jamais séché.",
+      "Mon dernier assistant était un cactus. Il ne versait pas très vite.",
+      "J'ai inventé une potion invisible. Depuis, je ne la retrouve plus.",
+      "Mon laboratoire sent la fraise. Personne n'a utilisé de fraise. C'est inquiétant.",
+      "Quand vous êtes prêts, appuyez sur la grande barre. Moi, je ne peux pas.",
+      "J'attends mes assistants. Appuyez sur la grande barre pour commencer. Sans vous presser."
+    ]
+  },
   "welcome": {
     "emotion": "welcoming1",
     "variants": [

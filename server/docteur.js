@@ -22,7 +22,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // What each kind of line means, told to the persona. `info: true` lines carry
 // something the children must hear exactly (colours, order, numbers, keys).
 const SITUATIONS = {
-  welcome: { what: "Les cinq assistants viennent d'arriver dans ton laboratoire." },
+  title: {
+    what:
+      "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. " +
+      "Présente-toi, ou raconte une bêtise de ton laboratoire, différente à chaque fois. " +
+      "De temps en temps, rappelle qu'il faut appuyer sur la grande barre du clavier pour commencer.",
+  },
+  welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
   menu: { what: "Le menu du jeu est affiché : quatre jeux, numérotés de un à quatre.", info: true },
   mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },
   mode_piege: { what: "Les enfants ont choisi le jeu du piège.", info: true },

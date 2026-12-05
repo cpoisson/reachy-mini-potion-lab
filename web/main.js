@@ -168,10 +168,42 @@ const store = {
   },
 };
 
-function firstKey() {
-  return new Promise((resolve) => {
-    window.addEventListener('keydown', () => resolve(), { once: true });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Title screen: the Docteur introduces himself and rambles until the space bar
+// is pressed. The key cuts him off at once.
+async function titleScreen({ lab, lines, describe, docteur }) {
+  lab.showTitle?.(true);
+  let started = false;
+  const pressed = new Promise((resolve) => {
+    const onKey = (event) => {
+      if (event.code !== 'Space' || event.repeat) return;
+      event.preventDefault();
+      window.removeEventListener('keydown', onKey);
+      started = true;
+      robot.stop().catch(() => {});
+      resolve();
+    };
+    window.addEventListener('keydown', onKey);
   });
+  const variants = lines.title?.variants ?? lines.welcome?.variants ?? [];
+  (async () => {
+    let last = -1;
+    await Promise.race([pressed, sleep(700)]);
+    while (!started && variants.length) {
+      let pick = Math.floor(Math.random() * variants.length);
+      if (pick === last) pick = (pick + 1) % variants.length;
+      last = pick;
+      const text = variants[pick];
+      if (!docteur) lab.setSubtitle(text);
+      await robot.say(text, describe(text)).catch(() => {});
+      if (!docteur) lab.setSubtitle(null);
+      await Promise.race([pressed, sleep(5000)]);
+    }
+  })();
+  await pressed;
+  lab.setSubtitle(null);
+  lab.showTitle?.(false);
 }
 
 async function main() {
@@ -203,9 +235,8 @@ async function main() {
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
-  // Browsers refuse to play sound before a key is pressed (needed when the
-  // page itself plays the voice, without the robot).
-  await firstKey();
+  await titleScreen({ lab, lines: content.lines, describe, docteur });
+  content.settings = { ...content.settings, skipWelcome: true };
 
   const abort = new AbortController();
   window.addEventListener('pagehide', () => abort.abort());
