@@ -2,6 +2,7 @@
 // client. See docs/specs/contract.md.
 import { createLab } from './ui/lab.js';
 import { runGame } from './engine/game.js';
+import { numberWords } from './engine/words.js';
 import * as robot from './robot-client.js';
 
 const STORE_PREFIX = 'savant-fou:';
@@ -13,8 +14,8 @@ async function loadJson(name) {
 }
 
 async function loadContent() {
-  const [potions, reactions, recipes, lines, settings] = await Promise.all(
-    ['potions', 'reactions', 'recipes', 'lines', 'settings'].map(loadJson),
+  const [potions, reactions, recipes, lines, settings, emotions] = await Promise.all(
+    ['potions', 'reactions', 'recipes', 'lines', 'settings', 'emotions'].map(loadJson),
   );
   const players = Number(new URLSearchParams(location.search).get('enfants'));
   return {
@@ -23,6 +24,7 @@ async function loadContent() {
     reactions: reactions.reactions,
     recipes: recipes.recipes,
     lines,
+    emotions: emotions.moves,
     settings: { ...settings, ...(players >= 1 && players <= 12 ? { players } : {}) },
   };
 }
@@ -34,6 +36,13 @@ function knownTexts(content) {
   for (const category of Object.values(content.lines)) texts.push(...(category.variants ?? []));
   for (const reaction of content.reactions) texts.push(...(reaction.lines ?? []));
   for (const recipe of content.recipes) texts.push(recipe.intro);
+  const fill = (category, key, numbers) =>
+    (content.lines[category]?.variants ?? []).flatMap((variant) =>
+      numbers.map((n) => variant.replaceAll(`{${key}}`, numberWords(n))),
+    );
+  const upTo = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  texts.push(...fill('turn', 'numero', upTo(1, content.settings.players)));
+  texts.push(...fill('memory_record', 'record', upTo(2, 10)));
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
 }
 
