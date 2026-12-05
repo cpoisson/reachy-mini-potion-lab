@@ -56,11 +56,11 @@ export function createRobotRpc({
 
   // The persona for this language and these players, the language, then the microphone off. The
   // fork reconnects once, at language.set, with the new instructions.
-  async function applyOnce({ lang, players, texts: docteur }) {
+  async function applyOnce({ lang, players, texts: docteur, solo = false }) {
     const [instructions, greeting] = await Promise.all([readText(lang, 'instructions.txt'), readText(lang, 'greeting.txt')]);
     await voice.waitForApp(t.appWithinMs);
     await rpc.call('game.persona', {
-      instructions: personaInstructions({ instructions, texts: docteur }, playerNames(players)),
+      instructions: personaInstructions({ instructions, texts: docteur }, playerNames(players), { solo }),
       greeting: greeting.trim(),
       restart: false,
     }, 10000);
@@ -99,9 +99,9 @@ export function createRobotRpc({
      * microphone. The app may still be starting: it waits for it, and tries again until it is done
      * or start is called again. Never throws.
      */
-    async start({ lang, players = [], texts: docteur = {} }) {
+    async start({ lang, players = [], texts: docteur = {}, solo = false }) {
       const mine = ++version;
-      wanted = { lang, players, texts: docteur };
+      wanted = { lang, players, texts: docteur, solo };
       texts = docteur;
       setReady(false);
       for (;;) {

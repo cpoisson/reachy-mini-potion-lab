@@ -7,9 +7,12 @@
  * starting with `numberedRule`) is replaced by `namesRule`, filled with the names.
  * `instructions`: content/<lang>/instructions.txt; `texts`: content/<lang>/docteur.json.
  */
-export function personaInstructions({ instructions, texts }, players = []) {
-  if (!players.length) return instructions;
-  const rule = String(texts.namesRule).replace("{prenoms}", () => players.join(", "));
+export function personaInstructions({ instructions, texts }, players = [], { solo = false } = {}) {
+  // One child without a name: the pack's `soloRule` replaces the numbered-assistants line.
+  if (!players.length && !(solo && texts.soloRule)) return instructions;
+  const rule = players.length
+    ? String(texts.namesRule).replace("{prenoms}", () => players.join(", "))
+    : String(texts.soloRule);
   const start = `\n${texts.numberedRule}`;
   const at = `\n${instructions}`.indexOf(start);
   if (at === -1) return `${instructions.trimEnd()}\n${rule}\n`;
