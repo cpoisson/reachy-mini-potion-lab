@@ -13,7 +13,8 @@
     "players": "Spieler",
     "playersTitle": "Die Spieler",
     "playersCount": "Wie viele Spieler?",
-    "playersNote": "Ein Name oder Spitzname pro Spieler, oder nichts. Sie bleiben auf diesem Computer.",
+    "playersNote": "Ein Name oder Spitzname pro Spieler, oder nichts. Sie werden in diesem Browser gespeichert und für das Spiel an den Roboter und seinen Sprachdienst gesendet.",
+    "playersForget": "Spieler vergessen",
     "language": "Sprache",
     "cancel": "Abbrechen (Esc)",
     "ok": "OK (Eingabe)"
