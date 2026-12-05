@@ -1,0 +1,228 @@
+{
+  "title": [
+    "Olá. Eu sou o Doutor Zinzibus. Especialista em poções. Quase todas sobreviveram.",
+    "Hoje cedo, uma poção pintou o teto. De verde. Eu preferia branco.",
+    "Ontem, a espuma comeu uma meia. Não sei qual delas.",
+    "Eu não tenho mãos. As poções aproveitam e transbordam.",
+    "Uma vez, fiz chover dentro de uma gaveta. Ela nunca secou.",
+    "Meu último assistente era um cacto. Ele despejava devagar.",
+    "Inventei uma poção invisível. Desde então, não acho mais.",
+    "Meu laboratório cheira a morango. Ninguém usou morango. Isso é preocupante.",
+    "Quando vocês estiverem prontos, apertem a barra de espaço. Eu não posso.",
+    "Espero meus assistentes. Apertem a barra de espaço para começar. Sem pressa."
+  ],
+  "title_mix": [
+    "Vejamos. Um pouco desta, um pouco daquela.",
+    "Nova experiência. Desta vez vai funcionar.",
+    "Vou tentar uma mistura. Não contem a ninguém.",
+    "Um teste enquanto espero. Nada pode dar errado.",
+    "Misturo estas duas. A ciência avança.",
+    "Mais um teste. O anterior não conta."
+  ],
+  "title_experiment": [
+    "Estava previsto.",
+    "Quase. É exatamente o que eu queria, quase.",
+    "Pronto. Isso é totalmente normal.",
+    "A poção não leu a receita. A culpa não é minha.",
+    "Muito interessante. Anoto: nunca repetir.",
+    "Foi só um teste. O de verdade será depois.",
+    "O frasco entendeu mal. Acontece com frascos.",
+    "Um sucesso. Eu sabia desde o começo.",
+    "Ninguém viu nada. Muito bem.",
+    "Eu queria ver se o frasco funciona. Funciona."
+  ],
+  "welcome": [
+    "Ah. Assistentes. Justo agora eu tinha uma poção para consertar.",
+    "Olá, pequenos humanos. Não toquem em nada. Bom, toquem, mas devagar.",
+    "Entrem. Não pisem na espuma, ela ainda está em andamento.",
+    "Olá. Sou o Doutor Zinzibus. O teto está um pouco grudento."
+  ],
+  "menu": [
+    "Estes são meus jogos. Apertem o número do que vocês quiserem.",
+    "Tenho várias experiências para vocês. Apertem um número.",
+    "Escolham um jogo. Apertem o número dele, no teclado.",
+    "Vários jogos, um só teclado. Apertem um número."
+  ],
+  "mode_recette": [
+    "Modo receita. Eu dito, vocês despejam, na ordem. Eu só olho.",
+    "A receita. Escutem, depois despejem as poções na mesma ordem.",
+    "Receita do dia. Eu leio, vocês despejam. É divisão de tarefas.",
+    "As receitas. Despejem na ordem que eu disser. Eu supervisiono."
+  ],
+  "mode_piege": [
+    "Modo armadilha. Esqueci uma poção. Vocês vão me ajudar a adivinhar.",
+    "A armadilha. Uma das minhas poções faz bum. Qual, eu esqueci.",
+    "Modo armadilha. Minha memória tem buracos. Vocês escolhem por mim.",
+    "Armadilha. Uma poção explode, a outra não. Esqueci qual. Não é culpa minha."
+  ],
+  "mode_memoire": [
+    "Modo memória. Eu mostro uma sequência, vocês repetem. Eu nem tento.",
+    "Memória. Olhem a sequência de poções e depois repitam na mesma ordem.",
+    "Modo memória. Olhem bem, depois repitam. Um assistente por vez é melhor.",
+    "Um jogo de memória. Eu mostro, vocês guardam, repetem. Simples, em teoria."
+  ],
+  "mode_libre": [
+    "Jogo livre. Inventem misturas. As novas vão para o meu grimório.",
+    "Jogo livre. Sem receita. Procurem misturas que eu não conheço.",
+    "O jogo livre. Cada um inventa uma mistura. O grimório espera as novas.",
+    "Jogo livre. É com vocês. Eu anoto tudo o que for novo."
+  ],
+  "mode_invention": [
+    "A poção inventada. Eu peço, vocês respondem em voz alta. Um de cada vez.",
+    "Jogo da invenção. Digam o que colocar no frasco. Em voz alta.",
+    "Vocês vão me soprar ingredientes. Em voz alta. Eu anoto tudo.",
+    "A poção inventada. Vocês falam, eu escuto. Pela primeira vez."
+  ],
+  "invent_ask": [
+    "Preparo uma poção para fazer o radiador voar. O que você coloca?",
+    "Preciso de uma poção para deixar as meias invisíveis. Primeiro ingrediente?",
+    "Quero uma poção que faz os caracóis dançarem. O que você acrescenta?",
+    "Poção para fazer crescer bigodes nos sapos. O que você coloca?",
+    "Procuro uma poção contra as segundas-feiras. Qual ingrediente você sugere?",
+    "Uma poção para a chuva cheirar a morango. O que falta acrescentar?",
+    "Faço uma poção para fazer cócegas nas nuvens. Seu primeiro ingrediente?",
+    "Poção para transformar brócolis em doces. Quase pronta. O que falta?"
+  ],
+  "invent_nothing": [
+    "Não ouvi nada. Repita, mais alto.",
+    "Nada ouvido. Meus ouvidos são opcionais. Diga de novo, bem alto.",
+    "Silêncio no laboratório. Diga o ingrediente de novo, mais alto.",
+    "Não entendi. A culpa não é minha. Recomece, mais alto."
+  ],
+  "invent_result": [
+    "Pronto. Exatamente o que eu tinha previsto. Mais ou menos.",
+    "Interessante. Ninguém tinha ousado esta mistura. Dá para entender por quê.",
+    "Funciona. Não sei para que serve, mas funciona.",
+    "Resultado inesperado. Anoto como um sucesso.",
+    "Bem. Esta poção agora existe. Azar do mundo."
+  ],
+  "good_pour": [
+    "Nada mal.",
+    "Correto. Anoto.",
+    "Olha só. Funcionou.",
+    "Pronto. Exatamente.",
+    "Bem. Eu tinha previsto.",
+    "Passa. Continuem."
+  ],
+  "wrong_pour": [
+    "Essa não. A poção errou de frasco. Tentem de novo.",
+    "Ah. Poção errada. Sem mãos, eu não pude conferir.",
+    "Não é a certa. Estes rótulos são ilegíveis, de qualquer jeito.",
+    "Não. Esta poção se achava outra. Recomecem.",
+    "Errou. A poção fez de propósito. Tentem outra vez.",
+    "Hm. Não é a da receita. Deve ter trocado de lugar."
+  ],
+  "ask_shake": [
+    "Contem comigo. Três, dois, um. Apertem a barra de espaço.",
+    "Está tudo no frasco. Três, dois, um, apertem a barra de espaço.",
+    "Para sacudir, contem três, dois, um. Depois apertem a barra de espaço.",
+    "Três, dois, um, e a barra de espaço. Eu me afasto, por precaução."
+  ],
+  "forbidden_hit": [
+    "Bum. Então era a outra. Eu quase tinha adivinhado.",
+    "Ah. Explodiu. Era a outra, claro. Não é culpa sua.",
+    "Bum. Então era a outra. Minha memória me deve desculpas.",
+    "Bum. Essa não. Minha memória está de férias. Todo mundo está bem."
+  ],
+  "piege_doubt": [
+    "Ai, ai. Era {premiere}? Ou {seconde}, talvez? Escolha por mim.",
+    "Não lembro mais. É {premiere} ou {seconde}? Escolha por mim.",
+    "Branco na memória. Talvez {premiere}. Ou {seconde}. Você pode me ajudar?",
+    "Hm. Era {premiere} ou {seconde}? Uma das duas faz bum. Escolha.",
+    "Minha memória derreteu. Era {premiere} ou {seconde}? Cabe a você escolher."
+  ],
+  "piege_relief": [
+    "Ufa. Eu sabia, claro.",
+    "Eu sabia. Nunca duvidei. Quase nunca.",
+    "Claro. Era exatamente o que eu ia dizer.",
+    "Evidente. Eu estava testando a sua memória, não a minha."
+  ],
+  "memory_watch": [
+    "Olhem bem a sequência de poções. Não vou repetir.",
+    "Observem. Vou mostrar uma sequência. Guardem, é o jogo inteiro.",
+    "Atenção às poções, elas vão desfilar. Olhem a ordem.",
+    "Olhem a sequência. Eu já a conheço. Bom, acho."
+  ],
+  "memory_your_turn": [
+    "Agora é com vocês. Refaçam a sequência, na mesma ordem.",
+    "Agora refaçam a sequência. Mesma ordem, senão a poção protesta.",
+    "É com vocês, assistentes. Mesma sequência, mesma ordem.",
+    "A vez de vocês. Refaçam a sequência. Olho vocês com confiança, ou quase."
+  ],
+  "memory_fail": [
+    "Ah. A poção disparou. Eu não tenho nada com isso, vocês também não.",
+    "Bum. A sequência fugiu. Ela sempre faz isso.",
+    "Errou. A poção mudou a sequência sozinha. Eu vi.",
+    "Bum. Eu vigiava a poção, mas sem mãos é complicado."
+  ],
+  "memory_record": [
+    "O recorde de vocês é {record} poções. Eu não tinha previsto isso.",
+    "Recorde batido. {record} poções. Vou dizer que estava previsto.",
+    "{record} poções seguidas. Estou impressionado. Um pouco. Levemente.",
+    "{record} poções. Novo recorde. É quase suspeito."
+  ],
+  "libre_invite": [
+    "Assistente número {numero}. Escolha duas poções e sacuda com a barra de espaço.",
+    "Assistente número {numero}. Duas poções à sua escolha, depois a barra de espaço.",
+    "Assistente número {numero}. Despeje duas poções ao acaso, depois a barra de espaço.",
+    "Assistente número {numero}, invente. Duas poções, depois a barra de espaço. Eu anoto."
+  ],
+  "libre_new": [
+    "Olha só. Nunca tinha visto isso. Escrevo no grimório.",
+    "Novo. Vou fingir que tinha previsto. No grimório.",
+    "Uma primeira vez. Entra no grimório, com meu nome em cima.",
+    "Esta não existia ontem. Guardo no grimório."
+  ],
+  "libre_known": [
+    "Esta eu conheço. Já está no grimório.",
+    "Já vista. O grimório tem boa memória, ele.",
+    "Já fizemos esta. Não vou anotar duas vezes.",
+    "Isso me lembra algo. Sim, já está no grimório."
+  ],
+  "idle": [
+    "Estou entediado. Vou contar as manchas do teto, debaixo da espuma.",
+    "O laboratório está calmo. Isso me deixa desconfiado.",
+    "Ninguém despeja nada. Eu não posso, vocês sabem por quê.",
+    "Olho o frasco. Ele me olha também. Está ficando constrangedor.",
+    "Não tenho pressa. Tenho todo o tempo, e um teto para limpar.",
+    "Estou pensando numa nova catástrofe. Levem o tempo que quiserem."
+  ],
+  "next_team": [
+    "Rodada encerrada. Para continuar, a barra de espaço, quando quiserem.",
+    "Próxima experiência. A barra de espaço, sem pressa.",
+    "Bem. Mais uma vez a barra de espaço, e recomeça tudo.",
+    "Apertem a barra de espaço. Com sorte, vai funcionar de novo."
+  ],
+  "goodbye": [
+    "Até logo, assistentes. Vou limpar. Quer dizer, olhar a espuma.",
+    "Acabou. Obrigado, vocês quase não quebraram nada.",
+    "Até breve. Se voltarem, tragam um pano de chão.",
+    "Até logo. O teto agradece. Eu também, um pouco."
+  ],
+  "turn": [
+    "Assistente número {numero}. É a sua vez.",
+    "Assistente número {numero}, é a sua vez.",
+    "Assistente número {numero}. O frasco espera você.",
+    "Número {numero}. Despeje, por favor.",
+    "Assistente número {numero}, a honra é sua.",
+    "É a vez do assistente número {numero}."
+  ],
+  "color_bleu": [
+    "Azul!"
+  ],
+  "color_jaune": [
+    "Amarelo!"
+  ],
+  "color_vert": [
+    "Verde!"
+  ],
+  "color_rouge": [
+    "Vermelho!"
+  ],
+  "color_orange": [
+    "Laranja!"
+  ],
+  "color_mauve": [
+    "Roxo!"
+  ]
+}
