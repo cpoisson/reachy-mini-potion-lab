@@ -8,8 +8,12 @@
 //    without ever waiting. The engine drains that buffer before every real
 //    wait, which is how "inputs during speech are dropped, not queued" is done.
 //    (An io that simply discards such inputs works too.)
-//  - `io.nextInput({ timeoutMs: n })` with n > 0 returns the next input, or
-//    null after n ms of silence.
+//  - `io.nextInput({ timeoutMs: n, verdict })` with n > 0 returns the next input, or
+//    null after n ms of silence. `verdict(input)` says, without side effects, what this wait
+//    would do with an input: "ok" (taken), or a refusal: "not_now" (not wanted now),
+//    "already_poured" (Libre: that potion is already in the flask), "unknown" (a game the menu
+//    does not offer). An io may use it to test an input before handing it over (voice play,
+//    web/voice-play.js); keys are handed over whatever it says, as before.
 
 import { validateContent, normalizeContent, MODE_IDS } from "./validate.js";
 import { numberWords } from "./words.js";
@@ -25,7 +29,7 @@ export const STORE_KEYS = {
 // (io.listen, the Docteur voice).
 export const MODES = MODE_IDS.map((id, i) => ({ key: String(i + 1), id }));
 
-const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
+const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic (with keys; by voice every pour gets a line)
 const MAX_DRAIN = 200;
 const MEMORY_START = 2;
 const LIBRE_MIN = 2; // potions needed before the shake
@@ -48,6 +52,9 @@ export async function runGame(io, content) {
   const signal = io.signal ?? new AbortController().signal;
   const players = Math.max(1, Math.floor(c.settings.players));
   const idleMs = c.settings.idleMs;
+  // Voice play (settings.playMode "voice"): the child speaks, the Docteur pours and shakes for him,
+  // so every pour of Recette, Piège and Libre gets a spoken line; nothing else changes.
+  const voicePlay = c.settings.playMode === "voice";
   const potionIds = c.potions.map((p) => p.id);
   const spokenName = new Map(c.potions.map((p) => [p.id, p.spoken ?? p.label ?? p.id]));
   const reactionById = new Map(c.reactions.map((r) => [r.id, r]));
@@ -170,12 +177,15 @@ export async function runGame(io, content) {
   // Wait for an accepted input. Others are ignored. After idleMs of silence,
   // one reminder line, then wait again (so at most one per idleMs).
   // `menu`: true leaves for the menu, false ignores the request, "return" hands it to the caller.
-  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null } = {}) {
+  // `verdict`: what is accepted now, told to the io (see the top); by default `accept`, which must
+  // then have no side effect.
+  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null } = {}) {
+    const judge = verdict ?? ((x) => (accept(x) ? "ok" : "not_now"));
     if (prompt) labNow("setPrompt", prompt);
     try {
       for (;;) {
         if ((await drain({ menu })) && menu === "return") return { type: "menu" };
-        const x = await guard(io.nextInput({ timeoutMs: idleMs }));
+        const x = await guard(io.nextInput({ timeoutMs: idleMs, verdict: judge }));
         if (!x) {
           await speak(idle);
           continue;
@@ -265,10 +275,11 @@ export async function runGame(io, content) {
     for (;;) {
       lab.showMenu(modes);
       await speak("menu");
-      const x = await awaitInput(
-        (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key)),
-        { menu: back ? "return" : false },
-      );
+      const offered = (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key));
+      const x = await awaitInput(offered, {
+        menu: back ? "return" : false,
+        verdict: (i) => (offered(i) ? "ok" : i.type === "mode" ? "unknown" : "not_now"),
+      });
       lab.showMenu(null);
       if (x.type !== "menu") return modes.find((m) => m.key === String(x.key));
       await guard(io.title());
@@ -318,11 +329,12 @@ export async function runGame(io, content) {
           done++;
           warned = false;
           labNow("setObjective", objective(done));
-          if (done < sure.length) await maybePraise();
+          if (done < sure.length) await (voicePlay ? speak("good_pour") : maybePraise());
         } else {
-          // One gentle line per expected potion at most, then the hint.
+          // One gentle line per expected potion at most, then the hint (by voice, one per pour:
+          // the child must hear that it did not work).
           lab.flashPotion(potionId, "bad");
-          if (!warned) {
+          if (!warned || voicePlay) {
             warned = true;
             await speak("wrong_pour");
           }
@@ -366,7 +378,7 @@ export async function runGame(io, content) {
         if (candidates.includes(x.potionId)) return true;
         lab.flashPotion(x.potionId, "bad");
         return false;
-      }));
+      }, { verdict: (x) => (isPotion(x) && candidates.includes(x.potionId) ? "ok" : "not_now") }));
     } finally {
       if (!signal.aborted) labNow("setChoice", null); // chosen, or left for the menu
     }
@@ -479,7 +491,15 @@ export async function runGame(io, content) {
       await speak("libre_invite", { numero: st.turn });
       for (;;) {
         showTurn();
-        const x = await awaitInput((i) => isPotion(i) || isShake(i), { prompt: poured.length >= LIBRE_MIN ? "shake" : null });
+        const x = await awaitInput((i) => isPotion(i) || isShake(i), {
+          prompt: poured.length >= LIBRE_MIN ? "shake" : null,
+          verdict: (i) => {
+            if (isShake(i)) return poured.length >= LIBRE_MIN ? "ok" : "not_now";
+            if (!isPotion(i)) return "not_now";
+            if (poured.includes(i.potionId)) return "already_poured";
+            return poured.length < LIBRE_MAX ? "ok" : "not_now";
+          },
+        });
         if (isShake(x)) {
           if (poured.length >= LIBRE_MIN) break;
           continue; // nothing to shake yet
@@ -499,6 +519,7 @@ export async function runGame(io, content) {
         await labWait("pour", x.potionId);
         poured.push(x.potionId);
         places(poured);
+        if (voicePlay) await speak("good_pour");
       }
 
       await labWait("shake");

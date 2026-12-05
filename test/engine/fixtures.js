@@ -65,6 +65,8 @@ export const MENU = { type: "menu" };
 export const MODE = (key) => ({ type: "mode", key });
 export const WAIT = (ms) => ({ wait: ms });
 export const ABORT = { abort: true };
+/** A voice action (voice play): tested against the wait's verdict, delivered only when "ok". */
+export const VOICE = (input) => ({ voice: input });
 
 /**
  * Scripted fake io on virtual time. Every call is recorded in `log`.
@@ -73,6 +75,8 @@ export const ABORT = { abort: true };
  *   - an input object               : delivered at once
  *   - WAIT(ms)                      : silence; a wait shorter than that gets null
  *   - ABORT                         : aborts the signal, then the wait never resolves
+ *   - VOICE(input)                  : a voice action, judged by the wait's `verdict`
+ *                                     (recorded as "voice"); delivered only when "ok"
  * When the script runs out, the signal is aborted and the wait never resolves
  * (the engine must still exit).
  * `noise` fires once when a call matches: `{ on: "say" | "lab.react" | ..., match,
@@ -132,7 +136,7 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
       async get(key) { record("store.get", key); return data.has(key) ? JSON.parse(data.get(key)) : null; },
       async set(key, value) { record("store.set", key, value); data.set(key, JSON.stringify(value)); },
     },
-    nextInput({ timeoutMs }) {
+    nextInput({ timeoutMs, verdict }) {
       record("nextInput", timeoutMs);
       if (buffer.length > 0) return Promise.resolve(buffer.shift());
       if (timeoutMs === 0) return Promise.resolve(null);
@@ -141,6 +145,14 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
         const item = queue[0];
         if (!item) { controller.abort(); return hang(); }
         if (item.abort) { queue.shift(); controller.abort(); return hang(); }
+        if (item.voice) {
+          queue.shift();
+          const said = verdict ? verdict(item.voice) : "ok";
+          record("voice", item.voice, said);
+          if (said !== "ok") continue;
+          record("input", item.voice);
+          return Promise.resolve(item.voice);
+        }
         if (item.wait !== undefined) {
           if (left <= item.wait) { item.wait -= left; now += left; return Promise.resolve(null); }
           left -= item.wait; now += item.wait; queue.shift();
@@ -180,11 +192,13 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
     cats: () => calls("say").map((e) => e.args[0].split(" ")[0]),
     /** Compact trace: "say:cat", "lab.pour:bleu", "emote:x"... */
     trace: () => log
-      .filter((e) => e.name !== "nextInput" && e.name !== "sleep" && e.name !== "input" && !e.name.startsWith("store."))
+      .filter((e) => e.name !== "nextInput" && e.name !== "sleep" && e.name !== "input" && e.name !== "voice" && !e.name.startsWith("store."))
       .map((e) => e.name === "say" ? `say:${e.args[0].split(" ")[0]}`
         : e.args.length && typeof e.args[0] === "string" ? `${e.name}:${e.args[0]}`
         : e.name),
     labCalls: (name) => calls(`lab.${name}`).map((e) => e.args),
+    /** Verdicts given to the voice actions, in order: [input, verdict]. */
+    voices: () => calls("voice").map((e) => e.args),
     storeValue: (key) => (data.has(key) ? JSON.parse(data.get(key)) : null),
     players,
   };
