@@ -187,3 +187,20 @@ test("a silent gesture on its own: sent when he is quiet, dropped while he speak
   assert.equal(bridge.emote("curious1").ok, false); // he is speaking
   await saying;
 });
+
+test("a robot that is slow at start is retried until the Docteur is ready", async () => {
+  let calls = 0;
+  const slowRobot = {
+    currentApp: async () => {
+      if (++calls === 1) throw new Error("timeout");
+      return { info: { name: "reachy_mini_conversation_app" }, state: "running" };
+    },
+    startApp: async () => ({}),
+  };
+  const bridge = createDocteurBridge({ rpc: fakeRpc(), robot: slowRobot, persona, log: quiet, timings: { ...fast, retryStartMs: 20 } });
+  await bridge.start();
+  assert.equal(bridge.robotState, "mock");
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(bridge.robotState, "live");
+  await bridge.shutdown();
+});

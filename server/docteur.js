@@ -205,7 +205,11 @@ export function createDocteurBridge({
   now = () => Date.now(),
   timings = {},
 }) {
-  const t = { startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, gestureMs: 2000, ...timings };
+  const t = {
+    startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, gestureMs: 2000,
+    retryStartMs: 5000, ...timings,
+  };
+  let closed = false;
   let ready = false;
   let lastLevelAt = 0;
   let speaking = false;
@@ -313,12 +317,16 @@ export function createDocteurBridge({
         log.info?.(`[docteur] ready: persona ${persona.name}, microphone muted`);
       } catch (err) {
         ready = false;
-        log.warn?.(`[docteur] not available, the game runs silent: ${err.message}`);
+        if (closed) return;
+        // A slow or rebooting robot must not leave the whole session silent: try again.
+        log.warn?.(`[docteur] not available yet, the game is silent meanwhile, retrying: ${err.message}`);
+        setTimeout(() => bridge.start(), t.retryStartMs).unref?.();
       }
     },
 
     // Leaves the app running, with its microphone back on.
     async shutdown() {
+      closed = true;
       try {
         if (rpc.connected) await rpc.call("conversation.mic", { muted: false }, 3000);
       } catch {
