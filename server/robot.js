@@ -48,6 +48,7 @@ export function createRobot({
     daemonStatus: () => call("GET", "/api/daemon/status"),
     // Read-only: null when no app runs on the robot.
     currentApp: () => call("GET", "/api/apps/current-app-status"),
+    startApp: (name) => call("POST", `/api/apps/start-app/${encodeURIComponent(name)}`, { timeout: slowTimeoutMs }),
     motorsStatus: () => call("GET", "/api/motors/status"),
     setMotors: (mode) => call("POST", `/api/motors/set_mode/${encodeURIComponent(mode)}`),
     runningMoves: () => call("GET", "/api/move/running"),

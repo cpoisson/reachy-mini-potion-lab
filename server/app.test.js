@@ -46,7 +46,7 @@ test("mock mode: config, say returns audioUrl that is served", async () => {
   try {
     assert.deepEqual((await app.post("/api/say", { text: "x" })).json.robot, "mock");
     const cfg = await (await app.get("/api/config")).json();
-    assert.deepEqual(cfg, { robot: "mock" });
+    assert.deepEqual(cfg, { robot: "mock", voice: "tts" });
     const { json } = await app.post("/api/say", { text: "Bonjour" });
     assert.equal(json.durationMs, 500);
     assert.equal(json.robot, "mock");
@@ -104,7 +104,7 @@ test("live mode: startup enables motors, wakes up, wobbling on", async () => {
     assert.ok(fake.calls.includes("POST /api/move/play/wake_up"));
     assert.ok(fake.calls.includes("POST /api/media/wobbling/enable"));
     assert.ok(fake.calls.includes("GET /api/apps/current-app-status"));
-    assert.deepEqual((await (await app.get("/api/config")).json()), { robot: "live" });
+    assert.deepEqual((await (await app.get("/api/config")).json()), { robot: "live", voice: "tts" });
   } finally {
     await app.close();
     await fake.close();
@@ -204,7 +204,7 @@ test("unreachable robot: falls back to mock, never fails", async () => {
     assert.equal(out.json.robot, "mock");
     assert.ok(out.json.audioUrl);
     assert.deepEqual((await app.post("/api/emote", { move: "laughing1" })).json, { ok: true });
-    assert.deepEqual((await app.get("/api/config").then((r) => r.json())), { robot: "mock" });
+    assert.deepEqual((await app.get("/api/config").then((r) => r.json())), { robot: "mock", voice: "tts" });
   } finally {
     await app.close();
   }

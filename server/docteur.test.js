@@ -1,0 +1,117 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { composeEvent, createDocteurBridge, isSilent } from "./docteur.js";
+
+const quiet = { info() {}, warn() {} };
+const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g" };
+
+// A fake of the app's RPC: records calls, lets the test emit notifications.
+function fakeRpc({ failSay = false } = {}) {
+  const listeners = new Map();
+  const calls = [];
+  return {
+    calls,
+    connected: true,
+    emit(method, params) {
+      for (const cb of listeners.get(method) ?? []) cb(params);
+    },
+    on(method, cb) {
+      if (!listeners.has(method)) listeners.set(method, new Set());
+      listeners.get(method).add(cb);
+    },
+    async call(method, params) {
+      calls.push([method, params]);
+      if (method === "conversation.status") return { backend_connected: true };
+      if (method === "conversation.say" && failSay) throw new Error("no active session");
+      if (method === "conversation.mic") return { muted: params.muted };
+      return { ok: true };
+    },
+    close() {},
+  };
+}
+
+const robot = {
+  currentApp: async () => ({ info: { name: "reachy_mini_conversation_app" }, state: "running" }),
+  startApp: async () => ({}),
+};
+const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5, silentLineMs: 5 };
+
+test("composeEvent: info lines are announced, flavour lines are ideas", () => {
+  assert.equal(
+    composeEvent({ text: "Assistant numéro trois, à toi !", category: "turn" }),
+    "[LABO] C'est au tour d'un autre assistant de verser une potion. À annoncer : Assistant numéro trois, à toi !",
+  );
+  assert.match(composeEvent({ text: "Bravo !", category: "good_pour" }), /bonne potion\. Idée : Bravo !$/);
+  assert.match(
+    composeEvent({ text: "Il me faut la bleue !", category: "intro", detail: "Potions à verser, dans cet ordre : la potion bleue" }),
+    /^\[LABO\] Nouvelle recette à dicter\. Potions à verser, dans cet ordre : la potion bleue\. À annoncer : Il me faut la bleue !$/,
+  );
+  // An unknown line is announced as is: nothing is lost.
+  assert.equal(composeEvent({ text: "Autre chose." }), "[LABO] À annoncer : Autre chose.");
+});
+
+test("colour names of the memory game are not spoken", async () => {
+  assert.equal(isSilent("color_bleu"), true);
+  assert.equal(isSilent("turn"), false);
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  await bridge.start();
+  await bridge.say("Bleu !", { category: "color_bleu" });
+  assert.equal(rpc.calls.some(([m]) => m === "conversation.say"), false);
+});
+
+test("start applies the persona and mutes the microphone", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  assert.equal(bridge.robotState, "mock");
+  await bridge.start();
+  assert.equal(bridge.robotState, "live");
+  const methods = rpc.calls.map(([m]) => m);
+  assert.deepEqual(
+    methods.filter((m) => m !== "conversation.status"),
+    ["personalities.save", "personalities.apply", "conversation.mic"],
+  );
+  assert.deepEqual(rpc.calls.at(-1), ["conversation.mic", { muted: true }]);
+});
+
+test("say resolves once he has stopped speaking, with what he said", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  await bridge.start();
+  let done = false;
+  const saying = bridge.say("Bravo !", { category: "good_pour" }).then((out) => {
+    done = true;
+    return out;
+  });
+  const speak = setInterval(() => rpc.emit("conversation.level", { role: "assistant", rms: 1 }), 10);
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(done, false, "still speaking");
+  rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Pas mal." });
+  clearInterval(speak);
+  const out = await saying;
+  assert.equal(out.transcript, "Pas mal.");
+  assert.equal(out.robot, "live");
+  assert.match(rpc.calls.find(([m]) => m === "conversation.say")[1].text, /^\[LABO\] /);
+});
+
+test("say gives up when he stays silent, and never blocks when the app fails", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  await bridge.start();
+  const t0 = Date.now();
+  await bridge.say("Hum.", { category: "idle" });
+  assert.ok(Date.now() - t0 < 600);
+
+  const broken = createDocteurBridge({ rpc: fakeRpc({ failSay: true }), robot, persona, log: quiet, timings: fast });
+  await broken.start();
+  const out = await broken.say("Hum.", { category: "idle" });
+  assert.equal(out.robot, "mock");
+});
+
+test("mic opens only while asked", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  await bridge.start();
+  assert.deepEqual(await bridge.mic(true), { ok: true, muted: false });
+  assert.deepEqual(await bridge.mic(false), { ok: true, muted: true });
+});

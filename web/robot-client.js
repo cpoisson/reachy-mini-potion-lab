@@ -29,11 +29,12 @@ function cancelPending() {
   p?.finish();
 }
 
-export async function say(text) {
+// `meta` ({ category, detail }) tells the Docteur voice what the line is about.
+export async function say(text, meta = {}) {
   cancelPending(); // a new line replaces the one being said (the server does the same)
   let answer;
   try {
-    answer = await post("/api/say", { text });
+    answer = await post("/api/say", { text, ...meta });
   } catch {
     answer = { durationMs: Math.min(8000, 500 + text.length * 65), robot: "mock", audioUrl: null };
   }
@@ -85,5 +86,14 @@ export async function prewarm(texts) {
     return await post("/api/prewarm", { texts });
   } catch {
     return { ok: false, count: 0 };
+  }
+}
+
+// Push-to-talk: opens the robot's microphone while `on` is true (Docteur voice only).
+export async function mic(on) {
+  try {
+    return await post("/api/mic", { on: Boolean(on) });
+  } catch {
+    return { ok: false, muted: true };
   }
 }
