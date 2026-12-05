@@ -62,10 +62,10 @@
   "mode_libre": {
     "emotion": "enthusiastic1",
     "variants": [
-      "Mode libre. Versez ce que vous voulez, puis secouez. Je n'engage aucune responsabilité.",
-      "Jeu libre. Mélangez deux ou trois potions, puis secouez. On verra bien.",
-      "Mode libre. Pas de recette. Mélangez à votre guise. Je n'ai rien vu.",
-      "Le mode libre. Versez, secouez, observez. C'est ça, la science."
+      "Jeu libre. Inventez des mélanges. Les nouveaux vont dans mon grimoire.",
+      "Jeu libre. Pas de recette. Cherchez des mélanges que je ne connais pas.",
+      "Le jeu libre. Chacun invente un mélange. Mon grimoire attend les nouveaux.",
+      "Jeu libre. À vous d'inventer. Je note tout ce qui est nouveau."
     ]
   },
   "mode_invention": {
@@ -197,10 +197,10 @@
   "libre_invite": {
     "emotion": "thoughtful2",
     "variants": [
-      "Choisissez deux ou trois potions, puis secouez la fiole.",
-      "Deux ou trois potions, pas plus, puis secouez. Le reste, c'est de la chance.",
-      "Versez deux ou trois potions, puis secouez. Je préfère ne pas regarder.",
-      "À vous de choisir. Deux ou trois potions, puis on secoue."
+      "Assistant numéro {numero}. Choisis deux potions, puis secoue avec la grande barre.",
+      "Assistant numéro {numero}. Deux potions de ton choix, puis la grande barre.",
+      "Assistant numéro {numero}. Verse deux potions au hasard, puis la grande barre.",
+      "Assistant numéro {numero}, invente. Deux potions, puis la grande barre. Je note."
     ]
   },
   "libre_new": {

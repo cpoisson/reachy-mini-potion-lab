@@ -151,6 +151,9 @@ export function validateContent(content, emotions) {
     checkEmotion(`lines.${cat}`, l.emotion);
     if (Array.isArray(l.variants)) l.variants.forEach((t, j) => checkText(`lines.${cat}.variants[${j}]`, t));
   }
+  if (n.lines.libre_invite?.variants?.some?.((t) => typeof t === "string" && !t.includes("{numero}"))) {
+    add("lines.libre_invite: every variant must contain {numero}");
+  }
   if (n.lines.turn?.variants?.some?.((t) => typeof t === "string" && !t.includes("{numero}"))) {
     add("lines.turn: every variant must contain {numero}");
   }

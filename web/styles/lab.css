@@ -475,6 +475,16 @@ html, body {
   color: #ffd84a;
 }
 .pill.is-doubt.is-next { box-shadow: 0 0 calc(var(--p) * 0.45) var(--c), 0 0 0 calc(var(--p) * 0.06) #fff; }
+/* An empty place to fill (mode Libre); the optional one is fainter and dashed. */
+.pill.is-empty {
+  --c: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+}
+.pill.is-empty.is-optional { border-color: rgba(255, 255, 255, 0.35); background: transparent; }
+.pill.is-empty.is-next { box-shadow: 0 0 calc(var(--p) * 0.4) rgba(255, 255, 255, 0.8); }
 @keyframes pill-next { from { transform: scale(0.94); } to { transform: scale(1.08); } }
 
 .hud-turn {
