@@ -55,6 +55,7 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], log =
         return bridge.say(cleanText(body.text), {
           category: typeof body.category === "string" ? body.category.slice(0, 40) : undefined,
           detail: typeof body.detail === "string" ? body.detail.slice(0, 300) : undefined,
+          gesture: typeof body.gesture === "string" && (await validMoves()).has(body.gesture) ? body.gesture : undefined,
         });
       case "/api/mic":
         // Push-to-talk, only with the Docteur voice.
