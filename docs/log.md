@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Écran d'accueil** : le Docteur annonce le mélange qu'il verse (`title_mix`) et commente toujours le résultat (#47).
 * **Accueil et joueurs** : Échap sur le menu revient à l'écran d'accueil (`io.title`) ; la touche `j` y ouvre le panneau des joueurs, nombre et pseudos gardés dans le navigateur (#45).
 * **Écran d'accueil** : le Docteur fait de temps en temps une expérience tout seul (bouteilles, secousse, réaction le plus souvent ratée) et la commente de mauvaise foi (catégorie `title_experiment`) ; le titre monte au-dessus de la fiole et « Espace » descend sur la paillasse (#39).
 * **Jeu libre** : places à remplir à l'écran (`setObjective` : `slots`, `needed`), une consigne par enfant (`libre_invite` avec `{numero}`), le but dit à l'entrée (#42).

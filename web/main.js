@@ -195,7 +195,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // is pressed. One event at a time, with a long silence after each: a short line,
 // a small gesture or glance, or now and then an experiment of his own in the lab
 // (web/title.js), which he may comment on. The key cuts everything at once.
-async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur, look, players }) {
+async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe, docteur, look, players }) {
   lab.showTitle?.(true);
   // The only other key of the title screen: J opens the players panel (number and names).
   const hint = document.createElement('div');
@@ -246,6 +246,7 @@ async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur
   };
   const nextLine = picker(lines.title?.variants ?? lines.welcome?.variants ?? []);
   const nextComment = picker(lines.title_experiment?.variants ?? []);
+  const nextMix = picker(lines.title_mix?.variants ?? []);
   const say = async (text, meta) => {
     if (!docteur) lab.setSubtitle(text);
     await robot.say(text, meta).catch(() => {});
@@ -270,6 +271,12 @@ async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur
     async experiment() {
       const experiment = pickExperiment(reactions, potionIds);
       if (!experiment) return;
+      // He says what he is mixing while the first bottle rises, as if he poured it himself.
+      const mix = nextMix();
+      const poured = experiment.pour.map((id) => spoken.get(id) ?? id).join(', puis ');
+      const announced = mix ? say(mix, { ...describe(mix), detail: `Tu verses : ${poured}` }) : Promise.resolve();
+      await wait(1200);
+      if (started) return;
       await playExperiment(lab, experiment, {
         alive: () => !started,
         until,
@@ -277,8 +284,10 @@ async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur
         beforeReact: (effect) => effect === 'explosion' && turn('away'),
       });
       if (started) return;
-      // Usually one line of bad faith about the result, sometimes nothing.
-      const text = Math.random() < 0.75 ? nextComment() : null;
+      await until(announced);
+      if (started) return;
+      // Then, always, one line of bad faith about the result.
+      const text = nextComment();
       if (text) await say(text, { ...describe(text), detail: `Résultat à l'écran : « ${experiment.reaction.name} »` });
       turn('front');
       await wait(800);
@@ -355,6 +364,7 @@ async function main() {
     lines: content.lines,
     reactions: content.reactions,
     potionIds: content.potions.map((p) => p.id),
+    spoken: new Map(content.potions.map((p) => [p.id, p.spoken ?? p.label ?? p.id])),
     describe,
     docteur,
     look: turn,

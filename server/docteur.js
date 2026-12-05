@@ -28,6 +28,11 @@ const SITUATIONS = {
       "Dis une seule phrase courte : présente-toi, ou raconte une bêtise de ton laboratoire, " +
       "différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur la grande barre pour commencer.",
   },
+  title_mix: {
+    what:
+      "L'écran d'accueil est affiché, le jeu n'a pas commencé. Tout seul, tu commences une expérience : " +
+      "dis en une phrase courte quelles potions tu verses dans la fiole, comme si tu le faisais toi-même, sûr de toi.",
+  },
   title_experiment: {
     what:
       "L'écran d'accueil est affiché, le jeu n'a pas commencé. Tout seul, tu viens de faire une expérience : " +
