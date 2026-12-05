@@ -1,0 +1,228 @@
+{
+  "title": [
+    "Guten Tag. Ich bin Doktor Zinzibus. Experte für Tränke. Fast alle haben überlebt.",
+    "Heute Morgen hat ein Trank die Decke gestrichen. Grün. Ich mochte Weiß lieber.",
+    "Gestern hat mein Schaum eine Socke gefressen. Welche, weiß ich nicht.",
+    "Ich habe keine Hände. Meine Tränke nutzen das aus und laufen über.",
+    "Einmal habe ich in einer Schublade Regen gemacht. Sie ist nie wieder trocken geworden.",
+    "Mein letzter Assistent war ein Kaktus. Er hat nicht besonders schnell gegossen.",
+    "Ich habe einen unsichtbaren Trank erfunden. Seitdem finde ich ihn nicht mehr.",
+    "Mein Labor riecht nach Erdbeeren. Ich habe keine benutzt. Das ist beunruhigend.",
+    "Wenn ihr bereit seid, drückt die große Leertaste. Ich kann das nicht.",
+    "Ich warte auf meine Assistenten. Drückt die große Leertaste. Ohne Eile."
+  ],
+  "title_mix": [
+    "Mal sehen. Ein bisschen von dem, ein bisschen von dem.",
+    "Neues Experiment. Diesmal klappt es bestimmt.",
+    "Ich probiere eine Mischung. Sagt es niemandem.",
+    "Kleiner Versuch zwischendurch. Da kann nichts schiefgehen.",
+    "Ich mische diese zwei. Die Wissenschaft schreitet voran.",
+    "Noch ein Versuch. Der letzte zählt nicht."
+  ],
+  "title_experiment": [
+    "Das war geplant.",
+    "Fast. Genau das wollte ich. Fast.",
+    "So. Das ist völlig normal.",
+    "Der Trank hat das Rezept nicht gelesen. Nicht meine Schuld.",
+    "Sehr interessant. Ich notiere: niemals wiederholen.",
+    "Das war nur ein Test. Der echte kommt später.",
+    "Die Flasche hat mich falsch verstanden. Das passiert Flaschen.",
+    "Ein Erfolg. Das wusste ich von Anfang an.",
+    "Niemand hat etwas gesehen. Sehr gut.",
+    "Ich wollte prüfen, ob die Flasche funktioniert. Sie funktioniert."
+  ],
+  "welcome": [
+    "Ah. Assistenten. Ich muss gerade einen Trank retten.",
+    "Hallo, ihr kleinen Menschen. Fasst nichts an. Doch, aber vorsichtig.",
+    "Kommt rein. Tretet nicht in den Schaum, er ist noch in Arbeit.",
+    "Guten Tag. Ich bin Doktor Zinzibus. Die Decke ist ein bisschen klebrig."
+  ],
+  "menu": [
+    "Hier sind meine Spiele. Drückt die Nummer von dem, das ihr wollt.",
+    "Ich habe mehrere Experimente für euch. Drückt eine Nummer.",
+    "Sucht ein Spiel aus. Drückt seine Nummer auf der Tastatur.",
+    "Mehrere Spiele, nur eine Tastatur. Drückt eine Nummer."
+  ],
+  "mode_recette": [
+    "Rezept. Ich diktiere, ihr gießt, der Reihe nach. Ich schaue zu.",
+    "Das Rezept. Hört mir zu, dann gießt die Tränke in derselben Reihenfolge.",
+    "Rezept des Tages. Ich lese, ihr gießt. Das ist Arbeitsteilung.",
+    "Die Rezepte. Gießt in der Reihenfolge, die ich sage. Ich beaufsichtige."
+  ],
+  "mode_piege": [
+    "Falle. Ich habe einen Trank vergessen. Ihr helft mir beim Raten.",
+    "Die Falle. Einer meiner Tränke macht Bumm. Welcher, weiß ich nicht mehr.",
+    "Falle. Mein Gedächtnis hat Löcher. Ihr wählt für mich.",
+    "Falle. Ein Trank explodiert, der andere nicht. Welcher, ist mir entfallen. Nicht meine Schuld."
+  ],
+  "mode_memoire": [
+    "Memory. Ich zeige eine Reihe, ihr macht sie nach. Ich versuche es gar nicht.",
+    "Memory. Schaut euch die Reihe der Tränke an, dann macht sie nach.",
+    "Memory. Gut aufpassen, dann nachmachen. Ein Assistent nach dem anderen ist besser.",
+    "Ein Merkspiel. Ich zeige, ihr merkt euch, ihr macht nach. Einfach, in der Theorie."
+  ],
+  "mode_libre": [
+    "Freispiel. Erfindet Mischungen. Die neuen kommen in mein Zauberbuch.",
+    "Freispiel. Kein Rezept. Sucht Mischungen, die ich nicht kenne.",
+    "Das Freispiel. Jeder erfindet eine Mischung. Mein Zauberbuch wartet auf neue.",
+    "Freispiel. Ihr erfindet. Ich schreibe alles Neue auf."
+  ],
+  "mode_invention": [
+    "Der erfundene Trank. Ich frage, ihr antwortet laut. Einer nach dem anderen.",
+    "Das Erfindungsspiel. Sagt mir, was in die Flasche kommt. Laut.",
+    "Ihr verratet mir Zutaten. Laut. Ich schreibe alles auf.",
+    "Der erfundene Trank. Ihr redet, ich höre zu. Ausnahmsweise."
+  ],
+  "invent_ask": [
+    "Ich brauche einen Trank, der die Heizung fliegen lässt. Was kommt hinein?",
+    "Ich brauche einen Trank für unsichtbare Socken. Die erste Zutat?",
+    "Ich will einen Trank, der Schnecken tanzen lässt. Was gibst du dazu?",
+    "Trank für Schnurrbärte bei Fröschen. Was kommt hinein?",
+    "Ich suche einen Trank gegen Montage. Welche Zutat schlägst du vor?",
+    "Ein Trank, damit Regen nach Erdbeeren riecht. Was muss hinein?",
+    "Ich baue einen Trank zum Kitzeln von Wolken. Deine erste Zutat?",
+    "Trank, der Brokkoli in Bonbons verwandelt. Fast fertig. Was fehlt noch?"
+  ],
+  "invent_nothing": [
+    "Ich habe nichts gehört. Sag es noch mal, lauter.",
+    "Nichts gehört. Meine Ohren sind Sonderzubehör. Sag es noch mal, ganz laut.",
+    "Stille im Labor. Sag deine Zutat noch mal, lauter.",
+    "Ich habe nichts verstanden. Nicht meine Schuld. Noch mal, lauter."
+  ],
+  "invent_result": [
+    "So. Genau das, was ich geplant hatte. Ungefähr.",
+    "Interessant. Diese Mischung hat sich noch nie jemand getraut. Man versteht, warum.",
+    "Es funktioniert. Wozu, weiß ich nicht, aber es funktioniert.",
+    "Unerwartetes Ergebnis. Ich notiere es als Erfolg.",
+    "Gut. Diesen Trank gibt es jetzt. Pech für die Welt."
+  ],
+  "good_pour": [
+    "Nicht schlecht.",
+    "Richtig. Ich notiere.",
+    "Sieh an. Es hat geklappt.",
+    "So. Genau.",
+    "Gut. Das hatte ich vorhergesehen.",
+    "Das geht. Weiter so."
+  ],
+  "wrong_pour": [
+    "Nicht der. Der Trank hat die falsche Flasche erwischt. Versuch es noch mal.",
+    "Ah. Falscher Trank. Ich habe keine Hände, ich konnte nicht nachprüfen.",
+    "Das ist nicht der richtige. Die Etiketten sind sowieso unleserlich.",
+    "Nein. Dieser Trank hielt sich für einen anderen. Noch mal.",
+    "Daneben. Der Trank hat es mit Absicht getan. Versuch es noch mal.",
+    "Hm. Das ist nicht der aus dem Rezept. Er hat wohl den Platz getauscht."
+  ],
+  "ask_shake": [
+    "Zählt mit mir. Drei, zwei, eins. Drückt die große Leertaste.",
+    "Alles ist in der Flasche. Drei, zwei, eins, drückt die große Leertaste.",
+    "Zum Schütteln zählt ihr drei, zwei, eins. Dann die große Leertaste.",
+    "Drei, zwei, eins, dann die große Leertaste. Ich gehe vorsichtshalber zurück."
+  ],
+  "forbidden_hit": [
+    "Bumm. Es war also der andere. Fast hätte ich es geahnt.",
+    "Ah. Er ist explodiert. Es war der andere, klar. Nicht deine Schuld.",
+    "Bumm. Also war es der andere. Mein Gedächtnis schuldet mir eine Entschuldigung.",
+    "Bumm. Nicht der. Mein Gedächtnis hat Urlaub. Allen geht es gut."
+  ],
+  "piege_doubt": [
+    "Oje. War es {premiere}? Oder {seconde}? Such du für mich aus.",
+    "Ich weiß nicht mehr. Ist es {premiere} oder {seconde}? Such du aus.",
+    "Gedächtnisloch. Vielleicht {premiere}. Oder {seconde}. Kannst du mir helfen?",
+    "Hm. War es {premiere} oder {seconde}? Einer macht Bumm. Wähle.",
+    "Mein Gedächtnis ist geschmolzen. War es {premiere} oder {seconde}? Du entscheidest."
+  ],
+  "piege_relief": [
+    "Uff. Ich wusste es natürlich.",
+    "Ich wusste es. Ich habe nie gezweifelt. Fast nie.",
+    "Klar. Genau das wollte ich gerade sagen.",
+    "Natürlich. Ich habe dein Gedächtnis getestet, nicht meins."
+  ],
+  "memory_watch": [
+    "Schaut euch die Reihe der Tränke genau an. Ich wiederhole sie nicht.",
+    "Aufpassen. Ich zeige eine Reihe. Merkt sie euch, das ist das ganze Spiel.",
+    "Achtung, die Tränke laufen gleich durch. Merkt euch die Reihenfolge.",
+    "Schaut auf die Reihe. Ich kenne sie schon. Glaube ich."
+  ],
+  "memory_your_turn": [
+    "Ihr seid dran. Macht die Reihe nach, in derselben Reihenfolge.",
+    "Jetzt macht die Reihe nach. Gleiche Reihenfolge, sonst protestiert der Trank.",
+    "Ihr seid dran, Assistenten. Gleiche Reihe, gleiche Reihenfolge.",
+    "Euer Zug. Macht dieselbe Reihe nach. Ich sehe euch vertrauensvoll an, fast."
+  ],
+  "memory_fail": [
+    "Ah. Der Trank ist durchgegangen. Ich bin unschuldig, ihr auch.",
+    "Bumm. Die Reihe ist ausgerissen. Das macht sie immer.",
+    "Daneben. Der Trank hat die Reihe selbst verändert. Ich habe es gesehen.",
+    "Bumm. Ich habe den Trank beobachtet, aber ohne Hände ist das schwierig."
+  ],
+  "memory_record": [
+    "Euer Rekord liegt bei {record} Tränken. Damit hatte ich nicht gerechnet.",
+    "Rekord geschlagen. {record} Tränke. Ich sage einfach, das war geplant.",
+    "{record} Tränke hintereinander. Ich bin beeindruckt. Ein bisschen. Leicht.",
+    "{record} Tränke. Neuer Rekord. Das ist fast verdächtig."
+  ],
+  "libre_invite": [
+    "Assistent Nummer {numero}. Wähle zwei Tränke, dann schüttle mit der großen Leertaste.",
+    "Assistent Nummer {numero}. Zwei Tränke deiner Wahl, dann die große Leertaste.",
+    "Assistent Nummer {numero}. Gieß zwei Tränke, irgendwelche, dann die große Leertaste.",
+    "Assistent Nummer {numero}, erfinde etwas. Zwei Tränke, dann die große Leertaste. Ich notiere."
+  ],
+  "libre_new": [
+    "Sieh an. Das habe ich noch nie gesehen. Ich schreibe es ins Zauberbuch.",
+    "Neu. Ich tue so, als hätte ich es geplant. Ab ins Zauberbuch.",
+    "Eine Premiere. Eintrag im Zauberbuch, mit meinem Namen darauf.",
+    "Die gab es gestern noch nicht. Ich lege sie ins Zauberbuch."
+  ],
+  "libre_known": [
+    "Die kenne ich. Sie steht schon im Zauberbuch.",
+    "Schon gesehen. Das Zauberbuch hat ein gutes Gedächtnis, im Gegensatz zu mir.",
+    "Die haben wir schon gemacht. Ich schreibe sie nicht zweimal auf.",
+    "Kommt mir bekannt vor. Ja, sie steht schon im Zauberbuch."
+  ],
+  "idle": [
+    "Mir ist langweilig. Ich zähle die Fliesen an der Decke, unter dem Schaum.",
+    "Das Labor ist ruhig. Das macht mich misstrauisch.",
+    "Niemand gießt. Ich kann nicht, ihr wisst warum.",
+    "Ich schaue die Flasche an. Sie schaut zurück. Das wird peinlich.",
+    "Ich habe keine Eile. Ich habe viel Zeit und eine Decke zu putzen.",
+    "Ich denke über eine neue Katastrophe nach. Lasst euch Zeit."
+  ],
+  "next_team": [
+    "Runde vorbei. Weiter geht es mit der großen Leertaste, wann ihr wollt.",
+    "Nächstes Experiment. Die große Leertaste, ohne Hast.",
+    "Gut. Noch mal die große Leertaste, und alles beginnt von vorn.",
+    "Drückt die große Leertaste. Mit etwas Glück klappt es wieder."
+  ],
+  "goodbye": [
+    "Auf Wiedersehen, Assistenten. Ich putze jetzt. Na ja, ich schaue dem Schaum zu.",
+    "Das war es. Danke, ihr habt fast nichts kaputt gemacht.",
+    "Bis bald. Wenn ihr wiederkommt, bringt einen Wischmopp mit.",
+    "Tschüss. Die Decke dankt euch. Ich auch, ein bisschen."
+  ],
+  "turn": [
+    "Assistent Nummer {numero}. Du bist dran.",
+    "Assistent Nummer {numero}, jetzt bist du an der Reihe.",
+    "Assistent Nummer {numero}. Die Flasche wartet auf dich.",
+    "Nummer {numero}. Gieß bitte.",
+    "Assistent Nummer {numero}, die Ehre gehört dir.",
+    "Jetzt ist Assistent Nummer {numero} an der Reihe."
+  ],
+  "color_bleu": [
+    "Blau!"
+  ],
+  "color_jaune": [
+    "Gelb!"
+  ],
+  "color_vert": [
+    "Grün!"
+  ],
+  "color_rouge": [
+    "Rot!"
+  ],
+  "color_orange": [
+    "Orange!"
+  ],
+  "color_mauve": [
+    "Lila!"
+  ]
+}
