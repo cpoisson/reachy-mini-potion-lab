@@ -8,6 +8,8 @@
   "scripts": {
     "start": "node server/index.js",
     "start:mock": "ROBOT=mock node server/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "say": "node server/cli.js say",
+    "emote": "node server/cli.js emote"
   }
 }

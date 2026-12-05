@@ -1,0 +1,89 @@
+// Browser side of the robot bridge (see docs/specs/contract.md, route A).
+// Nothing here ever throws or blocks the game: if the server is unreachable,
+// `say` still resolves after a plausible duration.
+
+let pending = null; // { finish() } of the speech being waited on
+
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return res.json();
+}
+
+export async function getConfig() {
+  try {
+    const res = await fetch("/api/config", { cache: "no-store" });
+    return await res.json();
+  } catch {
+    return { robot: "mock" };
+  }
+}
+
+function cancelPending() {
+  const p = pending;
+  pending = null;
+  p?.finish();
+}
+
+export async function say(text) {
+  cancelPending(); // a new line replaces the one being said (the server does the same)
+  let answer;
+  try {
+    answer = await post("/api/say", { text });
+  } catch {
+    answer = { durationMs: Math.min(8000, 500 + text.length * 65), robot: "mock", audioUrl: null };
+  }
+  return new Promise((resolve) => {
+    let timer = null;
+    let audio = null;
+    const me = {
+      finish() {
+        clearTimeout(timer);
+        if (audio) audio.pause();
+        if (pending === me) pending = null;
+        resolve();
+      },
+    };
+    pending = me;
+    const timeout = () => {
+      timer = setTimeout(me.finish, answer.durationMs);
+    };
+    if (answer.robot === "mock" && answer.audioUrl) {
+      audio = new Audio(answer.audioUrl);
+      audio.addEventListener("ended", me.finish);
+      audio.addEventListener("error", timeout);
+      audio.play().catch(timeout); // autoplay blocked: just wait the duration
+    } else {
+      timeout();
+    }
+  });
+}
+
+export async function emote(move) {
+  try {
+    await post("/api/emote", { move });
+  } catch {
+    /* the game goes on without the gesture */
+  }
+}
+
+export async function stop() {
+  cancelPending();
+  try {
+    await post("/api/stop");
+  } catch {
+    /* nothing to stop */
+  }
+}
+
+export async function prewarm(texts) {
+  try {
+    return await post("/api/prewarm", { texts });
+  } catch {
+    return { ok: false, count: 0 };
+  }
+}
