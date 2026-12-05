@@ -32,7 +32,7 @@ function setup(options = {}) {
   const app = fakeApp(options);
   const rpc = createRpc({ url: "ws://reachy-mini.local:7860/rpc", WebSocketImpl: app.WebSocket, log: quiet, retryMs: 5 });
   const robot = createRobotRpc({
-    rpc, app: options.config ?? { app: "zinzibus", language: "fr" }, langs: ["de", "en", "es", "fr", "pt"],
+    rpc, app: options.config ?? { app: "potion_lab", language: "fr" }, langs: ["de", "en", "es", "fr", "pt"],
     screenSide: options.screenSide ?? "left", fetchImpl: contentFetch, log: quiet, timings: fast,
   });
   return { app, rpc, robot };
@@ -219,7 +219,7 @@ test("mode: another app on /rpc is not driven", async () => {
 });
 
 test("mode: inside the Reachy Mini app, the page drives the robot over /rpc", async () => {
-  const app = fakeApp({ handlers: { "game.config": () => ({ app: "zinzibus", languages: ["fr", "en"], language: "en", persona: "profile" }) } });
+  const app = fakeApp({ handlers: { "game.config": () => ({ app: "potion_lab", languages: ["fr", "en"], language: "en", persona: "profile" }) } });
   const robot = await chooseRobot({ fetchImpl: contentFetch, WebSocketImpl: app.WebSocket, location: { ...location, search: "?screen=right" }, storage: null, log: quiet, timings: fast });
   assert.notEqual(robot, apiRobot);
   assert.equal(app.sockets[0].url, "ws://reachy-mini.local:7860/rpc");
@@ -257,7 +257,7 @@ test("leaving the page mutes the microphone: conversation.mic inside the app, /a
 });
 
 // ---- voice play: game.voice, game.action ---------------------------------------------------------
-const VOICE_APP = { app: "zinzibus", language: "fr", persona: "profile", voice: { enabled: false, max_open_seconds: 30 } };
+const VOICE_APP = { app: "potion_lab", language: "fr", persona: "profile", voice: { enabled: false, max_open_seconds: 30 } };
 const results = (app) => app.calls.filter(([m]) => m === "game.action_result").map(([, p]) => p);
 
 test("voice play: the paragraph in the persona, game.voice on before language.set; keys turn it off", async () => {

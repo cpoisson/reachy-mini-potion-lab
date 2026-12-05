@@ -19,7 +19,7 @@
     "playAuto": "Automatic",
     "playAutoHint": "Depends on the number of players:",
     "playVoice": "By voice",
-    "playVoiceHint": "The child talks to the Doctor, who pours and shakes for them. For one or two children.",
+    "playVoiceHint": "The child talks to the Doctor, who pours for them; shaking is still done with the big bar. For one or two children.",
     "playKeys": "With the keyboard",
     "playKeysHint": "The children play with the keys, the Doctor does not listen. For a group.",
     "playNoVoice": "Here the Doctor cannot listen: play with the keyboard.",

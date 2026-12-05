@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-06
+
+* **Application** : elle s'appelle désormais `reachy_mini_potion_lab` (« Doctor Zinzibus's Potion Lab ») ; la page la reconnaît à `game.config` → `app: "potion_lab"`, et l'aide « À la voix » des réglages ne dit plus que le Docteur secoue : on secoue toujours avec la grande barre (#85).
+
 ## 2026-12-05
 
 * **Souris** : le curseur est visible et tout ce qu'une touche fait se clique (bouteilles, fiole, cartes du menu, « Espace ») (#83).

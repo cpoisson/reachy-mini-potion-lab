@@ -19,7 +19,7 @@
     "playAuto": "Automatique",
     "playAutoHint": "Selon le nombre de joueurs :",
     "playVoice": "À la voix",
-    "playVoiceHint": "L'enfant parle au Docteur, qui verse et secoue pour lui. Pour un ou deux enfants.",
+    "playVoiceHint": "L'enfant parle au Docteur, qui verse pour lui ; on secoue toujours avec la grande barre. Pour un ou deux enfants.",
     "playKeys": "Au clavier",
     "playKeysHint": "Les enfants jouent avec les touches, le Docteur n'écoute pas. Pour un groupe.",
     "playNoVoice": "Ici, le Docteur ne peut pas écouter : on joue au clavier.",

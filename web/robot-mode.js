@@ -2,7 +2,7 @@
 //  - served by the Node server (npm start, http://localhost:4321): /api/config answers, and the
 //    page keeps web/robot-client.js, exactly as before;
 //  - served by the Reachy Mini app (http://reachy-mini.local:7860/): there is no /api, but /rpc on
-//    the same origin answers game.config with app "zinzibus": web/robot-rpc.js.
+//    the same origin answers game.config with app "potion_lab": web/robot-rpc.js.
 // Asking /api/config first keeps the Node mode as fast as before and opens no WebSocket there.
 
 import * as api from './robot-client.js';
@@ -59,7 +59,7 @@ export async function chooseRobot({
   for (let i = 0; i < tries; i++) {
     try {
       const app = await within(rpc.call('game.config', {}, timeoutMs), timeoutMs);
-      if (app?.app !== 'zinzibus') break; // another app: nothing to drive
+      if (app?.app !== 'potion_lab') break; // another app: nothing to drive
       const langs = await packLanguages(fetchImpl, app.languages);
       const screenSide = chooseScreenSide(location.search, storage);
       return createRobotRpc({ rpc, app, langs, screenSide, fetchImpl, log, timings });
