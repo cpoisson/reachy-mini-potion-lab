@@ -5,7 +5,7 @@
       "level": 1,
       "steps": ["bleu", "jaune"],
       "forbidden": [],
-      "intro": "Aujourd'hui, je veux faire chanter les chaussettes ! Il me faut la bleue, puis la jaune !",
+      "intro": "Projet du jour : apprendre à chanter aux chaussettes. Rien d'anormal. La bleue, puis la jaune.",
       "reaction": "mousse_savonneuse"
     },
     {
@@ -13,7 +13,7 @@
       "level": 1,
       "steps": ["rouge", "mauve"],
       "forbidden": [],
-      "intro": "Pour apprendre aux poissons à faire du vélo, il me faut la rouge, puis la mauve !",
+      "intro": "J'enseigne le vélo aux poissons. C'est très sérieux. La rouge, puis la mauve.",
       "reaction": "bulles_chatouilleuses"
     },
     {
@@ -21,7 +21,7 @@
       "level": 1,
       "steps": ["vert", "orange"],
       "forbidden": [],
-      "intro": "Pour donner un chapeau à mon grille-pain, il me faut la verte, puis l'orange !",
+      "intro": "Un chapeau pour mon radiateur. Il a l'air d'avoir froid. La verte, puis l'orange.",
       "reaction": "potion_danseuse"
     },
     {
@@ -29,7 +29,7 @@
       "level": 1,
       "steps": ["jaune", "rouge"],
       "forbidden": [],
-      "intro": "Pour que mon chat sache compter, il me faut la jaune, puis la rouge !",
+      "intro": "J'apprends à mon chat à compter. Il hésite encore. La jaune, puis la rouge.",
       "reaction": "nuage_jaune"
     },
     {
@@ -37,7 +37,7 @@
       "level": 2,
       "steps": ["bleu", "vert", "mauve"],
       "forbidden": [],
-      "intro": "Je veux faire danser mes chaussures de sport. Il me faut la bleue, la verte, puis la mauve !",
+      "intro": "Mes chaussures de sport vont danser. Elles ont accepté. La bleue, la verte, puis la mauve.",
       "reaction": "neige_en_ete"
     },
     {
@@ -45,7 +45,7 @@
       "level": 2,
       "steps": ["mauve", "jaune", "rouge"],
       "forbidden": [],
-      "intro": "Pour réveiller mon parapluie qui dort, la mauve, la jaune, puis la rouge !",
+      "intro": "Je réveille mon parapluie. Il dort depuis mars. La mauve, la jaune, puis la rouge.",
       "reaction": "feu_d_artifice"
     },
     {
@@ -53,7 +53,7 @@
       "level": 2,
       "steps": ["orange", "bleu", "vert"],
       "forbidden": [],
-      "intro": "Pour que mon tableau sache parler, l'orange, la bleue, puis la verte !",
+      "intro": "Mon tableau doit apprendre à parler. Il sera sûrement bavard. L'orange, la bleue, puis la verte.",
       "reaction": "etoiles_filantes"
     },
     {
@@ -61,7 +61,7 @@
       "level": 2,
       "steps": ["rouge", "vert", "jaune"],
       "forbidden": [],
-      "intro": "Pour que mes lunettes sachent chanter, la rouge, la verte, puis la jaune !",
+      "intro": "Mes lunettes vont chanter. Je suis sûr que c'est possible. La rouge, la verte, puis la jaune.",
       "reaction": "slime_gluant"
     },
     {
@@ -69,7 +69,7 @@
       "level": 3,
       "steps": ["bleu", "jaune", "bleu", "vert"],
       "forbidden": [],
-      "intro": "Pour que les fourchettes apprennent le piano, la bleue, la jaune, encore la bleue, puis la verte !",
+      "intro": "Les fourchettes vont jouer du piano. Je n'ai rien contre. La bleue, la jaune, encore la bleue, puis la verte.",
       "reaction": "potion_dodo"
     },
     {
@@ -77,7 +77,7 @@
       "level": 3,
       "steps": ["orange", "rouge", "mauve", "vert"],
       "forbidden": [],
-      "intro": "Pour que mon bureau fasse la vague, l'orange, la rouge, la mauve, puis la verte !",
+      "intro": "Mon bureau va faire la vague. Il est d'accord. L'orange, la rouge, la mauve, puis la verte.",
       "reaction": "jus_electrique"
     },
     {
@@ -85,7 +85,7 @@
       "level": 3,
       "steps": ["vert", "vert", "jaune", "mauve"],
       "forbidden": [],
-      "intro": "Pour que ma chaise chante en espagnol, la verte, encore la verte, la jaune, puis la mauve !",
+      "intro": "Ma chaise doit chanter en espagnol. C'est un détail. La verte, encore la verte, la jaune, puis la mauve.",
       "reaction": "boum_tricolore"
     },
     {
@@ -93,7 +93,7 @@
       "level": 3,
       "steps": ["rouge", "bleu", "orange", "jaune"],
       "forbidden": [],
-      "intro": "Pour que mes lunettes sentent la pizza, la rouge, la bleue, l'orange, puis la jaune !",
+      "intro": "Mon pull va sentir la pizza. C'est de la recherche. La rouge, la bleue, l'orange, puis la jaune.",
       "reaction": "mousse_geante"
     },
     {
@@ -101,7 +101,7 @@
       "level": 1,
       "steps": ["jaune", "vert"],
       "forbidden": ["rouge"],
-      "intro": "Pour que mon pot de fleurs se mette à rire, la jaune, puis la verte. Mais surtout, surtout pas la rouge !",
+      "intro": "Mon pot de fleurs va rire. Il a de l'humour. La jaune, puis la verte. Surtout, ne touchez pas à la rouge.",
       "reaction": "jus_electrique"
     },
     {
@@ -109,7 +109,7 @@
       "level": 1,
       "steps": ["mauve", "bleu"],
       "forbidden": ["orange"],
-      "intro": "Pour que mon escargot ait des lunettes, la mauve, puis la bleue. Mais surtout, surtout pas l'orange !",
+      "intro": "Mon escargot veut des lunettes. La mauve, puis la bleue. Surtout, ne touchez pas à l'orange.",
       "reaction": "bulles_chatouilleuses"
     },
     {
@@ -117,7 +117,7 @@
       "level": 2,
       "steps": ["bleu", "jaune", "vert"],
       "forbidden": ["mauve"],
-      "intro": "Pour réveiller mon hamster en pyjama, la bleue, la jaune, puis la verte. Mais surtout, surtout pas la mauve !",
+      "intro": "Je réveille mon hamster en pyjama. La bleue, la jaune, puis la verte. Surtout, ne touchez pas à la mauve.",
       "reaction": "etoiles_filantes"
     },
     {
@@ -125,7 +125,7 @@
       "level": 2,
       "steps": ["rouge", "orange", "vert"],
       "forbidden": ["jaune"],
-      "intro": "Pour que mon grille-pain chante faux, la rouge, l'orange, puis la verte. Mais surtout, surtout pas la jaune !",
+      "intro": "Ma bouilloire doit chanter faux. Elle est déjà douée. La rouge, l'orange, puis la verte. Surtout, ne touchez pas à la jaune.",
       "reaction": "neige_en_ete"
     },
     {
@@ -133,7 +133,7 @@
       "level": 3,
       "steps": ["bleu", "rouge", "bleu", "mauve"],
       "forbidden": ["vert"],
-      "intro": "Pour faire pousser des pommes de terre au plafond, la bleue, la rouge, la bleue, puis la mauve. Mais surtout, surtout pas la verte !",
+      "intro": "Des pommes de terre vont pousser au plafond. Il y a de la place. La bleue, la rouge, encore la bleue, puis la mauve. Surtout, ne touchez pas à la verte.",
       "reaction": "mousse_geante"
     },
     {
@@ -141,7 +141,7 @@
       "level": 3,
       "steps": ["jaune", "orange", "mauve", "jaune"],
       "forbidden": ["bleu"],
-      "intro": "Pour que mon chat sache conduire, la jaune, l'orange, la mauve, puis encore la jaune. Mais surtout, surtout pas la bleue !",
+      "intro": "Mon aspirateur va apprendre à conduire. Je serai passager. La jaune, l'orange, la mauve, puis encore la jaune. Surtout, ne touchez pas à la bleue.",
       "reaction": "potion_dodo"
     }
   ]

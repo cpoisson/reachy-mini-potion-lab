@@ -286,11 +286,12 @@ Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["...
 ## Ton de Reachy
 
 La personnalité complète est dans [personnalite.md](personnalite.md). En
-résumé : un savant fou gentil, enthousiaste, un peu maladroit. Phrases courtes (moins
-de 15 mots), faciles à dire à voix haute par une synthèse vocale : pas
-d'abréviations, pas de chiffres écrits en chiffres, pas d'émojis. Jamais
-moqueur envers les enfants, rien d'effrayant : une explosion est drôle, pas
-dangereuse.
+résumé : le Docteur Zinzibus, un savant fou placide et pince-sans-rire, de
+mauvaise foi mais jamais méchant ; rien n'est sa faute, c'est la potion ou ses
+mains absentes. Phrases courtes (moins de 15 mots), à dire à voix haute : pas
+d'abréviations, pas de chiffres, pas d'émojis, au plus un point d'exclamation.
+Jamais moqueur envers les enfants, rien d'effrayant : une explosion est
+drôle, pas dangereuse.
 
 ## Texte à l'écran
 
