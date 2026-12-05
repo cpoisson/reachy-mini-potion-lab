@@ -1,3 +1,4 @@
+import { BASE } from './base.js';
 // The game content: the language-free data of content/*.json, completed by one language pack,
 // content/<lang>/*.json (see docs/specs/traduction.md). Each pack file is keyed by the ids of the
 // data file of the same name.
@@ -28,7 +29,7 @@ export function mergeContent(data, pack) {
 }
 
 async function loadJson(path) {
-  const res = await fetch(`/content/${path}.json`);
+  const res = await fetch(`${BASE}content/${path}.json`);
   if (!res.ok) throw new Error(`content/${path}.json: HTTP ${res.status}`);
   return res.json();
 }
