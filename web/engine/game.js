@@ -28,7 +28,6 @@ export const MODES = [
 ];
 
 const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
-const MISTAKES_TO_STAY = 3;     // that many wrong pours: same level next round
 const MAX_DRAIN = 200;
 const MEMORY_START = 2;
 
@@ -132,10 +131,12 @@ export async function runGame(io, content) {
   }
 
   // ---- turn-taking ----------------------------------------------------------
-  // The screen shows the assistant before every pour (setTurn). The Professor
-  // calls the assistant out loud once per round, at its start, because the
-  // assistant has always changed since the previous round; the other pours of
-  // the round rely on the screen. With a single player nobody needs calling.
+  // The screen shows the child whose turn it is before every pour (setTurn).
+  // Recette and Piège: one child plays the whole recipe, so the turn moves once,
+  // at the end of the round. Mémoire and Libre: one potion each, so the turn moves
+  // at every pour and carries on from one round to the next.
+  // The Professor calls the child out loud once per round, at its start; the other
+  // pours of the round rely on the screen. With a single player nobody needs calling.
   async function startRoundTurn() {
     labNow("setTurn", st.turn);
     if (players > 1) await speak("turn", { numero: st.turn });
@@ -180,7 +181,8 @@ export async function runGame(io, content) {
   }
   const isPotion = (x) => x.type === "potion" && potionIds.includes(x.potionId);
   const isShake = (x) => x.type === "shake";
-  const isNext = (x) => x.type === "next";
+  // The end of a round waits for Enter ("next") or the space bar ("shake"): the key the children know.
+  const isNext = (x) => x.type === "next" || x.type === "shake";
 
   // ---- store ---------------------------------------------------------------
   async function loadState() {
@@ -262,6 +264,7 @@ export async function runGame(io, content) {
 
   async function recipeMode(trap) {
     let level = 1;
+    let rounds = 0;
     let lastId = null;
     for (;;) {
       const recipe = pickRecipe(trap, level, lastId);
@@ -273,7 +276,6 @@ export async function runGame(io, content) {
       await startRoundTurn();
 
       let done = 0;
-      let mistakes = 0;
       let warned = false;
       let boom = false;
       lastPraised = false;
@@ -282,7 +284,6 @@ export async function runGame(io, content) {
         const { potionId } = await awaitInput(isPotion);
         if (forbidden.includes(potionId)) {
           await labWait("pour", potionId);
-          nextTurn();
           await explode("forbidden_hit");
           boom = true;
           break;
@@ -292,12 +293,10 @@ export async function runGame(io, content) {
           lab.flashPotion(potionId, "ok");
           done++;
           warned = false;
-          nextTurn();
           labNow("setObjective", { steps, done, forbidden, hidden: false });
           if (done < steps.length) await maybePraise();
         } else {
           // One gentle line per expected potion at most, then the hint.
-          mistakes++;
           lab.flashPotion(potionId, "bad");
           if (!warned) {
             warned = true;
@@ -314,8 +313,12 @@ export async function runGame(io, content) {
         const reaction = reactionById.get(recipe.reaction);
         await playReactionOf(reaction);
         if (reaction.effect !== "pschitt") await labWait("celebrate");
-        if (mistakes < MISTAKES_TO_STAY) level = Math.min(3, level + 1);
       }
+      // One child plays the whole recipe, shake included; the next recipe is for the next child.
+      // The level rises once everyone has played one, so nobody is alone with the easy recipes.
+      nextTurn();
+      rounds++;
+      level = Math.min(3, 1 + Math.floor(rounds / players));
       await awaitInput(isNext, { idle: "next_team", prompt: "next" });
       labNow("setObjective", null);
       await labWait("reset");

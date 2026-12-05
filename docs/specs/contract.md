@@ -25,8 +25,8 @@ Touches (clavier AZERTY, lettres seulement) :
 | Touche | Effet |
 |---|---|
 | `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve |
-| Espace | secouer la fiole |
-| Entrée | continuer, équipe suivante |
+| Espace | secouer la fiole, et continuer à la fin d'une manche |
+| Entrée | continuer aussi, à la fin d'une manche |
 | `1` `2` `3` `4` | choisir un mode dans le menu |
 | Échap | retour au menu |
 | `p` maintenue | ouvre le micro du Docteur |
@@ -161,7 +161,7 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.setGrimoire({ discovered: [reactionId], total } \| null)` | grimoire des réactions trouvées, affiché en mode Libre seulement ; `null` le retire |
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
 | `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
-| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (« Entrée ») ; `null` ou `reset()` la retire |
+| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (fin de manche, « Espace » aussi) ; `null` ou `reset()` la retire |
 | `lab.setRecord(n \| null)` | « Record 6 », en mode Mémoire ; `null` le retire |
 | `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
 
@@ -222,11 +222,17 @@ Modes :
    grimoire (`store`).
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
-défaut, modifiable par `?enfants=N` dans l'adresse). Chaque potion est versée
-par un seul enfant : avant chaque choix, Reachy appelle l'assistant suivant
-(catégorie `turn`, « Assistant numéro trois, à toi ! »), et le labo l'affiche
-(`lab.setTurn(n | null)`). Le numéro avance d'un cran à chaque potion versée
-et continue d'une manche à l'autre, pour que tout le monde joue autant.
+défaut, modifiable par `?enfants=N` dans l'adresse). En Recette et Piège, un seul enfant joue toute la recette : il verse
+toutes les potions et il secoue (ou provoque l'explosion), puis la recette
+suivante est pour l'enfant suivant. En Mémoire et Libre, chaque potion est
+versée par un enfant différent : le tour avance à chaque potion. Reachy appelle
+l'enfant une fois au début de chaque manche (catégorie `turn`, « Assistant
+numéro trois, à toi ! »), et le labo l'affiche à chaque choix
+(`lab.setTurn(n | null)`). Le tour continue d'une manche à l'autre, pour que
+tout le monde joue autant. En Recette et Piège, le niveau monte quand chaque
+enfant a joué une recette : il reste à 1 pendant les N premières manches
+(N enfants), passe à 2, puis à 3 et ne monte plus ; une explosion compte comme
+une manche jouée, les erreurs ne retiennent plus le niveau.
 
 **Prénoms.** Si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
 git, jamais commité), `GET /api/config` renvoie `players` ; le nombre de joueurs suit, le tour
@@ -312,6 +318,6 @@ L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
   interdite est barrée ;
 - « Assistant 3 » pour le tour de rôle, ou le prénom de l'enfant ;
 - le sous-titre de ce que dit Reachy ;
-- « Espace » quand il faut secouer, « Entrée » quand il faut continuer ;
+- « Espace » quand il faut secouer, « Espace » aussi quand il faut continuer (Entrée marche toujours) ;
 - le grimoire : « Grimoire 4 / 15 » et le nom des réactions trouvées ;
 - le record du mode Mémoire : « Record 6 ».
