@@ -1,0 +1,122 @@
+{
+  "arc_en_ciel": {
+    "name": "The crazy rainbow",
+    "lines": [
+      "A rainbow. I had planned rain. I adapt.",
+      "Ah. It is pretty. I note that it was on purpose.",
+      "Seven colors in my vial. I only ordered two."
+    ]
+  },
+  "boum_orange": {
+    "name": "The big orange boom",
+    "lines": [
+      "Ah. There. Exactly what I wanted. Almost.",
+      "Boom. My antennas are unhappy. I am fine.",
+      "Well. It fizzes everywhere. I call that research."
+    ]
+  },
+  "mousse_savonneuse": {
+    "name": "The foam that overflows",
+    "lines": [
+      "Foam. Again. The ceiling is getting used to it.",
+      "It overflows. Not me. It has a strong personality.",
+      "Foam everywhere. I repeat: zero hands. I could not hold it back."
+    ]
+  },
+  "neige_en_ete": {
+    "name": "Snow in the middle of summer",
+    "lines": [
+      "Snow, in the middle of summer. I did not ask for that.",
+      "It is snowing in my lab. Very pretty. Very wet.",
+      "Snowflakes. Somebody forgot to close the winter."
+    ]
+  },
+  "feu_d_artifice": {
+    "name": "The pocket fireworks",
+    "lines": [
+      "Fireworks in a vial. The rules did not cover that.",
+      "It crackles. I prefer to watch from far away. Scientific principle.",
+      "A few sparks. Nothing serious. The ceiling has seen worse."
+    ]
+  },
+  "slime_gluant": {
+    "name": "The slime that sticks everywhere",
+    "lines": [
+      "Slime. It is sticky. I am not responsible for that.",
+      "It is gooey. I will not touch it. Benefit of having no hands.",
+      "It moves by itself. I think it is following me."
+    ]
+  },
+  "bulles_chatouilleuses": {
+    "name": "The ticklish bubbles",
+    "lines": [
+      "Bubbles. They float to the ceiling, already busy with foam.",
+      "Pop. Pop. They make noise for nothing. Like some scientists.",
+      "These bubbles tickle my antennas. I hold on, with dignity."
+    ]
+  },
+  "nuage_jaune": {
+    "name": "The cloud that tickles your nose",
+    "lines": [
+      "A yellow cloud. I cannot see my microscope. Oh well.",
+      "It smells weird. Nothing dangerous. I think.",
+      "Yellow smoke. It will leave eventually. Usually."
+    ]
+  },
+  "etoiles_filantes": {
+    "name": "The shooting stars",
+    "lines": [
+      "Shooting stars. Make a wish. Mine is a clean ceiling.",
+      "Stars are falling from the ceiling. I did not plan that. They are pretty.",
+      "Shooting stars, in a lab. Personally, I do not believe in them."
+    ]
+  },
+  "jus_electrique": {
+    "name": "The juice that makes sparks",
+    "lines": [
+      "Zzzt. My antennas stand up by themselves. I did not ask them to.",
+      "It sparks. I prefer to keep my distance. Scientifically.",
+      "Electricity in a vial. Nobody warned me. Not even me."
+    ]
+  },
+  "potion_danseuse": {
+    "name": "The potion that dances",
+    "lines": [
+      "The potion dances. I did not train it for that.",
+      "It dances better than I do. That is not hard.",
+      "Dance with it, if you like. I supervise."
+    ]
+  },
+  "potion_dodo": {
+    "name": "The vial taking a nap",
+    "lines": [
+      "It is sleeping. Do not make noise. It is touchy.",
+      "Zzz. The potion fell asleep. I understand it.",
+      "It yawns. Too much work for a potion. I know the feeling."
+    ]
+  },
+  "pschitt_doux": {
+    "name": "The gentle fizzle",
+    "lines": [
+      "Fsss. Nothing happens. The potion's fault.",
+      "A tiny fizzle. Potions are shy today. They are allowed.",
+      "Fsss. Nothing at all. Let us say the experiment is discreet."
+    ]
+  },
+  "mousse_geante": {
+    "name": "The foam up to the ceiling",
+    "lines": [
+      "Foam up to the ceiling. Like this morning. It is becoming a routine.",
+      "It overflows the cauldron. I have no hands. Do not ask me anything.",
+      "Huge foam. For the spellbook. It will not fit through the door."
+    ]
+  },
+  "boum_tricolore": {
+    "name": "The three-color boom",
+    "lines": [
+      "Boom. Three colors and a big crash. That was roughly the plan.",
+      "Another explosion. My antennas jumped. They are sensitive.",
+      "There. Noise. Lots of noise. For very little science."
+    ]
+  }
+}
