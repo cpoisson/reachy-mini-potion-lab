@@ -74,6 +74,9 @@ function createInputs(potions) {
       pendingMenu = false;
       return Promise.resolve({ type: 'menu' });
     }
+    // The engine drains with timeoutMs 0 before each real wait: nothing is
+    // ever buffered here, so there is nothing to hand over.
+    if (timeoutMs === 0) return Promise.resolve(null);
     return new Promise((resolve) => {
       let timer = null;
       waiter = (input) => {
