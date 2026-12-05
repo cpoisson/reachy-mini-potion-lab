@@ -8,6 +8,7 @@
 import * as api from './robot-client.js';
 import { createRpc } from './docteur-core.js';
 import { createRobotRpc, chooseScreenSide } from './robot-rpc.js';
+import { BASE } from './base.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const within = (promise, ms) =>
@@ -30,7 +31,7 @@ async function nodeServerAnswers(fetchImpl, timeoutMs) {
 async function packLanguages(fetchImpl, spoken) {
   let langs = ['fr'];
   try {
-    const res = await fetchImpl('/content/langs.json', { cache: 'no-store' });
+    const res = await fetchImpl(`${BASE}content/langs.json`, { cache: 'no-store' });
     const list = res.ok ? await res.json() : null;
     if (Array.isArray(list) && list.length) langs = list.filter((lang) => typeof lang === 'string');
   } catch {

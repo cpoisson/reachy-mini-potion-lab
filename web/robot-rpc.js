@@ -6,6 +6,7 @@
 
 import { createDocteurVoice } from './docteur-core.js';
 import { personaInstructions, playerNames } from './persona.js';
+import { BASE } from './base.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SCREEN_KEY = 'savant-fou:screen';
@@ -55,7 +56,7 @@ export function createRobotRpc({
   };
 
   async function readText(lang, name) {
-    const res = await fetchImpl(`/content/${lang}/${name}`, { cache: 'no-store' });
+    const res = await fetchImpl(`${BASE}content/${lang}/${name}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`content/${lang}/${name}: HTTP ${res.status}`);
     return res.text();
   }

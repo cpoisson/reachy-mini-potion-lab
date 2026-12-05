@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Application** : la page trouve ses fichiers à partir de l'adresse de ses scripts (`web/base.js`), pour marcher sous `/static/` dans l'application comme à la racine avec le serveur Node (#69).
 * **Langues** : un bouton par langue, visible sur l'écran d'accueil (#67).
 * **Dans l'application Reachy Mini** : servie par l'application (`http://reachy-mini.local:7860/`), la page pilote le robot elle-même sur `/rpc` (`game.persona`, `language.set`, `game.emote`, `game.look`…) ; la voix du Docteur et la règle des prénoms passent dans `web/` (`docteur-core.js`, `persona.js`), partagées avec le serveur Node qui ne change pas ; `content/langs.json`, `?screen=left|right` ; voir « Deux façons de tourner » dans `docs/specs/contract.md` (#65).
 * **Langues** : tous les textes passent dans un paquet par langue (`content/fr`), les données restent une fois dans `content/` ; langue choisie par `GAME_LANG` ou `?lang=xx`, `check-content` vérifie chaque paquet, guide des traducteurs dans `docs/specs/traduction.md` (#53).
