@@ -73,7 +73,7 @@ export const ABORT = { abort: true };
  * speech or an animation) and are only returned by nextInput({timeoutMs: 0}) or
  * before the next real input.
  */
-export function createFakeIo({ script = [], noise = [], random = () => 0.5, store: initial = {}, speechMs = 2000, players } = {}) {
+export function createFakeIo({ script = [], noise = [], random = () => 0.5, store: initial = {}, speechMs = 2000, players, listens = null } = {}) {
   const controller = new AbortController();
   const queue = script.map((s) => ({ ...s }));
   const buffer = [];
@@ -145,6 +145,21 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
       }
     },
   };
+
+  // `listens`: what each io.listen call hears, in order (true/false, or "throw"); then true.
+  // Without it the io cannot listen, like the game without the Docteur voice.
+  if (listens) {
+    const answers = [...listens];
+    io.listen = async (options) => {
+      record("listen", options);
+      fireNoise("listen");
+      if (controller.signal.aborted) return hang();
+      now += 4000;
+      const heard = answers.length > 0 ? answers.shift() : true;
+      if (heard === "throw") throw new Error("microphone failed");
+      return { heard };
+    };
+  }
 
   const calls = (name) => log.filter((e) => e.name === name);
   return {

@@ -16,6 +16,7 @@ const EFFECTS = [
 ];
 const FIXED_LINE_CATEGORIES = [
   'title', 'welcome', 'menu', 'mode_recette', 'mode_piege', 'mode_memoire', 'mode_libre',
+  'mode_invention', 'invent_ask', 'invent_nothing',
   'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'memory_watch',
   'memory_your_turn', 'memory_fail', 'memory_record', 'libre_invite', 'libre_new',
   'libre_known', 'idle', 'next_team', 'goodbye', 'turn',
@@ -34,7 +35,7 @@ function load(name) {
 }
 
 // Rules for any sentence Reachy says aloud. `where` names the place in the report.
-function checkSpeech(text, where, { maxWords = null } = {}) {
+function checkSpeech(text, where, { maxWords = null, question = false } = {}) {
   if (typeof text !== 'string' || text.trim() === '') {
     problem(`${where}: texte vide ou non textuel`);
     return;
@@ -47,7 +48,7 @@ function checkSpeech(text, where, { maxWords = null } = {}) {
   if (/[()]/.test(text)) problem(`${where}: parenthèse interdite (« ${text} »)`);
   if (/…|\.\.\./.test(text)) problem(`${where}: points de suspension interdits (« ${text} »)`);
   if (/\p{Extended_Pictographic}/u.test(text)) problem(`${where}: émoji interdit (« ${text} »)`);
-  if (/\?/.test(text)) problem(`${where}: question interdite, Reachy n'entend pas de réponse (« ${text} »)`);
+  if (!question && /\?/.test(text)) problem(`${where}: question interdite, Reachy n'entend pas de réponse (« ${text} »)`);
   for (const word of words) {
     const letters = word.replace(/[^\p{L}]/gu, '');
     if (letters.length >= 2 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) {
@@ -245,7 +246,9 @@ for (const category of allCategories) {
       checkSpeech(text, itemWhere, { maxWords: MAX_WORDS });
       return;
     }
-    checkSpeech(text, itemWhere, { maxWords: MAX_WORDS });
+    // Only the Invention game opens the microphone: its question is the one Reachy may ask.
+    checkSpeech(text, itemWhere, { maxWords: MAX_WORDS, question: category === 'invent_ask' });
+    if (category === 'invent_ask' && !/\?\s*$/.test(String(text))) problem(`${itemWhere}: la réplique doit finir par une question`);
     if (placeholder && !String(text).includes(placeholder)) {
       problem(`${itemWhere}: placeholder « ${placeholder} » manquant`);
     }

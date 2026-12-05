@@ -88,7 +88,7 @@ function createInputs(potions, { talkKey = null } = {}) {
     if (event.key === 'Escape') return { type: 'menu' };
     if (event.key === 'Enter') return { type: 'next' };
     if (event.key === ' ' || event.code === 'Space') return { type: 'shake' };
-    if (/^[1-4]$/.test(event.key)) return { type: 'mode', key: event.key };
+    if (/^[1-9]$/.test(event.key)) return { type: 'mode', key: event.key };
     const potionId = byKey.get(event.key.toLowerCase());
     return potionId ? { type: 'potion', potionId } : null;
   }
@@ -275,6 +275,11 @@ async function main() {
         text = `${name}, à toi.`;
         meta = { category: 'turn', detail: `C'est au tour de ${name}` };
       }
+      // In Invention he calls the child himself, inside his question.
+      if (meta.category === 'invent_ask' && currentTurn) {
+        const who = name ? `${name} : appelle-le par son prénom` : `l'assistant numéro ${numberWords(currentTurn)}`;
+        meta = { ...meta, detail: `C'est au tour de ${who}` };
+      }
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;
       if (!docteur) lab.setSubtitle(text);
@@ -292,6 +297,8 @@ async function main() {
       else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
     nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null }),
+    // Only the Docteur can hear a child: without him the engine does not offer the Invention game.
+    ...(docteur ? { listen: (options) => robot.listen(options) } : {}),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     random: Math.random,
     signal: abort.signal,

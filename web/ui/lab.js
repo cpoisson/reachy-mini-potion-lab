@@ -97,6 +97,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     turn: $(".hud-turn"),
     grimoire: $(".hud-grimoire"),
     prompt: $(".hud-prompt"),
+    listen: $(".hud-listen"),
     subtitle: $(".hud-subtitle"),
     robot: $(".hud-robot"),
     menu: $(".lab-menu"),
@@ -585,10 +586,16 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
   }
 
   function setPrompt(kind) {
-    const text = kind === "shake" || kind === "space" ? "Espace" : kind === "next" || kind === "enter" ? "Entrée" : null;
+    // "talk": the space bar opens the microphone (a microphone is drawn next to the key).
+    const text = kind === "shake" || kind === "space" || kind === "talk" ? "Espace" : kind === "next" || kind === "enter" ? "Entrée" : null;
     els.prompt.hidden = !text;
     els.prompt.dataset.kind = text ? kind : "";
     els.prompt.firstElementChild.textContent = text ?? "";
+  }
+
+  // The robot's microphone is open: a child may speak now.
+  function setListening(on) {
+    els.listen.hidden = !on;
   }
 
   function setRobotStatus(status) {
@@ -678,6 +685,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     setRobotStatus,
     setTurn,
     setPrompt,
+    setListening,
     setRecord,
     destroy,
   };

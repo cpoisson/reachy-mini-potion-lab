@@ -509,3 +509,70 @@ test("record display: shown on entering Mémoire, updated when beaten, cleared o
   const other = await play({ script: [MODE("4"), ABORT] });
   assert.deepEqual(other.labCalls("setRecord"), []);
 });
+
+// ---- Invention: the children speak (only when the io can listen) -------------
+test("Invention is offered on key 5 only when the io can listen", T, async () => {
+  const without = await play({ script: [MODE("5"), MODE("4")] });
+  assert.deepEqual(without.labCalls("showMenu")[0][0].map((m) => m.key), ["1", "2", "3", "4"]);
+  assert.deepEqual(without.cats().slice(0, 3), ["welcome", "menu", "mode_libre"]); // key 5 was ignored
+  const withIt = await play({ script: [MODE("5")], listens: [] });
+  assert.deepEqual(withIt.labCalls("showMenu")[0][0].map((m) => m.id), ["recette", "piege", "memoire", "libre", "invention"]);
+  assert.deepEqual(withIt.cats().slice(0, 3), ["welcome", "menu", "mode_invention"]);
+});
+
+test("Invention: question, space bar to speak, the answer is heard, then shake and reaction", T, async () => {
+  const f = await play({ script: [MODE("5"), SHAKE, SHAKE, NEXT], listens: [true] });
+  const t = f.trace();
+  const from = idx(t, "say:mode_invention");
+  assert.deepEqual(
+    t.slice(from, idx(t, "lab.reset", from)).filter((x) => !/setTurn|setObjective|flashPotion/.test(x)),
+    [
+      "say:mode_invention", "say:invent_ask",
+      "lab.setPrompt:talk", "lab.setPrompt", "lab.setListening", "listen", "lab.setListening",
+      "lab.pour:rouge", "lab.setPrompt:shake", "lab.setPrompt", "lab.shake",
+      "lab.react:feu_artifice", "emote:amazed1", "say:reaction", "lab.celebrate",
+      "lab.setPrompt:next", "lab.setPrompt",
+    ],
+  );
+  assert.deepEqual(f.labCalls("setListening"), [[true], [false]]);
+  assert.equal(f.cats().includes("invent_nothing"), false);
+});
+
+test("Invention: nothing heard is asked again once, then the round goes on anyway", T, async () => {
+  const f = await play({ script: [MODE("5"), SHAKE, SHAKE, SHAKE, NEXT], listens: [false, false] });
+  const cats = f.cats();
+  assert.equal(cats.filter((c) => c === "invent_nothing").length, 1); // not after the last try
+  assert.equal(f.log.filter((e) => e.name === "listen").length, 2);
+  assert.deepEqual(f.labCalls("pour"), [["rouge"]]);
+  assert.equal(f.labCalls("react").length, 1);
+});
+
+test("Invention: one child per round, and a failing microphone never blocks the game", T, async () => {
+  const f = await play({ script: [MODE("5"), SHAKE, SHAKE, SHAKE, NEXT, SHAKE, SHAKE, NEXT, SHAKE], listens: ["throw", true, true, true] });
+  // round 1: the microphone fails, then hears; rounds 2 and 3 follow with the next children
+  const shown = [];
+  let current = null;
+  for (const e of f.log) {
+    if (e.name === "lab.setTurn") current = e.args[0];
+    if (e.name === "listen") shown.push(current);
+  }
+  assert.deepEqual(shown, [1, 1, 2, 3]);
+  assert.equal(f.cats().filter((c) => c === "invent_ask").length, 3);
+  assert.equal(f.cats().includes("turn"), false); // he calls the child inside his question
+  // two different reactions in a row
+  const reacts = f.labCalls("react").map((a) => a[0]);
+  assert.notEqual(reacts[0], reacts[1]);
+  assert.deepEqual(unhandled, []);
+});
+
+test("Invention: back to the menu while the microphone is open closes the indicator", T, async () => {
+  const f = await play({
+    script: [MODE("5"), SHAKE, MODE("4")],
+    listens: [true],
+    noise: [{ on: "listen", inputs: [MENU] }],
+  });
+  assert.deepEqual(f.labCalls("setListening").at(-1), [false]);
+  assert.equal(f.labCalls("pour").length, 1); // the ingredient went in, then the menu request was seen
+  const cats = f.cats();
+  assert.equal(cats[cats.lastIndexOf("menu") + 1], "mode_libre");
+});
