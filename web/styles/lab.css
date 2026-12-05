@@ -900,6 +900,26 @@ html, body {
   font: 700 calc(var(--u) * 2.6) / 1 system-ui, sans-serif;
   color: rgba(255, 255, 255, 0.75);
 }
+.title-langs {
+  --u: min(1vh, 0.5625vw);
+  position: fixed;
+  left: calc(var(--u) * 3);
+  bottom: calc(var(--u) * 3);
+  z-index: 20;
+  display: flex;
+  gap: calc(var(--u) * 1);
+}
+.title-langs button {
+  font: 700 calc(var(--u) * 2.6) / 1 system-ui, sans-serif;
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.6);
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.1);
+  border: calc(var(--u) * 0.25) solid rgba(255, 255, 255, 0.35);
+  border-radius: calc(var(--u) * 1.2);
+  cursor: pointer;
+}
+.title-langs button[aria-current="true"] { color: #2b2233; background: #ffd84a; border-color: #ffd84a; cursor: default; }
+.title-langs button:focus-visible { outline: calc(var(--u) * 0.5) solid #ffd84a; outline-offset: calc(var(--u) * 0.3); }
 .title-hint .keycap { min-width: 0; height: calc(var(--u) * 4.4); padding: 0 calc(var(--u) * 1.4); font-size: calc(var(--u) * 2.6); animation: none; }
 .players-panel {
   --u: min(1vh, 0.5625vw);

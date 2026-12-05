@@ -472,6 +472,7 @@ voici le français :
 
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
 - « Espace » sur l'écran d'accueil, et « J joueurs » en bas à droite ;
+- en bas à gauche de l'écran d'accueil, un bouton par langue disponible, avec son code (« FR », « EN », « ES », « DE », « PT ») : un clic recharge le jeu dans cette langue ;
 - dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur. », « Langue » et les codes des langues (« FR », « EN ») s'il y en a plusieurs, « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
