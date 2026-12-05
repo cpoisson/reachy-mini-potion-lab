@@ -25,8 +25,8 @@ const SITUATIONS = {
   title: {
     what:
       "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. " +
-      "Présente-toi, ou raconte une bêtise de ton laboratoire, différente à chaque fois. " +
-      "De temps en temps, rappelle qu'il faut appuyer sur la grande barre du clavier pour commencer.",
+      "Dis une seule phrase courte : présente-toi, ou raconte une bêtise de ton laboratoire, " +
+      "différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur la grande barre pour commencer.",
   },
   welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
   menu: { what: "Le menu du jeu est affiché : quatre jeux, numérotés de un à quatre.", info: true },
@@ -71,8 +71,8 @@ const EMOTION_INTENTS = {
 };
 
 /** The gesture-only message for a move of the game, or null when there is no fitting tool. */
-export function composeGesture({ move, category }) {
-  if (!move || !GESTURE_CATEGORIES.has(category)) return null;
+export function composeGesture({ move, category, alone = false }) {
+  if (!move || (!alone && !GESTURE_CATEGORIES.has(category))) return null;
   const base = String(move).replace(/[0-9]+$/, "");
   const order = base === "dance"
     ? "appelle l'outil dance"
@@ -362,8 +362,21 @@ export function createDocteurBridge({
       return { ok: true };
     },
 
-    // A gesture travels with the line it belongs to (`meta.gesture` of `say`), never alone.
-    emote() {
+    // A silent gesture, on its own (the title screen uses it between two lines). During the game a
+    // gesture travels with its line (`meta.gesture` of `say`). Asked while he speaks, it is dropped.
+    emote(move) {
+      const message = composeGesture({ move, alone: true });
+      if (!ready || !message || saying > 0) return { ok: false, robot: bridge.robotState };
+      looking = looking.then(async () => {
+        const before = toolRuns;
+        const askedAt = now();
+        try {
+          await rpc.call("conversation.say", { text: message });
+          while (toolRuns === before && now() - askedAt < t.gestureMs) await sleep(t.tickMs);
+        } catch (err) {
+          log.warn?.(`[docteur] gesture failed: ${err.message}`);
+        }
+      });
       return { ok: true, robot: bridge.robotState };
     },
 

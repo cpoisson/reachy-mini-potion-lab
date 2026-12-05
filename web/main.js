@@ -187,6 +187,9 @@ async function titleScreen({ lab, lines, describe, docteur }) {
     window.addEventListener('keydown', onKey);
   });
   const variants = lines.title?.variants ?? lines.welcome?.variants ?? [];
+  // He speaks now and then; in between he waits in silence, with a small gesture halfway.
+  const QUIET_MOVES = ['thoughtful1', 'curious1', 'boredom1', 'impatient1', 'screen'];
+  const pause = () => Promise.race([pressed, sleep(10000 + Math.random() * 6000)]);
   (async () => {
     let last = -1;
     await Promise.race([pressed, sleep(700)]);
@@ -198,7 +201,12 @@ async function titleScreen({ lab, lines, describe, docteur }) {
       if (!docteur) lab.setSubtitle(text);
       await robot.say(text, describe(text)).catch(() => {});
       if (!docteur) lab.setSubtitle(null);
-      await Promise.race([pressed, sleep(5000)]);
+      await pause();
+      if (started) break;
+      const move = QUIET_MOVES[Math.floor(Math.random() * QUIET_MOVES.length)];
+      if (move !== 'screen') robot.emote(move);
+      else if (docteur) robot.look('screen');
+      await pause();
     }
   })();
   await pressed;

@@ -173,3 +173,17 @@ test("a head turn is its own message; a line waits for it and is never cut by on
   assert.match(said()[1], /Idée : Pas mal\.$/);
   assert.deepEqual(bridge.look("nowhere"), { ok: false });
 });
+
+test("a silent gesture on its own: sent when he is quiet, dropped while he speaks", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
+  await bridge.start();
+  const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
+  assert.equal(bridge.emote("thoughtful1").ok, true);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.match(said()[0], /Ne dis rien.*play_emotion.*« thinking »/);
+  assert.equal(bridge.emote("toc-toc-toc").ok, false); // no fitting tool
+  const saying = bridge.say("Pas mal.", { category: "good_pour" });
+  assert.equal(bridge.emote("curious1").ok, false); // he is speaking
+  await saying;
+});
