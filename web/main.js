@@ -4,6 +4,7 @@ import { createLab } from './ui/lab.js';
 import { runGame } from './engine/game.js';
 import { numberWords } from './engine/words.js';
 import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
+import { loadPlayers, savePlayers, openPlayersPanel, playersPanelOpen } from './players.js';
 import * as robot from './robot-client.js';
 
 const STORE_PREFIX = 'savant-fou:';
@@ -131,7 +132,7 @@ function createInputs(potions, { talkKey = null } = {}) {
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || playersPanelOpen()) return;
     if (talkKey && event.key.toLowerCase() === talkKey) return event.preventDefault();
     const input = toInput(event);
     if (!input) return;
@@ -194,15 +195,30 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // is pressed. One event at a time, with a long silence after each: a short line,
 // a small gesture or glance, or now and then an experiment of his own in the lab
 // (web/title.js), which he may comment on. The key cuts everything at once.
-async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur, look }) {
+async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur, look, players }) {
   lab.showTitle?.(true);
+  // The only other key of the title screen: J opens the players panel (number and names).
+  const hint = document.createElement('div');
+  hint.className = 'title-hint';
+  hint.innerHTML = '<span class="keycap">J</span> joueurs';
+  document.body.append(hint);
   let started = false;
   let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
-    const onKey = (event) => {
-      if (event.code !== 'Space' || event.repeat) return;
+    const onKey = async (event) => {
+      if (event.repeat || playersPanelOpen()) return;
+      if (event.key.toLowerCase() === 'j' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        robot.stop().catch(() => {});
+        const next = await openPlayersPanel(players());
+        // New players: the page starts again with them, on this title screen.
+        if (next && savePlayers(next)) location.reload();
+        return;
+      }
+      if (event.code !== 'Space') return;
       event.preventDefault();
       window.removeEventListener('keydown', onKey);
+      hint.remove();
       started = true;
       stopped = robot.stop().catch(() => {});
       resolve();
@@ -300,8 +316,9 @@ async function main() {
   lab.setRobotStatus(config.robot);
   // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
   const docteur = config.voice === 'docteur';
-  // First names come from a local file on the server; the number of players follows them.
-  const names = Array.isArray(config.players) ? config.players : [];
+  // Names come from the players panel of this browser (web/players.js), else from a local file
+  // on the server; the number of players follows them. An empty name is « Assistant n ».
+  const names = loadPlayers() ?? (Array.isArray(config.players) ? config.players : []);
   if (names.length) content.settings = { ...content.settings, players: names.length };
   let currentTurn = null;
   const labForEngine = Object.create(lab);
@@ -333,7 +350,7 @@ async function main() {
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
-  await titleScreen({
+  const showTitle = () => titleScreen({
     lab,
     lines: content.lines,
     reactions: content.reactions,
@@ -341,7 +358,9 @@ async function main() {
     describe,
     docteur,
     look: turn,
+    players: () => (names.length ? names : Array.from({ length: content.settings.players }, () => '')),
   });
+  await showTitle();
   content.settings = { ...content.settings, skipWelcome: true };
 
   const abort = new AbortController();
@@ -383,6 +402,8 @@ async function main() {
       else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
     nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null }),
+    // Échap on the menu: back to the title screen, until the space bar.
+    title: showTitle,
     // Only the Docteur can hear a child: without him the engine does not offer the Invention game.
     ...(docteur ? { listen: (options) => robot.listen(options) } : {}),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

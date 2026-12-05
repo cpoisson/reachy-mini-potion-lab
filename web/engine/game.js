@@ -164,22 +164,25 @@ export async function runGame(io, content) {
       if (!x) break;
       if (x.type === "menu") sawMenu = true;
     }
-    if (sawMenu && menu) throw new ToMenu();
+    if (sawMenu && menu === true) throw new ToMenu();
+    return sawMenu;
   }
 
   // Wait for an accepted input. Others are ignored. After idleMs of silence,
   // one reminder line, then wait again (so at most one per idleMs).
+  // `menu`: true leaves for the menu, false ignores the request, "return" hands it to the caller.
   async function awaitInput(accept, { idle = "idle", menu = true, prompt = null } = {}) {
     if (prompt) labNow("setPrompt", prompt);
     try {
       for (;;) {
-        await drain({ menu });
+        if ((await drain({ menu })) && menu === "return") return { type: "menu" };
         const x = await guard(io.nextInput({ timeoutMs: idleMs }));
         if (!x) {
           await speak(idle);
           continue;
         }
         if (x.type === "menu") {
+          if (menu === "return") return x;
           if (menu) throw new ToMenu();
           continue;
         }
@@ -251,14 +254,20 @@ export async function runGame(io, content) {
     labNow("setMode", null);
     labNow("setObjective", null);
     labNow("setTurn", null);
-    lab.showMenu(modes);
-    await speak("menu");
-    const x = await awaitInput(
-      (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key)),
-      { menu: false },
-    );
-    lab.showMenu(null);
-    return modes.find((m) => m.key === String(x.key));
+    // On the menu, Échap goes back to the title screen when the io has one (io.title resolves
+    // when the children are back); then the menu is shown and announced again.
+    const back = typeof io.title === "function";
+    for (;;) {
+      lab.showMenu(modes);
+      await speak("menu");
+      const x = await awaitInput(
+        (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key)),
+        { menu: back ? "return" : false },
+      );
+      lab.showMenu(null);
+      if (x.type !== "menu") return modes.find((m) => m.key === String(x.key));
+      await guard(io.title());
+    }
   }
 
   // ---- Recette and Piège ---------------------------------------------------
