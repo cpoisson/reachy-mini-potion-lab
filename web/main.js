@@ -104,8 +104,10 @@ function createDescriber(content) {
 
 // Keyboard → engine inputs, through the queue that voice actions also use (web/voice-play.js). A
 // key pressed while nobody is waiting is dropped, not queued: children mash keys during speech and
-// animations. Escape is the exception: it is kept and it cuts the current speech.
-function createInputs(potions, { talkKey = null, queue, mic }) {
+// animations. Escape is the exception: it is kept and it cuts the current speech. Any other key or
+// click still tells the queue that someone plays (queue.stir: the engine then counts no idle
+// reminder). On the title screen (`onTitle()`) the game takes no key: the title has its own.
+function createInputs(potions, { talkKey = null, queue, mic, onTitle = () => false }) {
   const byKey = new Map(potions.map((p) => [p.key, p.id]));
 
   function toInput(event) {
@@ -121,7 +123,10 @@ function createInputs(potions, { talkKey = null, queue, mic }) {
   // engine waits for a child: web/voice-play.js createMicPolicy).
   if (talkKey) {
     window.addEventListener('keydown', (event) => {
-      if (event.key.toLowerCase() === talkKey) mic.hold(true);
+      // A held key repeats: only the first press opens (mic.hold closes it after HOLD_MAX_MS).
+      if (event.repeat || event.key.toLowerCase() !== talkKey) return;
+      mic.hold(true);
+      queue.stir();
     });
     window.addEventListener('keyup', (event) => {
       if (event.key.toLowerCase() === talkKey) mic.hold(false);
@@ -130,10 +135,10 @@ function createInputs(potions, { talkKey = null, queue, mic }) {
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || settingsOpen()) return;
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || settingsOpen() || onTitle()) return;
     if (talkKey && event.key.toLowerCase() === talkKey) return event.preventDefault();
     const input = toInput(event);
-    if (!input) return;
+    if (!input) return queue.stir();
     event.preventDefault();
     if (!queue.press(input) && input.type === 'menu') robot.stop().catch(() => {});
   });
@@ -141,7 +146,7 @@ function createInputs(potions, { talkKey = null, queue, mic }) {
   // The mouse does what the keys do: a bottle pours, the flask or the « Espace » prompt shakes, a
   // menu card chooses its game. (The title's « Espace » is clickable too: see titleScreen.)
   document.addEventListener('click', (event) => {
-    if (settingsOpen() || !(event.target instanceof Element)) return;
+    if (settingsOpen() || onTitle() || !(event.target instanceof Element)) return;
     const hit = (selector) => event.target.closest(selector);
     let input = null;
     const card = hit('.menu-card');
@@ -150,6 +155,7 @@ function createInputs(potions, { talkKey = null, queue, mic }) {
     else if (bottle) input = { type: 'potion', potionId: bottle.dataset.potion };
     else if (hit('.hud-prompt') || hit('.flask-slot')) input = { type: 'shake' };
     if (input) queue.press(input);
+    else queue.stir();
   });
 
   return queue.nextInput;
@@ -388,8 +394,9 @@ async function main() {
   const fileNames = !session.names.length && Array.isArray(config.players) ? config.players : [];
   const names = session.names.length ? session.names : fileNames;
   const players = names.length || session.players;
-  // `playMode`: "voice" (the child speaks to the Docteur, whose tools pour and shake: inside the Reachy
-  // Mini app only, robot.canPlayByVoice) or "keys". With the Node server it is always keys.
+  // `playMode`: "voice" (the child speaks to the Docteur, whose tools choose the game and pour; the
+  // child shakes with the space bar: inside the Reachy Mini app only, robot.canPlayByVoice) or "keys".
+  // With the Node server it is always keys.
   const canPlayByVoice = canListen && Boolean(robot.canPlayByVoice);
   const voicePlay = playMode({ play: session.play, players, canListen: canPlayByVoice }) === 'voice';
   content.settings = { ...content.settings, players, play: session.play, playMode: voicePlay ? 'voice' : 'keys' };
@@ -421,7 +428,19 @@ async function main() {
   const mic = createMicPolicy({ mic: (on) => robot.mic(on), setListening: (on) => lab.setListening(on, 'voice'), voice: voicePlay });
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   const potionIds = content.potions.map((p) => p.id);
-  if (voicePlay) robot.onAction?.((action) => queue.offer(actionToInput(action, potionIds)));
+  // Only while the engine waits for a child does this page answer a game tool: an idle page stays
+  // silent (null), so another page being played answers instead.
+  if (voicePlay) {
+    robot.onAction?.((action) => {
+      if (queue.waiting) return queue.offer(actionToInput(action, potionIds));
+      queue.stir();
+      return null;
+    });
+  }
+  // A hidden page (another tab, a minimised window) never leaves the microphone open.
+  const onVisibility = () => mic.setHidden(document.visibilityState === 'hidden');
+  document.addEventListener('visibilitychange', onVisibility);
+  onVisibility();
   // With the Docteur, a gesture travels with the line that follows it.
   let pendingGesture = null;
   // He faces the children, except at key moments: he watches the screen when the flask is
@@ -467,6 +486,17 @@ async function main() {
   });
   await showTitle({ firstVisit });
   content.settings = { ...content.settings, skipWelcome: true };
+  // Back on the title screen (Échap on the menu, or nobody played for a while): the game takes no key
+  // and never opens the microphone there; the space bar goes back to the menu.
+  let onTitle = false;
+  const backToTitle = async () => {
+    onTitle = true;
+    try {
+      await showTitle();
+    } finally {
+      onTitle = false;
+    }
+  };
 
   const abort = new AbortController();
   window.addEventListener('pagehide', () => abort.abort());
@@ -494,8 +524,8 @@ async function main() {
           : fillText(page.inventByNumber, { numero: numberWords(currentTurn, content.numbers) });
         meta = { ...meta, detail };
       }
-      // By voice, at the start of a round of Recette and Libre: the child will say the colours and
-      // « secoue » aloud (the line itself speaks of keys).
+      // By voice, at the start of a round of Recette and Libre: the child will say the colours aloud,
+      // then shake with the space bar (the line itself speaks of keys).
       if (voicePlay) meta = voiceRoundMeta(meta, currentMode, page);
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;
@@ -513,11 +543,12 @@ async function main() {
       if (docteur) pendingGesture = { move, at: Date.now() };
       else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
-    nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null, queue, mic }),
-    // Échap on the menu: back to the title screen, until the space bar.
-    title: showTitle,
+    nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null, queue, mic, onTitle: () => onTitle }),
+    // Échap on the menu, or nobody played for a while: back to the title screen, until the space bar.
+    title: backToTitle,
     // Only the Docteur can hear a child: without him the engine does not offer the Invention game.
-    ...(canListen ? { listen: (options) => robot.listen(options) } : {}),
+    // A hidden page does not listen.
+    ...(canListen ? { listen: (options) => (document.hidden ? Promise.resolve({ heard: false }) : robot.listen(options)) } : {}),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     random: Math.random,
     signal: abort.signal,

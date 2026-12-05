@@ -53,6 +53,7 @@
     "libre_new": "Esta reacción es nueva: entra en tu grimorio.",
     "libre_known": "Esta reacción ya está en tu grimorio.",
     "idle": "Hace un rato que nadie toca el teclado.",
+    "back_to_title": "Hace un rato que nadie juega: el juego vuelve a la pantalla de inicio y dejas de escuchar. Para volver a jugar, hay que pulsar la barra grande del teclado.",
     "next_team": "La ronda ha terminado. Para seguir, hay que pulsar la barra grande del teclado.",
     "goodbye": "El juego ha terminado, los niños se van.",
     "reaction": "Se ha agitado el frasco."

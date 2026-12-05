@@ -23,7 +23,7 @@ const FIXED_LINE_CATEGORIES = [
   'mode_invention', 'invent_ask', 'invent_nothing', 'invent_result',
   'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'piege_doubt', 'piege_relief', 'memory_watch',
   'memory_your_turn', 'memory_fail', 'memory_record', 'libre_invite', 'libre_new',
-  'libre_known', 'idle', 'next_team', 'goodbye', 'turn',
+  'libre_known', 'idle', 'back_to_title', 'next_team', 'goodbye', 'turn',
 ];
 const SIX_VARIANTS = ['good_pour', 'wrong_pour', 'idle', 'turn'];
 const PLACEHOLDERS = { turn: '{numero}', libre_invite: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };

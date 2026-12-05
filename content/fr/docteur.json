@@ -53,6 +53,7 @@
     "libre_new": "Cette réaction est nouvelle : elle entre dans ton grimoire.",
     "libre_known": "Cette réaction est déjà dans ton grimoire.",
     "idle": "Personne n'a touché au clavier depuis un moment.",
+    "back_to_title": "Personne n'a joué depuis un moment : le jeu retourne à l'écran d'accueil et tu n'écoutes plus. Pour rejouer, il faut appuyer sur la grande barre du clavier.",
     "next_team": "La manche est finie. Pour continuer, il faut appuyer sur la grande barre du clavier.",
     "goodbye": "Le jeu est fini, les enfants s'en vont.",
     "reaction": "La fiole a été secouée."

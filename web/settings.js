@@ -135,8 +135,9 @@ export function pickLanguage({ asked = null, chosen = null, server = null, langs
 }
 
 /**
- * How the children play: "voice" (the child speaks to the Docteur, who pours and shakes for him) or
- * "keys" (the children press the keys, the Docteur does not listen). `play` is the setting ("auto":
+ * How the children play: "voice" (the child speaks to the Docteur, who chooses the game and pours
+ * for him; the child shakes with the space bar) or "keys" (the children press the keys; the Docteur
+ * listens only in Invention, or while `p` is held). `play` is the setting ("auto":
  * voice for one or two players, keys for three or more); `canListen`: the robot can hear a child
  * (the Docteur voice, `io.listen`). Without it, always keys.
  */

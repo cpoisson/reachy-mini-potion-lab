@@ -53,6 +53,7 @@
     "libre_new": "This reaction is new: it goes into your spellbook.",
     "libre_known": "This reaction is already in your spellbook.",
     "idle": "Nobody has touched the keyboard for a while.",
+    "back_to_title": "Nobody has played for a while: the game goes back to the title screen and you stop listening. To play again, the big bar of the keyboard must be pressed.",
     "next_team": "The round is over. To continue, the big bar of the keyboard must be pressed.",
     "goodbye": "The game is over, the children are leaving.",
     "reaction": "The vial has been shaken."

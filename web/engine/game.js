@@ -9,7 +9,9 @@
 //    wait, which is how "inputs during speech are dropped, not queued" is done.
 //    (An io that simply discards such inputs works too.)
 //  - `io.nextInput({ timeoutMs: n, verdict })` with n > 0 returns the next input, or
-//    null after n ms of silence. `verdict(input)` says, without side effects, what this wait
+//    null after n ms of silence. An io may also buffer `{ type: "stir" }` (someone played but
+//    nothing was handed over: a refused voice action, a key during a line); it only resets the
+//    count of idle reminders below. `verdict(input)` says, without side effects, what this wait
 //    would do with an input: "ok" (taken), or a refusal: "not_now" (not wanted now),
 //    "already_poured" (Libre: that potion is already in the flask), "unknown" (a game the menu
 //    does not offer). An io may use it to test an input before handing it over (voice play,
@@ -38,9 +40,15 @@ const LISTEN_MS = 10000; // how long the microphone waits for a child to start s
 const LISTEN_TRIES = 2;
 const ROUND_PAUSE_MS = 2500; // time to look at the result before the next child is called
 const INVENT_INGREDIENTS = 2;
+// Nobody plays: after this many idle reminders in a row with no input of any kind (a silent
+// wait of idleMs, or a silent answer in Invention), the Docteur says `back_to_title` and the game
+// goes back to the title screen (io.title), where the microphone is never open. In both ways of
+// playing; without io.title, the reminders go on as before.
+export const IDLE_REMINDERS_BEFORE_TITLE = 2;
 
 class Quit extends Error {}   // io.signal aborted
 class ToMenu extends Error {} // {type:"menu"} received
+class ToTitle extends Error {} // nobody plays: back to the title screen
 
 export async function runGame(io, content) {
   const problems = validateContent(content, content?.emotions);
@@ -52,8 +60,9 @@ export async function runGame(io, content) {
   const signal = io.signal ?? new AbortController().signal;
   const players = Math.max(1, Math.floor(c.settings.players));
   const idleMs = c.settings.idleMs;
-  // Voice play (settings.playMode "voice"): the child speaks, the Docteur pours and shakes for him,
-  // so every pour of Recette, Piège and Libre gets a spoken line; nothing else changes.
+  // Voice play (settings.playMode "voice"): the child speaks, the Docteur chooses the game and pours
+  // for him (the child still shakes with the space bar), so every pour of Recette, Piège and Libre
+  // gets a spoken line; nothing else changes.
   const voicePlay = c.settings.playMode === "voice";
   const potionIds = c.potions.map((p) => p.id);
   const spokenName = new Map(c.potions.map((p) => [p.id, p.spoken ?? p.label ?? p.id]));
@@ -161,6 +170,19 @@ export async function runGame(io, content) {
   const nextTurn = () => { st.turn = (st.turn % players) + 1; };
 
   // ---- input ---------------------------------------------------------------
+  // Idle reminders in a row with no input of any kind (see IDLE_REMINDERS_BEFORE_TITLE).
+  const canLeave = typeof io.title === "function";
+  let quiet = 0;
+  // Nothing came for a while: after enough of these, he says so and the game leaves for the title.
+  async function silence() {
+    quiet++;
+    if (canLeave && quiet >= IDLE_REMINDERS_BEFORE_TITLE) {
+      quiet = 0;
+      await speak("back_to_title");
+      throw new ToTitle();
+    }
+  }
+
   // Drop whatever arrived while we were speaking or animating. A menu request
   // is the one thing that is never dropped.
   async function drain({ menu = true } = {}) {
@@ -168,6 +190,7 @@ export async function runGame(io, content) {
     for (let i = 0; i < MAX_DRAIN; i++) {
       const x = await guard(io.nextInput({ timeoutMs: 0 }));
       if (!x) break;
+      quiet = 0; // someone played meanwhile
       if (x.type === "menu") sawMenu = true;
     }
     if (sawMenu && menu === true) throw new ToMenu();
@@ -175,7 +198,8 @@ export async function runGame(io, content) {
   }
 
   // Wait for an accepted input. Others are ignored. After idleMs of silence,
-  // one reminder line, then wait again (so at most one per idleMs).
+  // one reminder line, then wait again (so at most one per idleMs); after the
+  // IDLE_REMINDERS_BEFORE_TITLE-th in a row, back to the title screen (silence()).
   // `menu`: true leaves for the menu, false ignores the request, "return" hands it to the caller.
   // `verdict`: what is accepted now, told to the io (see the top); by default `accept`, which must
   // then have no side effect.
@@ -187,9 +211,13 @@ export async function runGame(io, content) {
         if ((await drain({ menu })) && menu === "return") return { type: "menu" };
         const x = await guard(io.nextInput({ timeoutMs: idleMs, verdict: judge }));
         if (!x) {
+          // An input refused during the wait was kept by the io: it is no silence.
+          if ((await drain({ menu })) && menu === "return") return { type: "menu" };
           await speak(idle);
+          await silence();
           continue;
         }
+        quiet = 0;
         if (x.type === "menu") {
           if (menu === "return") return x;
           if (menu) throw new ToMenu();
@@ -209,8 +237,6 @@ export async function runGame(io, content) {
   }
   const isPotion = (x) => x.type === "potion" && potionIds.includes(x.potionId);
   const isShake = (x) => x.type === "shake";
-  // The end of a round waits for Enter ("next") or the space bar ("shake"): the key the children know.
-  const isNext = (x) => x.type === "next" || x.type === "shake";
 
   // ---- store ---------------------------------------------------------------
   async function loadState() {
@@ -276,10 +302,16 @@ export async function runGame(io, content) {
       lab.showMenu(modes);
       await speak("menu");
       const offered = (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key));
-      const x = await awaitInput(offered, {
-        menu: back ? "return" : false,
-        verdict: (i) => (offered(i) ? "ok" : i.type === "mode" ? "unknown" : "not_now"),
-      });
+      let x;
+      try {
+        x = await awaitInput(offered, {
+          menu: back ? "return" : false,
+          verdict: (i) => (offered(i) ? "ok" : i.type === "mode" ? "unknown" : "not_now"),
+        });
+      } catch (e) {
+        if (!(e instanceof ToTitle)) throw e;
+        x = { type: "menu" }; // nobody chose a game: back to the title screen too
+      }
       lab.showMenu(null);
       if (x.type !== "menu") return modes.find((m) => m.key === String(x.key));
       await guard(io.title());
@@ -580,6 +612,8 @@ export async function runGame(io, content) {
             // a failing microphone never blocks the game
           }
           labNow("setListening", false);
+          if (heard) quiet = 0;
+          else await silence();
           if (!heard && attempt < LISTEN_TRIES) await speak("invent_nothing");
         }
         // Heard or not, something goes into the flask (never the same colour twice).
@@ -628,7 +662,12 @@ export async function runGame(io, content) {
         else if (mode.id === "invention") await inventionMode();
         else await libreMode();
       } catch (e) {
-        if (!(e instanceof ToMenu)) throw e;
+        if (!(e instanceof ToMenu) && !(e instanceof ToTitle)) throw e;
+        if (e instanceof ToTitle) {
+          await cleanScene();
+          await guard(io.title());
+          continue;
+        }
       }
       await cleanScene();
     }

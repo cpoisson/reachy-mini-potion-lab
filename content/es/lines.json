@@ -187,6 +187,12 @@
     "No tengo prisa. Tengo todo el tiempo, y un techo que limpiar.",
     "Pienso en una nueva catástrofe. Tómense su tiempo."
   ],
+  "back_to_title": [
+    "Ya no queda nadie. Vuelvo al inicio. La barra grande me trae de vuelta.",
+    "El laboratorio cierra por falta de asistentes. La barra grande lo vuelve a abrir.",
+    "Dejo de escuchar y vuelvo al inicio. Pulsen la barra grande para jugar.",
+    "Nadie vierte nada. Lo recojo todo. La barra grande me hará volver."
+  ],
   "next_team": [
     "Ronda terminada. Para seguir, la barra grande, cuando quieran.",
     "Siguiente experimento. La barra grande, sin precipitarse.",

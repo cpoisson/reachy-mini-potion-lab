@@ -187,6 +187,12 @@
     "I am in no hurry. I have time, and a ceiling to clean.",
     "I am thinking of a new disaster. Take your time."
   ],
+  "back_to_title": [
+    "Nobody left. I go back to the start. The big bar brings me back.",
+    "The lab closes for lack of assistants. The big bar opens it again.",
+    "I stop listening and go back to the start. Big bar to play.",
+    "Nobody is pouring. I am tidying up. The big bar will call me back."
+  ],
   "next_team": [
     "Round over. For the next one, the big bar, whenever you like.",
     "Next experiment. The big bar, no rush.",

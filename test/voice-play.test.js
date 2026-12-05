@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createInputQueue, actionToInput, createMicPolicy, voiceRoundMeta, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS } from "../web/voice-play.js";
-import { runGame } from "../web/engine/game.js";
+import { createInputQueue, actionToInput, createMicPolicy, voiceRoundMeta, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS } from "../web/voice-play.js";
+import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/game.js";
 import { makeContent, createFakeIo } from "./engine/fixtures.js";
 
 const POTIONS = ["bleu", "jaune", "vert", "rouge", "orange", "mauve"];
@@ -63,13 +63,29 @@ test("queue: Escape with nobody waiting is kept for the next wait; a silent wait
   assert.deepEqual(seen, [true, false], "the drain is not a wait; the silent one starts and ends");
 });
 
+test("queue: someone playing without an input restarts the silence and leaves one stir for the drain", async () => {
+  const q = createInputQueue();
+  assert.equal(q.press({ type: "potion", potionId: "bleu" }), false, "nobody waits: dropped");
+  assert.deepEqual(await q.nextInput({ timeoutMs: 0 }), { type: "stir" });
+  assert.equal(await q.nextInput({ timeoutMs: 0 }), null, "one stir, read once");
+  // A refused voice action during a wait: the wait goes on, its silence starts again.
+  const started = Date.now();
+  const waiting = q.nextInput({ timeoutMs: 80, verdict: () => "not_now" });
+  await pause(50);
+  assert.equal(q.offer({ type: "potion", potionId: "bleu" }), "not_now");
+  assert.equal(await waiting, null);
+  assert.ok(Date.now() - started >= 120, "the silence was counted from the refusal");
+  assert.deepEqual(await q.nextInput({ timeoutMs: 0 }), { type: "stir" });
+  q.stir();
+  assert.deepEqual(await q.nextInput({ timeoutMs: 0 }), { type: "stir" }, "p, another key, a click beside");
+});
+
 test("a game.action becomes the input its key gives; unknown games and potions are refused", () => {
   assert.deepEqual(actionToInput({ type: "choose", game: "recette" }, POTIONS), { type: "mode", key: "1" });
   assert.deepEqual(actionToInput({ type: "choose", game: "libre" }, POTIONS), { type: "mode", key: "4" });
   assert.deepEqual(actionToInput({ type: "choose", game: "invention" }, POTIONS), { type: "mode", key: "5" });
   assert.deepEqual(actionToInput({ type: "pour", potion: "mauve" }, POTIONS), { type: "potion", potionId: "mauve" });
-  assert.deepEqual(actionToInput({ type: "shake" }, POTIONS), { type: "shake" });
-  for (const bad of [{ type: "choose", game: "cuisine" }, { type: "pour", potion: "rose" }, { type: "dance" }, null]) {
+  for (const bad of [{ type: "choose", game: "cuisine" }, { type: "pour", potion: "rose" }, { type: "shake" }, { type: "dance" }, null]) {
     assert.equal(actionToInput(bad, POTIONS), null);
   }
   const q = createInputQueue();
@@ -168,16 +184,58 @@ test("mic: push-to-talk works in both ways of playing; with keys a wait opens no
   assert.deepEqual(voice.calls, [true, false, true, false]);
 });
 
+test("mic: a hidden page closes it at once and never re-arms it; visible again, it opens per the rules", async () => {
+  const { mic, calls, signs, timers } = micSetup();
+  mic.setWaiting(true);
+  mic.setHidden(true);
+  assert.equal(mic.open, false);
+  assert.equal(timers.count, 0, "nothing re-armed while hidden");
+  mic.hold(true);
+  assert.equal(mic.open, false, "not even p");
+  mic.hold(false);
+  mic.setHidden(false);
+  assert.equal(mic.open, true, "the wait goes on: open again");
+  await mic.settled();
+  assert.deepEqual(calls, [true, false, true]);
+  assert.deepEqual(signs, [true, false, true]);
+  // Hidden with the microphone already closed by the policy: closed again anyway (Invention's own listening).
+  const idle = micSetup();
+  idle.mic.setHidden(true);
+  await idle.mic.settled();
+  assert.deepEqual(idle.calls, [false]);
+});
+
+test("mic: p opens for HOLD_MAX_MS at most and is never re-armed; a held key repeating does not reopen it", async () => {
+  assert.equal(HOLD_MAX_MS, 30000);
+  const { mic, calls, timers } = micSetup({ voice: false });
+  mic.hold(true);
+  mic.hold(true);
+  assert.deepEqual(timers.fire(), [HOLD_MAX_MS], "only the hold limit, no re-arm");
+  assert.equal(mic.open, false);
+  mic.hold(false);
+  await mic.settled();
+  assert.deepEqual(calls, [true, false]);
+  const voice = micSetup();
+  voice.mic.hold(true);
+  assert.deepEqual(voice.timers.fire(), [HOLD_MAX_MS], "by voice too, outside a wait");
+});
+
 // ---- with the real engine ----------------------------------------------------------------------
 // The engine on the fake io, its inputs through the page's queue, its lines through the mic policy.
-function voiceGame({ listens = null } = {}) {
+function voiceGame({ listens = null, title = false, idleMs = 300, voice = true } = {}) {
   const content = makeContent();
   content.settings.players = 1;
-  content.settings.idleMs = 300;
-  content.settings.playMode = "voice";
+  content.settings.idleMs = idleMs;
+  content.settings.playMode = voice ? "voice" : "keys";
   const fake = createFakeIo({ listens });
   const calls = [];
-  const mic = createMicPolicy({ mic: async (on) => calls.push(on), voice: true, log: { warn() {} } });
+  const opened = []; // [on, ms] for each change of the microphone, in real time
+  const mic = createMicPolicy({ mic: async (on) => calls.push(on), setListening: (on) => opened.push([on, performance.now()]), voice, log: { warn() {} } });
+  // The title screen: the game waits there until the test lets it go (the space bar).
+  const titles = [];
+  if (title) {
+    fake.io.title = () => new Promise((resolve) => titles.push({ at: performance.now(), mic: mic.open, waiting: queue.waiting, back: resolve }));
+  }
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   const saidWithMic = [];
   const say = fake.io.say;
@@ -191,11 +249,16 @@ function voiceGame({ listens = null } = {}) {
     await until(() => queue.waiting, `a wait before ${JSON.stringify(action)}`);
     return queue.offer(actionToInput(action, POTIONS));
   };
+  // Shaking stays on the space bar, even by voice.
+  const shake = async () => {
+    await until(() => queue.waiting, "a wait before the shake");
+    return queue.press({ type: "shake" });
+  };
   const end = async () => {
     fake.controller.abort();
     await game;
   };
-  return { fake, queue, mic, calls, saidWithMic, act, end };
+  return { fake, queue, mic, calls, opened, titles, saidWithMic, act, shake, end };
 }
 
 test("by voice with the engine: a whole Recette, the verdicts, a line after each pour", T, async () => {
@@ -203,10 +266,10 @@ test("by voice with the engine: a whole Recette, the verdicts, a line after each
   assert.equal(await g.act({ type: "pour", potion: "bleu" }), "not_now", "on the menu");
   assert.equal(await g.act({ type: "choose", game: "cuisine" }), "unknown");
   assert.equal(await g.act({ type: "choose", game: "recette" }), "ok");
-  assert.equal(await g.act({ type: "shake" }), "not_now", "nothing poured yet");
+  assert.equal(await g.act({ type: "pour", potion: "rose" }), "unknown", "no such colour");
   assert.equal(await g.act({ type: "pour", potion: "bleu" }), "ok");
   assert.equal(await g.act({ type: "pour", potion: "jaune" }), "ok");
-  assert.equal(await g.act({ type: "shake" }), "ok");
+  assert.equal(await g.shake(), true);
   await until(() => g.fake.labCalls("react").length === 1, "the reaction");
   await g.end();
   assert.deepEqual(g.fake.labCalls("pour").map(([id]) => id), ["bleu", "jaune"]);
@@ -218,14 +281,13 @@ test("by voice with the engine: a whole Recette, the verdicts, a line after each
   assert.ok(g.calls.filter((on) => on).length >= 4, "opened for the menu, two pours and the shake");
 });
 
-test("by voice with the engine: Libre, already_poured, and a shake only after two potions", T, async () => {
+test("by voice with the engine: Libre, already_poured, then the space bar shakes", T, async () => {
   const g = voiceGame();
   assert.equal(await g.act({ type: "choose", game: "libre" }), "ok");
   assert.equal(await g.act({ type: "pour", potion: "bleu" }), "ok");
-  assert.equal(await g.act({ type: "shake" }), "not_now");
   assert.equal(await g.act({ type: "pour", potion: "bleu" }), "already_poured");
   assert.equal(await g.act({ type: "pour", potion: "jaune" }), "ok");
-  assert.equal(await g.act({ type: "shake" }), "ok");
+  assert.equal(await g.shake(), true);
   await until(() => g.fake.labCalls("react").length === 1, "the reaction");
   await g.end();
   assert.deepEqual(g.fake.labCalls("react"), [["mousse"]]);
@@ -254,7 +316,7 @@ test("by voice: Invention keeps its own listening; the policy only opens for the
   await g.mic.settled();
   const before = g.calls.length;
   assert.equal(g.calls.at(-1), false, "closed once the game is chosen");
-  assert.equal(await g.act({ type: "shake" }), "ok");
+  assert.equal(await g.shake(), true);
   await until(() => g.fake.labCalls("react").length === 1, "the reaction");
   await g.end();
   const listens = g.fake.log.filter((e) => e.name === "listen");
@@ -271,4 +333,65 @@ test("the start of a Recette or Libre round by voice tells him the child will sp
   assert.equal(voiceRoundMeta(intro, "piege", page), intro, "Piège unchanged");
   const pour = { category: "good_pour" };
   assert.equal(voiceRoundMeta(pour, "recette", page), pour);
+});
+
+// ---- nobody plays: the overall guarantee -----------------------------------------------------------
+// Seconds the microphone is open, in total, after the last input when nobody plays: one idleMs per
+// idle reminder before the title screen (the lines are said with it closed).
+const openAfter = (opened, from, until) => {
+  let total = 0;
+  let since = null;
+  for (const [on, at] of opened) {
+    if (on && since == null) since = Math.max(at, from);
+    if (!on && since != null) {
+      total += Math.max(0, at - since);
+      since = null;
+    }
+  }
+  if (since != null) total += until - since;
+  return total;
+};
+
+test("nobody plays, by voice: open at most IDLE_REMINDERS_BEFORE_TITLE x idleMs after the last input, then the title", T, async () => {
+  const idleMs = 300;
+  const g = voiceGame({ title: true, idleMs });
+  assert.equal(await g.act({ type: "choose", game: "recette" }), "ok");
+  const last = performance.now();
+  await until(() => g.titles.length === 1, "the title screen");
+  const atTitle = performance.now();
+  const cats = g.fake.cats();
+  assert.deepEqual(cats.slice(-3), ["idle", "idle", "back_to_title"]);
+  assert.deepEqual(g.saidWithMic.filter(([, open]) => open), [], "every line with the microphone closed");
+  assert.equal(g.titles[0].mic, false, "closed on the title screen");
+  assert.equal(g.titles[0].waiting, false, "nothing waits for a child there");
+  const open = openAfter(g.opened, last, atTitle);
+  assert.ok(open <= IDLE_REMINDERS_BEFORE_TITLE * idleMs + 60, `open ${Math.round(open)} ms after the last input`);
+  assert.ok(open >= IDLE_REMINDERS_BEFORE_TITLE * idleMs - 60, "and it was open for the two waits");
+  // Nothing opens it while the title screen is up; the space bar brings back the menu, and listening.
+  await pause(3 * idleMs);
+  assert.equal(g.mic.open, false);
+  assert.equal(g.fake.cats().at(-1), "back_to_title", "no reminder on the title screen");
+  g.titles[0].back();
+  await until(() => g.mic.open, "listening again on the menu");
+  assert.equal(g.fake.cats().at(-1), "menu");
+  await g.end();
+});
+
+test("nobody plays: a refused voice action counts as playing, and the keys go back to the title too", T, async () => {
+  const idleMs = 200;
+  const g = voiceGame({ title: true, idleMs });
+  assert.equal(await g.act({ type: "choose", game: "recette" }), "ok");
+  await until(() => g.fake.cats().filter((c) => c === "idle").length === 1, "the first reminder");
+  assert.equal(await g.act({ type: "pour", potion: "rose" }), "unknown", "a child spoke");
+  await until(() => g.titles.length === 1, "the title screen");
+  assert.equal(g.fake.cats().filter((c) => c === "idle").length, 3, "two more reminders after the refusal");
+  await g.end();
+
+  const keys = voiceGame({ title: true, idleMs, voice: false });
+  await until(() => keys.queue.waiting, "the menu");
+  keys.queue.press({ type: "mode", key: "1" });
+  await until(() => keys.titles.length === 1, "the title screen, with keys");
+  assert.deepEqual(keys.fake.cats().slice(-3), ["idle", "idle", "back_to_title"]);
+  assert.deepEqual(keys.calls, [], "with keys the microphone never opened");
+  await keys.end();
 });
