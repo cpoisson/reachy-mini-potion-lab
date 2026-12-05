@@ -28,7 +28,8 @@ Touches (clavier AZERTY, lettres seulement) :
 | Espace | secouer la fiole, continuer à la fin d'une manche, et ouvrir le micro pour répondre dans le jeu Invention |
 | Entrée | continuer aussi, à la fin d'une manche |
 | `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
-| Échap | retour au menu |
+| Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
+| `j` sur l'écran d'accueil | ouvre le panneau des joueurs |
 | `p` maintenue | ouvre le micro du Docteur |
 
 ## Pile technique
@@ -213,6 +214,7 @@ io = {
   say(text),                 // Promise, résout à la fin de la parole ; gère aussi le sous-titre
   emote(move),               // Promise, résout tout de suite
   nextInput({ timeoutMs }),  // Promise → input, ou null au délai
+  title(),                   // facultatif : écran d'accueil, résout quand on revient au menu (Échap sur le menu)
   listen({ timeoutMs }),     // facultatif : Promise → { heard } quand un enfant a parlé et que Reachy lui a répondu
   sleep(ms),                 // Promise
   random(),                  // [0, 1)
@@ -274,6 +276,11 @@ refait face aux enfants et le labo est remis à zéro.
 La grande barre le coupe aussitôt, à tout moment, même au milieu d'une expérience : la scène est
 vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome`
 (`settings.skipWelcome`). Les autres touches ne font rien sur l'écran d'accueil.
+
+**Joueurs.** Sur l'écran d'accueil, la touche `j` ouvre un panneau (`web/players.js`) : nombre de
+joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »). La liste est gardée
+dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur ni à GitHub ;
+elle passe avant le fichier local de prénoms. À la validation la page redémarre sur l'écran d'accueil.
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
 défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
@@ -378,7 +385,8 @@ drôle, pas dangereuse.
 L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
 
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
-- « Espace » sur l'écran d'accueil ;
+- « Espace » sur l'écran d'accueil, et « J joueurs » en bas à droite ;
+- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur. », « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;

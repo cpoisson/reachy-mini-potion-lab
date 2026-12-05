@@ -643,3 +643,27 @@ test("Invention: back to the menu while the microphone is open closes the indica
   const cats = f.cats();
   assert.equal(cats[cats.lastIndexOf("menu") + 1], "mode_libre");
 });
+
+// ---- Échap on the menu: back to the title screen (only when the io has one) ---
+test("Échap on the menu goes back to the title screen, then the menu is shown again", T, async () => {
+  const fake = createFakeIo({ script: [MENU, MODE("4")] });
+  let titles = 0;
+  fake.io.title = async () => { titles++; };
+  await runGame(fake.io, makeContent());
+  assert.equal(titles, 1);
+  const cats = fake.cats();
+  assert.deepEqual(cats.slice(0, 4), ["welcome", "menu", "menu", "mode_libre"]);
+  assert.deepEqual(fake.labCalls("showMenu").map((a) => Array.isArray(a[0])).slice(0, 4), [true, false, true, false]);
+  // without a title screen, Échap on the menu is ignored as before
+  const plain = await play({ script: [MENU, MODE("4")] });
+  assert.deepEqual(plain.cats().slice(0, 3), ["welcome", "menu", "mode_libre"]);
+});
+
+test("Échap pressed while the menu line is spoken also goes back to the title screen", T, async () => {
+  const fake = createFakeIo({ script: [MODE("4")], noise: [{ on: "say", match: /^menu/, inputs: [MENU] }] });
+  let titles = 0;
+  fake.io.title = async () => { titles++; };
+  await runGame(fake.io, makeContent());
+  assert.equal(titles, 1);
+  assert.ok(fake.cats().includes("mode_libre"));
+});
