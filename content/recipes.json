@@ -1,0 +1,148 @@
+{
+  "recipes": [
+    {
+      "id": "r01",
+      "level": 1,
+      "steps": ["bleu", "jaune"],
+      "forbidden": [],
+      "intro": "Aujourd'hui, je veux faire chanter les chaussettes ! Il me faut la bleue, puis la jaune !",
+      "reaction": "mousse_savonneuse"
+    },
+    {
+      "id": "r02",
+      "level": 1,
+      "steps": ["rouge", "mauve"],
+      "forbidden": [],
+      "intro": "Pour apprendre aux poissons à faire du vélo, il me faut la rouge, puis la mauve !",
+      "reaction": "bulles_chatouilleuses"
+    },
+    {
+      "id": "r03",
+      "level": 1,
+      "steps": ["vert", "orange"],
+      "forbidden": [],
+      "intro": "Pour donner un chapeau à mon grille-pain, il me faut la verte, puis l'orange !",
+      "reaction": "potion_danseuse"
+    },
+    {
+      "id": "r04",
+      "level": 1,
+      "steps": ["jaune", "rouge"],
+      "forbidden": [],
+      "intro": "Pour que mon chat sache compter, il me faut la jaune, puis la rouge !",
+      "reaction": "nuage_jaune"
+    },
+    {
+      "id": "r05",
+      "level": 2,
+      "steps": ["bleu", "vert", "mauve"],
+      "forbidden": [],
+      "intro": "Je veux faire danser mes chaussures de sport. Il me faut la bleue, la verte, puis la mauve !",
+      "reaction": "neige_en_ete"
+    },
+    {
+      "id": "r06",
+      "level": 2,
+      "steps": ["mauve", "jaune", "rouge"],
+      "forbidden": [],
+      "intro": "Pour réveiller mon parapluie qui dort, la mauve, la jaune, puis la rouge !",
+      "reaction": "feu_d_artifice"
+    },
+    {
+      "id": "r07",
+      "level": 2,
+      "steps": ["orange", "bleu", "vert"],
+      "forbidden": [],
+      "intro": "Pour que mon tableau sache parler, l'orange, la bleue, puis la verte !",
+      "reaction": "etoiles_filantes"
+    },
+    {
+      "id": "r08",
+      "level": 2,
+      "steps": ["rouge", "vert", "jaune"],
+      "forbidden": [],
+      "intro": "Pour que mes lunettes sachent chanter, la rouge, la verte, puis la jaune !",
+      "reaction": "slime_gluant"
+    },
+    {
+      "id": "r09",
+      "level": 3,
+      "steps": ["bleu", "jaune", "bleu", "vert"],
+      "forbidden": [],
+      "intro": "Pour que les fourchettes apprennent le piano, la bleue, la jaune, encore la bleue, puis la verte !",
+      "reaction": "potion_dodo"
+    },
+    {
+      "id": "r10",
+      "level": 3,
+      "steps": ["orange", "rouge", "mauve", "vert"],
+      "forbidden": [],
+      "intro": "Pour que mon bureau fasse la vague, l'orange, la rouge, la mauve, puis la verte !",
+      "reaction": "jus_electrique"
+    },
+    {
+      "id": "r11",
+      "level": 3,
+      "steps": ["vert", "vert", "jaune", "mauve"],
+      "forbidden": [],
+      "intro": "Pour que ma chaise chante en espagnol, la verte, encore la verte, la jaune, puis la mauve !",
+      "reaction": "pschitt_doux"
+    },
+    {
+      "id": "r12",
+      "level": 3,
+      "steps": ["rouge", "bleu", "orange", "jaune"],
+      "forbidden": [],
+      "intro": "Pour que mes lunettes sentent la pizza, la rouge, la bleue, l'orange, puis la jaune !",
+      "reaction": "mousse_geante"
+    },
+    {
+      "id": "p01",
+      "level": 1,
+      "steps": ["jaune", "vert"],
+      "forbidden": ["rouge"],
+      "intro": "Pour que mon pot de fleurs se mette à rire, la jaune, puis la verte. Mais surtout, surtout pas la rouge !",
+      "reaction": "jus_electrique"
+    },
+    {
+      "id": "p02",
+      "level": 1,
+      "steps": ["mauve", "bleu"],
+      "forbidden": ["orange"],
+      "intro": "Pour que mon escargot ait des lunettes, la mauve, puis la bleue. Mais surtout, surtout pas l'orange !",
+      "reaction": "bulles_chatouilleuses"
+    },
+    {
+      "id": "p03",
+      "level": 2,
+      "steps": ["bleu", "jaune", "vert"],
+      "forbidden": ["mauve"],
+      "intro": "Pour réveiller mon hamster en pyjama, la bleue, la jaune, puis la verte. Mais surtout, surtout pas la mauve !",
+      "reaction": "etoiles_filantes"
+    },
+    {
+      "id": "p04",
+      "level": 2,
+      "steps": ["rouge", "orange", "vert"],
+      "forbidden": ["jaune"],
+      "intro": "Pour que mon grille-pain chante faux, la rouge, l'orange, puis la verte. Mais surtout, surtout pas la jaune !",
+      "reaction": "neige_en_ete"
+    },
+    {
+      "id": "p05",
+      "level": 3,
+      "steps": ["bleu", "rouge", "bleu", "mauve"],
+      "forbidden": ["vert"],
+      "intro": "Pour faire pousser des pommes de terre au plafond, la bleue, la rouge, la bleue, puis la mauve. Mais surtout, surtout pas la verte !",
+      "reaction": "mousse_geante"
+    },
+    {
+      "id": "p06",
+      "level": 3,
+      "steps": ["jaune", "orange", "mauve", "jaune"],
+      "forbidden": ["bleu"],
+      "intro": "Pour que mon chat sache conduire, la jaune, l'orange, la mauve, puis encore la jaune. Mais surtout, surtout pas la bleue !",
+      "reaction": "potion_dodo"
+    }
+  ]
+}

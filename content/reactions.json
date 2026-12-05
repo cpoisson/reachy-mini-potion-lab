@@ -1,0 +1,184 @@
+{
+  "reactions": [
+    {
+      "id": "arc_en_ciel",
+      "name": "L'arc-en-ciel fou",
+      "effect": "arcenciel",
+      "emotion": "amazed1",
+      "combo": ["bleu", "jaune", "rouge"],
+      "lines": [
+        "Oooh ! Un arc-en-ciel dans mon labo !",
+        "Magnifique ! Ça devait faire de la pluie, et ça fait un arc-en-ciel !",
+        "Par ma blouse blanche, quelle couleur ! Bravo, mes génies !"
+      ]
+    },
+    {
+      "id": "boum_orange",
+      "name": "Le gros boum orange",
+      "effect": "explosion",
+      "emotion": "scared1",
+      "combo": ["orange", "rouge"],
+      "lines": [
+        "Boum ! Magnifique ! Encore raté, mais quel raté !",
+        "Nom d'une éprouvette, ça pétille partout, quel vacarme !",
+        "Saperlipopette, mes antennes ont sursauté ! Quel beau spectacle !"
+      ]
+    },
+    {
+      "id": "mousse_savonneuse",
+      "name": "La mousse qui déborde",
+      "effect": "mousse",
+      "emotion": "cheerful1",
+      "combo": ["bleu", "vert"],
+      "lines": [
+        "Oh là là, ça mousse partout sur mon bureau !",
+        "La mousse déborde du flacon ! Mes assistants, reculez un peu !",
+        "De la mousse partout ! C'est la faute de la potion, bien sûr !"
+      ]
+    },
+    {
+      "id": "neige_en_ete",
+      "name": "La neige en plein été",
+      "effect": "neige",
+      "emotion": "proud2",
+      "combo": ["bleu", "mauve", "rouge"],
+      "lines": [
+        "De la neige en plein été ! Ma potion a de l'humour !",
+        "Des flocons partout ! Il fait froid dans mon labo, c'est exactement prévu !",
+        "Brrr ! Des flocons dans le labo ! Mettez vos écharpes, mes génies !"
+      ]
+    },
+    {
+      "id": "feu_d_artifice",
+      "name": "Le feu d'artifice de poche",
+      "effect": "feu_artifice",
+      "emotion": "enthusiastic2",
+      "combo": ["jaune", "orange", "rouge"],
+      "lines": [
+        "Un feu d'artifice dans mon petit flacon ! Quelle fête !",
+        "Ça crépite ! Regardez les étincelles, mes génies !",
+        "Saperlipopette de pipette, quel spectacle ! Applaudissez, mes assistants !"
+      ]
+    },
+    {
+      "id": "slime_gluant",
+      "name": "Le slime gluant",
+      "effect": "slime",
+      "emotion": "laughing2",
+      "combo": ["jaune", "vert"],
+      "lines": [
+        "Du slime ! Il est tout gluant, quelle belle matière !",
+        "Glouglou, glouglou, mon slime est tout heureux !",
+        "Saperlipopette, il s'est collé à ma blouse blanche ! Quelle idée !"
+      ]
+    },
+    {
+      "id": "bulles_chatouilleuses",
+      "name": "Les bulles qui chatouillent",
+      "effect": "bulles",
+      "emotion": "proud1",
+      "combo": ["bleu", "mauve"],
+      "lines": [
+        "Des bulles partout ! Elles me chatouillent les antennes !",
+        "Mille milliards de bulles ! Elles montent jusqu'au plafond !",
+        "Pop, pop, pop ! Ces bulles sont très bavardes !"
+      ]
+    },
+    {
+      "id": "nuage_jaune",
+      "name": "Le nuage qui pique le nez",
+      "effect": "fumee",
+      "emotion": "confused1",
+      "combo": ["jaune", "rouge"],
+      "lines": [
+        "Un nuage jaune ! Je ne vois plus mon microscope !",
+        "Cof, cof ! Ouvrez la fenêtre, mes assistants, la potion fume !",
+        "Une fumée jaune ! Mille milliards de nuages, quelle surprise !"
+      ]
+    },
+    {
+      "id": "etoiles_filantes",
+      "name": "Les étoiles filantes",
+      "effect": "etoiles",
+      "emotion": "success1",
+      "combo": ["bleu", "orange", "vert"],
+      "lines": [
+        "Des étoiles filantes ! Faites un vœu, mes génies !",
+        "Les étoiles tombent du plafond ! Magnifique !",
+        "Oh, des étoiles ! Je me sens presque astronaute !"
+      ]
+    },
+    {
+      "id": "jus_electrique",
+      "name": "Le jus qui fait des étincelles",
+      "effect": "electrique",
+      "emotion": "electric1",
+      "combo": ["mauve", "vert"],
+      "lines": [
+        "Zzzt ! Mes antennes se dressent toutes seules !",
+        "Bzzzz ! Une potion électrique, ça me réveille d'un coup !",
+        "Crac ! Des étincelles partout, quelle belle électricité !"
+      ]
+    },
+    {
+      "id": "potion_danseuse",
+      "name": "La potion qui danse la gigue",
+      "effect": "danse",
+      "emotion": "dance1",
+      "combo": ["orange", "vert"],
+      "lines": [
+        "La potion danse la gigue ! Dansez avec elle, mes génies !",
+        "Une danse ! Je ne savais pas que les potions savaient danser !",
+        "Hop, on danse ! Mes assistants, le rythme est dans la fiole !"
+      ]
+    },
+    {
+      "id": "potion_dodo",
+      "name": "La fiole qui fait dodo",
+      "effect": "dodo",
+      "emotion": "sleep1",
+      "combo": ["bleu", "rouge"],
+      "lines": [
+        "Chut ! La potion fait dodo. Ne la réveillez pas !",
+        "Zzzz, zzzz ! Elle s'endort, la pauvre petite fiole !",
+        "Oh, elle bâille ! Trop de travail pour une potion, sans doute !"
+      ]
+    },
+    {
+      "id": "pschitt_doux",
+      "name": "Le pschitt tout doux",
+      "effect": "pschitt",
+      "emotion": "oops1",
+      "combo": null,
+      "lines": [
+        "Pschitt ! Ce mélange ne fait rien, c'est la faute de la potion !",
+        "Pschitt, tout doux. Mes potions sont un peu timides aujourd'hui !",
+        "Pschitt ! Rien ne se passe. Essayons une autre idée, mes génies !"
+      ]
+    },
+    {
+      "id": "mousse_geante",
+      "name": "La mousse du chaudron géant",
+      "effect": "mousse",
+      "emotion": "enthusiastic1",
+      "combo": ["jaune", "mauve", "vert"],
+      "lines": [
+        "Une mousse géante ! Elle déborde du chaudron, magnifique !",
+        "Mousse, mousse, mousse ! Il en faut encore plus, mes génies !",
+        "Par ma blouse blanche, quelle mousse ! Je la garde pour mon grimoire !"
+      ]
+    },
+    {
+      "id": "boum_tricolore",
+      "name": "Le boum tricolore",
+      "effect": "explosion",
+      "emotion": "surprised1",
+      "combo": ["bleu", "orange", "rouge"],
+      "lines": [
+        "Boum ! Trois couleurs et un grand fracas ! Magnifique, encore raté !",
+        "Mille milliards de boums ! Mes antennes ont sursauté !",
+        "Encore une explosion ! Bouchez-vous les oreilles, mes génies, et recommencez !"
+      ]
+    }
+  ]
+}
