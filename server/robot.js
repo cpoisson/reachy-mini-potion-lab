@@ -57,6 +57,8 @@ export function createRobot({
       call(
         "POST",
         `/api/move/play/recorded-move-dataset/${encodeURIComponent(EMOTION_DATASET)}/${encodeURIComponent(move)}`,
+        // The daemon takes over a second to accept a move, longer while sounds upload.
+        { timeout: slowTimeoutMs },
       ),
     stopMove: (uuid) => call("POST", "/api/move/stop", { json: { uuid } }),
     listSounds: async () => (await call("GET", "/api/media/sounds"))?.files ?? [],

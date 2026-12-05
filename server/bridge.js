@@ -152,8 +152,8 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
           for (const m of await robot.runningMoves()) await robot.stopMove(m.uuid).catch(() => {});
           await robot.playEmotion(move);
         } catch (err) {
+          // A missed gesture is not a lost robot: speech decides that.
           log.warn?.(`[robot] emote ${move} failed: ${err.message}`);
-          bridge.markDown(err);
         }
       })();
       return { ok: true, robot: "live" };
@@ -199,7 +199,8 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
           }
         }
       }
-      await Promise.all([worker(), worker()]);
+      // One at a time: the robot must stay responsive to the game while it uploads.
+      await worker();
       return { ok: true, count };
     },
   };

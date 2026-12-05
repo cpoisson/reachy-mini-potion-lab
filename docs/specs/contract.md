@@ -137,8 +137,11 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.react(effectId)` → Promise | joue la réaction en grand, résout à la fin (2 à 5 s) |
 | `lab.reset()` → Promise | vide la fiole, nettoie la scène |
 | `lab.setSubtitle(text \| null)` | sous-titre de ce que dit Reachy |
-| `lab.setGrimoire({ discovered: [reactionId], total })` | grimoire des réactions trouvées |
+| `lab.setGrimoire({ discovered: [reactionId], total } \| null)` | grimoire des réactions trouvées, affiché en mode Libre seulement ; `null` le retire |
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
+| `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
+| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (« Entrée ») ; `null` ou `reset()` la retire |
+| `lab.setRecord(n \| null)` | « Record 6 », en mode Mémoire ; `null` le retire |
 | `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
 
 Toutes les méthodes sont sûres à appeler dans n'importe quel ordre. Une
@@ -226,6 +229,9 @@ une animation sont ignorées, pas mises en file.
   chaque combo est unique. Le mode Libre cherche la réaction dont le combo est
   l'ensemble des potions versées.
 - `lines` : 2 ou 3 variantes de ce que dit Reachy.
+- Une seule réaction a `"combo": null` et l'effet `pschitt` : c'est le raté
+  joué en mode Libre quand aucun combo ne correspond. Elle ne compte pas dans
+  le grimoire et aucune recette ne la désigne.
 
 `content/recipes.json` :
 

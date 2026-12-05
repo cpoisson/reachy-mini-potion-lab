@@ -398,6 +398,14 @@ export async function runGame(io, content) {
 
   async function libreMode() {
     publishGrimoire();
+    try {
+      await libreRounds();
+    } finally {
+      // The grimoire is only shown in Libre. After an abort the engine touches nothing.
+      if (!io.signal?.aborted) labNow("setGrimoire", null);
+    }
+  }
+  async function libreRounds() {
     labNow("setObjective", null);
     let firstRound = true;
     for (;;) {
