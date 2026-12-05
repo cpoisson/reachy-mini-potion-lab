@@ -1,0 +1,283 @@
+---
+type: Specification
+title: Contrat commun entre les routes
+description: "Interfaces entre le serveur et pont robot, le labo à l'écran, le moteur de jeu et le contenu : API HTTP, API du labo, interface io du moteur, format des fichiers JSON."
+tags: [contrat, api, jeu, reachy-mini]
+spec_status: accepted
+generated: { by: claude/fable-5.2, at: 2026-12-05T11:30:00Z }
+---
+
+# Contrat commun
+
+Ce fichier fixe les interfaces entre les quatre routes de travail. Chaque route
+ne modifie que ses propres fichiers. Si une interface ne suffit pas, le signaler
+dans le rapport final plutôt que de la changer seul.
+
+## Le produit
+
+Un jeu pour enfants de 4 à 10 ans, en groupe, sur un grand écran large (16:9 ou
+plus), sans souris. Reachy Mini, le robot posé à côté de l'écran, joue un savant
+fou : il parle, demande des potions, réagit. Les enfants choisissent les potions
+au clavier. Tout le texte et toutes les voix sont en français.
+
+Touches (clavier AZERTY, lettres seulement) :
+
+| Touche | Effet |
+|---|---|
+| `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve |
+| Espace | secouer la fiole |
+| Entrée | continuer, équipe suivante |
+| `1` `2` `3` `4` | choisir un mode dans le menu |
+| Échap | retour au menu |
+
+## Pile technique
+
+- Node 22+, modules ES, **aucune dépendance npm**, aucune étape de build.
+- Navigateur : JavaScript natif en modules ES, HTML, CSS. Pas de framework.
+- Tests : `node --test` (fichiers `*.test.js`).
+- Lancement : `npm start` (robot réel) ou `npm run start:mock` (sans robot),
+  page sur `http://localhost:4321`.
+
+## Arborescence et propriétaires
+
+```
+content/potions.json      orchestrateur (figé)
+content/emotions.json     orchestrateur (figé) : mouvements valides du robot
+content/settings.json     orchestrateur (figé) : { players: 5 }
+content/reactions.json    route D
+content/recipes.json      route D
+content/lines.json        route D
+server/                   route A
+web/robot-client.js       route A
+web/index.html            route B
+web/styles/               route B
+web/ui/                   route B
+web/demo.html             route B
+web/engine/               route C
+test/engine/              route C
+web/main.js               orchestrateur (assemblage)
+```
+
+Le serveur sert `web/` à la racine (`/`), et `content/` sous `/content/`.
+
+## Route A : serveur et pont robot
+
+Le robot répond sur `http://reachy-mini.local:8000` (variable `ROBOT_URL`).
+`ROBOT=mock` désactive tout appel au robot.
+
+API HTTP du serveur local (JSON) :
+
+| Appel | Corps | Réponse |
+|---|---|---|
+| `GET /api/config` | | `{ robot: "live" \| "mock" }` |
+| `POST /api/say` | `{ text }` | `{ durationMs, audioUrl, robot: "live" \| "mock" }` |
+| `POST /api/emote` | `{ move }` | `{ ok }` |
+| `POST /api/stop` | | `{ ok }` : coupe la parole et le mouvement en cours |
+| `POST /api/prewarm` | `{ texts: [...] }` | `{ ok, count }` : synthétise et met en cache |
+
+`/api/say` synthétise le texte (commande macOS `say`, voix française, converti
+en WAV), le met en cache sur disque sous `.cache/tts/<hash>.wav`, puis :
+
+- robot réel : envoie le fichier au robot s'il n'y est pas déjà, le fait jouer
+  par le haut-parleur du robot, et répond tout de suite avec la durée ;
+- sans robot : répond avec `audioUrl`, que la page joue elle-même.
+
+Si un fichier `voices/<hash>.wav` existe, il remplace la synthèse `say` (ce
+dossier servira plus tard à une voix de meilleure qualité). Le hash est le
+SHA-1 du texte après `trim()`.
+
+Les sons envoyés au robot sont stockés dans son `/tmp` et disparaissent à son
+redémarrage : ne jamais supposer qu'un son y est encore, vérifier avec
+`GET /api/media/sounds` (vérifié le 2026-12-05 : envoi par
+`POST /api/media/sounds/upload` en multipart champ `file`, lecture par
+`POST /api/media/play_sound` avec `{ "file": "<nom>.wav" }`, WAV mono 16 kHz
+16 bits accepté).
+
+Commande de test : `npm run say -- "Bonjour mes petits assistants !"` fait
+parler le robot sans lancer le jeu.
+
+**Micro.** Le jeu n'écoute jamais : aucune route n'ouvre le micro du robot ni
+celui du Mac. Le bruit des enfants ne peut donc pas couper Reachy. Au
+démarrage, le serveur vérifie qu'aucune application ne tourne sur le robot
+(`GET /api/apps/current-app-status` doit répondre `null`) et l'écrit dans sa
+console, sans rien arrêter lui-même.
+
+Si le robot ne répond pas, le serveur bascule sur le mode sans robot pour cet
+appel et le signale dans la réponse : le jeu ne doit jamais se bloquer.
+
+Module navigateur `web/robot-client.js` :
+
+```js
+export async function getConfig()          // { robot }
+export async function say(text)            // résout à la FIN de la parole
+export async function emote(move)          // résout dès que l'ordre est parti
+export async function stop()
+export async function prewarm(texts)
+```
+
+`say` attend `durationMs` (et joue `audioUrl` dans la page en mode sans robot).
+`stop()` doit aussi faire résoudre un `say` en cours.
+
+## Route B : le labo à l'écran
+
+`web/ui/lab.js` :
+
+```js
+export function createLab(rootEl, { potions, mixes, reactions }) // → lab
+```
+
+| Méthode | Rôle |
+|---|---|
+| `lab.showMenu(modes \| null)` | menu plein écran `[{ key: "1", id, label, hint }]`, `null` le ferme |
+| `lab.setMode({ id, label } \| null)` | bandeau du mode en cours |
+| `lab.setObjective(obj \| null)` | consigne affichée : `{ steps: [potionId], done: n, forbidden: [potionId], hidden: bool }`. `hidden` masque les étapes (mode mémoire) |
+| `lab.flashPotion(potionId, kind)` | `kind` : `"hint"` (montre la potion à choisir), `"ok"`, `"bad"` |
+| `lab.pour(potionId)` → Promise | la bouteille verse dans la fiole ; la fiole prend la couleur du mélange (calculée par le labo avec `mixes`, sinon moyenne des couleurs) |
+| `lab.shake()` → Promise | secoue la fiole |
+| `lab.react(effectId)` → Promise | joue la réaction en grand, résout à la fin (2 à 5 s) |
+| `lab.reset()` → Promise | vide la fiole, nettoie la scène |
+| `lab.setSubtitle(text \| null)` | sous-titre de ce que dit Reachy |
+| `lab.setGrimoire({ discovered: [reactionId], total })` | grimoire des réactions trouvées |
+| `lab.celebrate()` → Promise | petite fête de fin de manche |
+| `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
+
+Toutes les méthodes sont sûres à appeler dans n'importe quel ordre. Une
+animation interrompue par `reset()` se termine proprement et sa Promise résout.
+
+Effets (`effectId`) à réaliser, tous obligatoires :
+
+`explosion`, `mousse`, `arcenciel`, `neige`, `feu_artifice`, `slime`, `bulles`,
+`fumee`, `etoiles`, `electrique`, `danse`, `dodo`, `pschitt` (raté tout doux).
+
+`web/demo.html` : page de démonstration qui monte le labo seul et permet de
+tout déclencher au clavier, sans serveur d'API ni moteur de jeu.
+
+## Route C : le moteur de jeu
+
+`web/engine/game.js` :
+
+```js
+export async function runGame(io, content)   // ne résout qu'à io.signal abort
+```
+
+`content` = `{ potions, mixes, reactions, recipes, lines, settings }` (les fichiers JSON).
+
+Le moteur est une suite de fonctions `async` qui ne connaît ni le DOM ni le
+réseau. Tout passe par `io` :
+
+```js
+io = {
+  lab,                       // l'objet de la route B
+  say(text),                 // Promise, résout à la fin de la parole ; gère aussi le sous-titre
+  emote(move),               // Promise, résout tout de suite
+  nextInput({ timeoutMs }),  // Promise → input, ou null au délai
+  sleep(ms),                 // Promise
+  random(),                  // [0, 1)
+  signal,                    // AbortSignal : fin de partie
+  store: { get(key), set(key, value) }  // persistance (grimoire)
+}
+```
+
+`input` est l'un de : `{ type: "potion", potionId }`, `{ type: "shake" }`,
+`{ type: "next" }`, `{ type: "mode", key }`, `{ type: "menu" }`.
+
+`{ type: "menu" }` peut arriver à tout moment : le moteur revient au menu.
+
+Modes :
+
+1. **Recette** : Reachy dicte une recette de `recipes.json`. Bonne potion :
+   elle est versée. Mauvaise : `flashPotion(bad)`, Reachy rouspète gentiment,
+   on réessaie. Recette complète : Espace pour secouer, puis la réaction.
+2. **Piège** : comme Recette, avec une potion interdite. Si elle est choisie :
+   explosion.
+3. **Mémoire** : Reachy montre une suite (`flashPotion(hint)` + nom de la
+   couleur), les enfants la refont ; elle s'allonge d'une potion à chaque
+   réussite. Une erreur : petite explosion, on affiche le record.
+4. **Libre** : 2 ou 3 potions au choix, Espace, et la réaction correspondante
+   de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
+   grimoire (`store`).
+
+**Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
+défaut, modifiable par `?enfants=N` dans l'adresse). Chaque potion est versée
+par un seul enfant : avant chaque choix, Reachy appelle l'assistant suivant
+(catégorie `turn`, « Assistant numéro trois, à toi ! »), et le labo l'affiche
+(`lab.setTurn(n | null)`). Le numéro avance d'un cran à chaque potion versée
+et continue d'une manche à l'autre, pour que tout le monde joue autant.
+
+Sans action pendant 20 s, Reachy relance les enfants. Les enfants appuient
+souvent n'importe où et très vite : les entrées reçues pendant une parole ou
+une animation sont ignorées, pas mises en file.
+
+## Route D : le contenu
+
+`content/reactions.json` :
+
+```json
+{ "reactions": [
+  { "id": "arc_en_ciel", "name": "L'arc-en-ciel fou", "effect": "arcenciel",
+    "emotion": "amazed1", "combo": ["bleu", "jaune", "rouge"],
+    "lines": ["Oooh ! Un arc-en-ciel dans mon labo !"] }
+] }
+```
+
+- `effect` : un des effets de la route B. `emotion` : un mouvement de
+  `content/emotions.json`.
+- `combo` : 2 ou 3 potions, sans doublon, triées par ordre alphabétique ;
+  chaque combo est unique. Le mode Libre cherche la réaction dont le combo est
+  l'ensemble des potions versées.
+- `lines` : 2 ou 3 variantes de ce que dit Reachy.
+
+`content/recipes.json` :
+
+```json
+{ "recipes": [
+  { "id": "r01", "level": 1, "steps": ["bleu", "jaune"], "forbidden": [],
+    "intro": "Pour ma potion de pluie, il me faut la bleue, puis la jaune !",
+    "reaction": "arc_en_ciel" }
+] }
+```
+
+- `level` 1 à 3 (2, 3 puis 4 potions). `forbidden` non vide = recette du mode
+  Piège ; son `intro` dit clairement quelle potion ne pas toucher.
+- `reaction` : un `id` de `reactions.json` (le combo n'a pas à correspondre).
+
+`content/lines.json` : répliques génériques, par catégorie, plusieurs variantes
+chacune. Le moteur en tire une au hasard. Catégories attendues :
+
+`welcome`, `menu`, `mode_recette`, `mode_piege`, `mode_memoire`, `mode_libre`,
+`good_pour`, `wrong_pour`, `ask_shake`, `forbidden_hit`, `memory_watch`,
+`memory_your_turn`, `memory_fail`, `memory_record`, `libre_invite`,
+`libre_new`, `libre_known`, `idle`, `next_team`, `goodbye`, et
+`color_<potionId>` (le nom seul de la couleur, pour le mode Mémoire).
+
+Catégorie `turn` en plus : appelle l'assistant suivant, avec `{numero}`
+(« Assistant numéro {numero}, à toi ! »). Le moteur remplace `{numero}` et
+`{record}` par le nombre écrit en lettres (« trois »).
+
+Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["..."] }`.
+
+## Ton de Reachy
+
+La personnalité complète est dans [personnalite.md](personnalite.md). En
+résumé : un savant fou gentil, enthousiaste, un peu maladroit. Phrases courtes (moins
+de 15 mots), faciles à dire à voix haute par une synthèse vocale : pas
+d'abréviations, pas de chiffres écrits en chiffres, pas d'émojis. Jamais
+moqueur envers les enfants, rien d'effrayant : une explosion est drôle, pas
+dangereuse.
+
+## Texte à l'écran
+
+L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
+
+- le titre « Le labo du Professeur Reachy » (menu seulement) ;
+- dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
+  (« Recette », « Piège », « Mémoire », « Libre ») ;
+- sur chaque potion : sa lettre en grand et son nom de couleur ;
+- le nom du mode en cours ;
+- la consigne sous forme de pastilles de couleur, sans phrase ; une potion
+  interdite est barrée ;
+- « Assistant 3 » pour le tour de rôle ;
+- le sous-titre de ce que dit Reachy ;
+- « Espace » quand il faut secouer, « Entrée » quand il faut continuer ;
+- le grimoire : « Grimoire 4 / 15 » et le nom des réactions trouvées ;
+- le record du mode Mémoire : « Record 6 ».
