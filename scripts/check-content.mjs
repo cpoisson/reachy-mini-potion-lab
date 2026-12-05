@@ -22,7 +22,7 @@ const FIXED_LINE_CATEGORIES = [
   'libre_known', 'idle', 'next_team', 'goodbye', 'turn',
 ];
 const SIX_VARIANTS = ['good_pour', 'wrong_pour', 'idle', 'turn'];
-const PLACEHOLDERS = { turn: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };
+const PLACEHOLDERS = { turn: '{numero}', libre_invite: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };
 const QUESTIONS_ALLOWED = ['invent_ask', 'piege_doubt'];
 const MAX_WORDS = 14;
 

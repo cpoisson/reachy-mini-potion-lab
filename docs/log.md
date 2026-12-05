@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Jeu libre** : places à remplir à l'écran (`setObjective` : `slots`, `needed`), une consigne par enfant (`libre_invite` avec `{numero}`), le but dit à l'entrée (#42).
 * **Piège** : un pari ; le Docteur oublie la dernière potion et hésite entre deux couleurs, l'enfant choisit pour lui et l'une des deux, tirée au sort, explose (`lab.setChoice`, catégories `piege_doubt` et `piege_relief`) (#38).
 * **Jeu 5, Invention** : les enfants parlent au Docteur, un à la fois ; le micro s'ouvre avec Espace le temps d'une réponse (`io.listen`, `POST /api/listen`, `lab.setListening`) (#37).
 * **Tour de rôle** : dans chaque jeu un enfant joue une manche entière (un mélange en Libre, une partie en Mémoire) (#35).

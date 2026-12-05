@@ -244,7 +244,9 @@ Modes :
    couleur), un enfant la refait ; elle s'allonge d'une potion à chaque
    réussite. Une erreur : petite explosion, on affiche le record, et la
    partie suivante est pour l'enfant suivant.
-4. **Libre** : 2 ou 3 potions au choix, Espace, et la réaction correspondante
+4. **Libre** : Reachy appelle l'enfant et lui dit quoi faire en une réplique (`libre_invite`, avec
+   `{numero}`) ; l'écran montre les places à remplir (`setObjective` avec `slots: 3, needed: 2`).
+   2 ou 3 potions au choix, Espace, et la réaction correspondante
    de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
    grimoire (`store`).
 5. **Invention** (seulement si `io.listen` existe, donc avec la voix du Docteur) : les enfants

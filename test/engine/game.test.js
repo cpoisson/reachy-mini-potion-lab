@@ -13,6 +13,7 @@ const idx = (arr, x, from = 0) => arr.indexOf(x, from);
 // variants alternate A/B (never the same twice in a row): compare without the letter
 const turnLines = (f) => f.says().filter((s) => s.startsWith("turn ")).map((s) => s.replace(/^turn [AB]/, "turn"));
 const pours = (f) => f.labCalls("pour").map((a) => a[0]);
+const inviteLines = (f) => f.says().filter((s) => s.startsWith("libre_invite ")).map((s) => s.replace(/^libre_invite [AB]/, "libre_invite"));
 const withPlayers = (n) => { const c = makeContent(); c.settings.players = n; return c; };
 // the child shown (lab.setTurn) at the moment of each pour
 const turnAtPours = (f) => {
@@ -309,7 +310,8 @@ test("turn-taking: 5 assistants rotate across rounds, called aloud once per roun
     script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu"), P("jaune"), SHAKE, NEXT],
   });
   // (the fourth call is the start of round 4, when the script runs out)
-  assert.deepEqual(turnLines(f), ["turn un", "turn deux", "turn trois", "turn quatre"]);
+  assert.deepEqual(inviteLines(f), ["libre_invite un", "libre_invite deux", "libre_invite trois", "libre_invite quatre"]);
+  assert.deepEqual(turnLines(f), []); // in Libre the instruction itself calls the child
   // setTurn shows the right assistant right before each pour
   let shown = null;
   const seen = [];
@@ -325,8 +327,11 @@ test("turn-taking: in Libre a round of three potions has one spoken call, not th
     script: [MODE("4"), P("bleu"), P("jaune"), P("rouge"), SHAKE, NEXT],
   });
   // (the second call is the start of round 2, when the script runs out)
-  assert.deepEqual(turnLines(f), ["turn un", "turn deux"]);
+  assert.deepEqual(inviteLines(f), ["libre_invite un", "libre_invite deux"]);
   assert.deepEqual(turnAtPours(f), [1, 1, 1]);
+  // the places to fill: three in all, two needed, filled as the potions go in
+  const places = f.labCalls("setObjective").map((a) => a[0]).filter((o) => o?.slots);
+  assert.deepEqual(places.slice(0, 4).map((o) => [o.steps.length, o.slots, o.needed]), [[0, 3, 2], [1, 3, 2], [2, 3, 2], [3, 3, 2]]);
 });
 
 test("Recette: within a round the same child pours every potion, the next round is the next child", T, async () => {

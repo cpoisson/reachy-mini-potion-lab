@@ -505,7 +505,11 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
   function setObjective(obj) {
     const steps = Array.isArray(obj?.steps) ? obj.steps : [];
     const forbidden = Array.isArray(obj?.forbidden) ? obj.forbidden : [];
-    if (!obj || (!steps.length && !forbidden.length && !obj.doubt)) {
+    // `slots`: how many places there are in all (mode Libre); the empty ones are drawn after the
+    // steps, and those beyond `needed` are optional.
+    const slots = Math.max(steps.length, Math.floor(Number(obj?.slots) || 0));
+    const needed = obj?.needed == null ? slots : Math.floor(Number(obj.needed) || 0);
+    if (!obj || (!steps.length && !forbidden.length && !obj.doubt && !slots)) {
       els.objective.hidden = true;
       els.objective.replaceChildren();
       return;
@@ -522,6 +526,13 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
       if (i === done) pill.classList.add("is-next");
       nodes.push(pill);
     });
+    for (let i = steps.length; i < slots; i++) {
+      if (i) nodes.push(el("i", "pill-arrow"));
+      const pill = el("span", "pill is-empty");
+      if (i >= needed) pill.classList.add("is-optional");
+      if (i === steps.length && i < needed) pill.classList.add("is-next");
+      nodes.push(pill);
+    }
     // `doubt`: one more potion that the Docteur has forgotten, shown as « ? » (mode Piège).
     if (obj.doubt) {
       if (steps.length) nodes.push(el("i", "pill-arrow"));
@@ -537,7 +548,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
         nodes.push(pill);
       }
     }
-    els.objective.style.setProperty("--n", String(steps.length + forbidden.length + (obj.doubt ? 1 : 0)));
+    els.objective.style.setProperty("--n", String(slots + forbidden.length + (obj.doubt ? 1 : 0)));
     els.objective.replaceChildren(...nodes);
     els.objective.hidden = false;
   }

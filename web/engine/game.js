@@ -32,6 +32,8 @@ export const MODES = [
 const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
 const MAX_DRAIN = 200;
 const MEMORY_START = 2;
+const LIBRE_MIN = 2; // potions needed before the shake
+const LIBRE_MAX = 3;
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LISTEN_TRIES = 2;
 
@@ -450,22 +452,25 @@ export async function runGame(io, content) {
     }
   }
   async function libreRounds() {
-    labNow("setObjective", null);
-    let firstRound = true;
+    // The screen shows the places to fill: two are needed, the third is optional.
+    const places = (poured) => labNow("setObjective", {
+      steps: [...poured], done: poured.length, forbidden: [], hidden: false, slots: LIBRE_MAX, needed: LIBRE_MIN,
+    });
     for (;;) {
-      if (!firstRound) await speak("libre_invite"); // the mode line was spoken on entry
-      firstRound = false;
-      await startRoundTurn();
       const poured = [];
       let asked = false;
+      places(poured);
+      showTurn();
+      // One line calls the child and tells him what to do (the mode line only gave the aim).
+      await speak("libre_invite", { numero: st.turn });
       for (;;) {
         showTurn();
-        const x = await awaitInput((i) => isPotion(i) || isShake(i), { prompt: poured.length >= 2 ? "shake" : null });
+        const x = await awaitInput((i) => isPotion(i) || isShake(i), { prompt: poured.length >= LIBRE_MIN ? "shake" : null });
         if (isShake(x)) {
-          if (poured.length >= 2) break;
+          if (poured.length >= LIBRE_MIN) break;
           continue; // nothing to shake yet
         }
-        if (poured.length >= 3) {
+        if (poured.length >= LIBRE_MAX) {
           // a fourth pour: the fiole is full, ask for the shake (once)
           if (!asked) {
             asked = true;
@@ -479,6 +484,7 @@ export async function runGame(io, content) {
         }
         await labWait("pour", x.potionId);
         poured.push(x.potionId);
+        places(poured);
       }
 
       await labWait("shake");
@@ -497,6 +503,7 @@ export async function runGame(io, content) {
       }
       nextTurn(); // one child pours and shakes; the next mix is for the next child
       await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      labNow("setObjective", null);
       await labWait("reset");
     }
   }
