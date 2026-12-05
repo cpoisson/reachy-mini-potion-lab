@@ -211,6 +211,25 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
   keycap.textContent = panelKey.toUpperCase();
   hint.append(keycap, ` ${screen.players ?? ''}`);
   document.body.append(hint);
+  // The languages, always visible and clickable: the page starts again in the chosen one.
+  const langBar = document.createElement('div');
+  langBar.className = 'title-langs';
+  if (languages.langs.length > 1) {
+    for (const code of languages.langs) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = code.toUpperCase();
+      if (code === languages.lang) button.setAttribute('aria-current', 'true');
+      button.addEventListener('click', () => {
+        if (code === languages.lang) return;
+        const url = new URL(location.href);
+        url.searchParams.set('lang', code);
+        location.assign(url);
+      });
+      langBar.append(button);
+    }
+    document.body.append(langBar);
+  }
   let started = false;
   let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
@@ -237,6 +256,7 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
       event.preventDefault();
       window.removeEventListener('keydown', onKey);
       hint.remove();
+      langBar.remove();
       started = true;
       stopped = robot.stop().catch(() => {});
       resolve();
