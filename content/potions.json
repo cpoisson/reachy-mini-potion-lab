@@ -1,11 +1,11 @@
 {
   "potions": [
-    { "id": "bleu",   "key": "b", "label": "Bleu",   "spoken": "la potion bleue",  "color": "#2f7bff" },
-    { "id": "jaune",  "key": "j", "label": "Jaune",  "spoken": "la potion jaune",  "color": "#ffd21f" },
-    { "id": "vert",   "key": "v", "label": "Vert",   "spoken": "la potion verte",  "color": "#2fd15a" },
-    { "id": "rouge",  "key": "r", "label": "Rouge",  "spoken": "la potion rouge",  "color": "#ff3b3b" },
-    { "id": "orange", "key": "o", "label": "Orange", "spoken": "la potion orange", "color": "#ff8a1f" },
-    { "id": "mauve",  "key": "m", "label": "Mauve",  "spoken": "la potion mauve",  "color": "#a259ff" }
+    { "id": "bleu", "color": "#2f7bff" },
+    { "id": "jaune", "color": "#ffd21f" },
+    { "id": "vert", "color": "#2fd15a" },
+    { "id": "rouge", "color": "#ff3b3b" },
+    { "id": "orange", "color": "#ff8a1f" },
+    { "id": "mauve", "color": "#a259ff" }
   ],
   "mixes": {
     "bleu+jaune": "#2fd15a",

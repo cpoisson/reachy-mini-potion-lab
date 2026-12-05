@@ -23,39 +23,26 @@
   <script type="module">
     import { createLab, EFFECT_IDS } from "./ui/lab.js";
     import { pickExperiment, playExperiment } from "./title.js";
+    import { loadContent } from "./content.js";
+    import { MODES as MODE_KEYS } from "./engine/game.js";
 
-    async function loadJson(name) {
-      for (const url of [`/content/${name}`, `../content/${name}`]) {
-        try {
-          const res = await fetch(url);
-          if (res.ok) return await res.json();
-        } catch { /* try the next path */ }
-      }
-      return null;
-    }
-
-    const potionsFile = await loadJson("potions.json");
-    if (!potionsFile) throw new Error("content/potions.json not found");
-    const reactionsFile = await loadJson("reactions.json");
-    const reactions = reactionsFile?.reactions ?? EFFECT_IDS.map((id) => ({ id, name: `Réaction ${id}`, effect: id }));
+    // The language pack of ?lang=xx (fr by default).
+    const content = await loadContent(new URLSearchParams(location.search).get("lang") ?? "fr");
+    const reactions = content.reactions;
 
     const lab = createLab(document.getElementById("lab"), {
-      potions: potionsFile.potions,
-      mixes: potionsFile.mixes,
+      potions: content.potions,
+      mixes: content.mixes,
       reactions,
+      texts: content.screen,
     });
     window.lab = lab;
 
-    const potions = potionsFile.potions;
+    const potions = content.potions;
     const byKey = new Map(potions.map((p) => [p.key, p.id]));
     const EFFECT_KEYS = "azetyuipqsdfg";
     const effectByKey = new Map([...EFFECT_KEYS].map((k, i) => [k, EFFECT_IDS[i]]));
-    const MODES = [
-      { key: "1", id: "recette", label: "Recette", hint: "Suis la recette du professeur" },
-      { key: "2", id: "piege", label: "Piège", hint: "Attention à la potion interdite" },
-      { key: "3", id: "memoire", label: "Mémoire", hint: "Refais la suite de couleurs" },
-      { key: "4", id: "libre", label: "Libre", hint: "Invente ta propre potion" },
-    ];
+    const MODES = MODE_KEYS.map((m) => ({ ...m, ...content.modes[m.id] }));
     const ids = potions.map((p) => p.id);
     const OBJECTIVES = [
       { steps: ["bleu", "jaune"], done: 0, forbidden: [], hidden: false },

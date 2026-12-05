@@ -3,33 +3,31 @@
 import { createLab } from './ui/lab.js';
 import { runGame } from './engine/game.js';
 import { numberWords } from './engine/words.js';
+import { loadContent } from './content.js';
 import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
 import { loadPlayers, savePlayers, openPlayersPanel, playersPanelOpen } from './players.js';
 import * as robot from './robot-client.js';
 
 const STORE_PREFIX = 'savant-fou:';
+const LANG_KEY = `${STORE_PREFIX}lang`;
 
-async function loadJson(name) {
-  const res = await fetch(`/content/${name}.json`);
-  if (!res.ok) throw new Error(`content/${name}.json: HTTP ${res.status}`);
-  return res.json();
+// The language of the game: `?lang=xx` in the address (then remembered in this browser), else the
+// one remembered, else the server's (GAME_LANG). Only a language the server has a pack for.
+function chooseLanguage(config) {
+  const langs = Array.isArray(config.langs) && config.langs.length ? config.langs : [config.lang ?? 'fr'];
+  const asked = new URLSearchParams(location.search).get('lang');
+  let remembered = null;
+  try {
+    if (asked && langs.includes(asked)) localStorage.setItem(LANG_KEY, asked);
+    remembered = localStorage.getItem(LANG_KEY);
+  } catch {
+    // Private browsing: the language is simply not remembered.
+  }
+  return [asked, remembered, config.lang].find((lang) => lang && langs.includes(lang)) ?? langs[0];
 }
 
-async function loadContent() {
-  const [potions, reactions, recipes, lines, settings, emotions] = await Promise.all(
-    ['potions', 'reactions', 'recipes', 'lines', 'settings', 'emotions'].map(loadJson),
-  );
-  const players = Number(new URLSearchParams(location.search).get('enfants'));
-  return {
-    potions: potions.potions,
-    mixes: potions.mixes,
-    reactions: reactions.reactions,
-    recipes: recipes.recipes,
-    lines,
-    emotions: emotions.moves,
-    settings: { ...settings, ...(players >= 1 && players <= 12 ? { players } : {}) },
-  };
-}
+// Fills `{name}` placeholders of a pack text.
+const fillText = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 
 // Every sentence the game can say without a placeholder, so the server can
 // synthesise them before the children arrive.
@@ -40,7 +38,7 @@ function knownTexts(content) {
   for (const recipe of content.recipes) texts.push(recipe.intro);
   const fill = (category, key, numbers) =>
     (content.lines[category]?.variants ?? []).flatMap((variant) =>
-      numbers.map((n) => variant.replaceAll(`{${key}}`, numberWords(n))),
+      numbers.map((n) => variant.replaceAll(`{${key}}`, numberWords(n, content.numbers))),
     );
   const upTo = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
   texts.push(...fill('turn', 'numero', upTo(1, content.settings.players)));
@@ -61,6 +59,7 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Finds what a line of the game is about, so the Docteur voice can be told the
 // situation instead of being handed words to read (see server/docteur.js).
 function createDescriber(content) {
+  const page = content.docteur.page ?? {};
   const exact = new Map();
   const patterns = [];
   const spoken = new Map(content.potions.map((p) => [p.id, p.spoken]));
@@ -73,15 +72,15 @@ function createDescriber(content) {
   for (const recipe of content.recipes) {
     // A Piège recipe: he is sure of every potion but the last, which he will ask about later.
     const trap = (recipe.forbidden ?? []).length > 0;
-    const steps = (trap ? recipe.steps.slice(0, -1) : recipe.steps).map((id) => spoken.get(id) ?? id).join(', puis ');
+    const steps = (trap ? recipe.steps.slice(0, -1) : recipe.steps).map((id) => spoken.get(id) ?? id).join(page.then);
     exact.set(recipe.intro, {
       category: 'intro',
-      detail: `Potions à verser, dans cet ordre : ${steps}${trap ? '. Tu as oublié la dernière : ne nomme aucune autre potion' : ''}`,
+      detail: `${fillText(page.recipe, { potions: steps })}${trap ? `. ${page.recipeTrap}` : ''}`,
     });
   }
   for (const reaction of content.reactions) {
     for (const line of reaction.lines ?? []) {
-      exact.set(line, { category: 'reaction', detail: `Résultat à l'écran : « ${reaction.name} »` });
+      exact.set(line, { category: 'reaction', detail: fillText(page.result, { nom: reaction.name }) });
     }
   }
   return (text) => {
@@ -90,7 +89,7 @@ function createDescriber(content) {
       const found = re.exec(text);
       if (!found) continue;
       // The two colours he hesitates between, to be said exactly.
-      if (meta.category === 'piege_doubt') return { ...meta, detail: `Les deux potions : ${found[1]} et ${found[2]}` };
+      if (meta.category === 'piege_doubt') return { ...meta, detail: fillText(page.doubt, { premiere: found[1], seconde: found[2] }) };
       return meta;
     }
     return {};
@@ -195,24 +194,38 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // is pressed. One event at a time, with a long silence after each: a short line,
 // a small gesture or glance, or now and then an experiment of his own in the lab
 // (web/title.js), which he may comment on. The key cuts everything at once.
-async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe, docteur, look, players }) {
+async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe, docteur, look, players, screen, page, languages }) {
   lab.showTitle?.(true);
-  // The only other key of the title screen: J opens the players panel (number and names).
+  // The only other key of the title screen opens the players panel (number and names, and the
+  // language): J in French, the pack's `playersKey`. Potion keys do nothing here, so it may be one.
+  const panelKey = String(screen.playersKey ?? '').toLowerCase();
   const hint = document.createElement('div');
   hint.className = 'title-hint';
-  hint.innerHTML = '<span class="keycap">J</span> joueurs';
+  const keycap = document.createElement('span');
+  keycap.className = 'keycap';
+  keycap.textContent = panelKey.toUpperCase();
+  hint.append(keycap, ` ${screen.players ?? ''}`);
   document.body.append(hint);
   let started = false;
   let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
     const onKey = async (event) => {
       if (event.repeat || playersPanelOpen()) return;
-      if (event.key.toLowerCase() === 'j' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (panelKey && event.key.toLowerCase() === panelKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
         robot.stop().catch(() => {});
-        const next = await openPlayersPanel(players());
+        const next = await openPlayersPanel(players(), { texts: screen, ...languages });
+        if (!next) return;
+        // Another language: the page starts again in it (?lang=, remembered in this browser).
+        if (next.lang && next.lang !== languages.lang) {
+          savePlayers(next.players);
+          const url = new URL(location.href);
+          url.searchParams.set('lang', next.lang);
+          location.assign(url);
+          return;
+        }
         // New players: the page starts again with them, on this title screen.
-        if (next && savePlayers(next)) location.reload();
+        if (savePlayers(next.players)) location.reload();
         return;
       }
       if (event.code !== 'Space') return;
@@ -273,8 +286,8 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
       if (!experiment) return;
       // He says what he is mixing while the first bottle rises, as if he poured it himself.
       const mix = nextMix();
-      const poured = experiment.pour.map((id) => spoken.get(id) ?? id).join(', puis ');
-      const announced = mix ? say(mix, { ...describe(mix), detail: `Tu verses : ${poured}` }) : Promise.resolve();
+      const poured = experiment.pour.map((id) => spoken.get(id) ?? id).join(page.then);
+      const announced = mix ? say(mix, { ...describe(mix), detail: fillText(page.pouring, { potions: poured }) }) : Promise.resolve();
       await wait(1200);
       if (started) return;
       await playExperiment(lab, experiment, {
@@ -288,7 +301,7 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
       if (started) return;
       // Then, always, one line of bad faith about the result.
       const text = nextComment();
-      if (text) await say(text, { ...describe(text), detail: `Résultat à l'écran : « ${experiment.reaction.name} »` });
+      if (text) await say(text, { ...describe(text), detail: fillText(page.result, { nom: experiment.reaction.name }) });
       turn('front');
       await wait(800);
       if (!started) lab.reset();
@@ -313,14 +326,21 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
 }
 
 async function main() {
-  const [content, config] = await Promise.all([
-    loadContent(),
-    robot.getConfig().catch(() => ({ robot: 'mock' })),
-  ]);
+  const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
+  const lang = chooseLanguage(config);
+  // The server follows the page: the Docteur's situations and persona, the Mac voice.
+  if (config.lang && lang !== config.lang) await robot.setLang(lang).catch(() => {});
+  const content = await loadContent(lang);
+  const enfants = Number(new URLSearchParams(location.search).get('enfants'));
+  if (enfants >= 1 && enfants <= 12) content.settings = { ...content.settings, players: enfants };
+  const page = content.docteur.page ?? {};
+  document.documentElement.lang = lang;
+  document.title = `${content.screen.titleSmall ?? ''} ${content.screen.titleBig ?? ''}`.trim() || document.title;
   const lab = createLab(document.getElementById('lab'), {
     potions: content.potions,
     mixes: content.mixes,
     reactions: content.reactions,
+    texts: content.screen,
   });
   lab.setRobotStatus(config.robot);
   // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
@@ -369,6 +389,9 @@ async function main() {
     docteur,
     look: turn,
     players: () => (names.length ? names : Array.from({ length: content.settings.players }, () => '')),
+    screen: content.screen,
+    page,
+    languages: { lang, langs: Array.isArray(config.langs) ? config.langs : [lang] },
   });
   await showTitle();
   content.settings = { ...content.settings, skipWelcome: true };
@@ -382,18 +405,20 @@ async function main() {
       let meta = describe(text);
       const name = names[currentTurn - 1];
       if (meta.category === 'turn' && name) {
-        text = `${name}, à toi.`;
-        meta = { category: 'turn', detail: `C'est au tour de ${name}` };
+        text = fillText(page.turnByName, { prenom: name });
+        meta = { category: 'turn', detail: fillText(page.turnOf, { prenom: name }) };
       }
       // In Libre the instruction itself calls the child.
       if (meta.category === 'libre_invite' && name) {
-        text = text.replace(/Assistant numéro [\p{L}-]+/u, name);
-        meta = { ...meta, detail: `C'est au tour de ${name}` };
+        text = text.replace(new RegExp(`${escapeRe(page.assistantNumber ?? '')} [\\p{L}-]+`, 'u'), name);
+        meta = { ...meta, detail: fillText(page.turnOf, { prenom: name }) };
       }
       // In Invention he calls the child himself, inside his question.
       if (meta.category === 'invent_ask' && currentTurn) {
-        const who = name ? `${name} : appelle-le par son prénom` : `l'assistant numéro ${numberWords(currentTurn)}`;
-        meta = { ...meta, detail: `C'est au tour de ${who}` };
+        const detail = name
+          ? fillText(page.inventByName, { prenom: name })
+          : fillText(page.inventByNumber, { numero: numberWords(currentTurn, content.numbers) });
+        meta = { ...meta, detail };
       }
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;

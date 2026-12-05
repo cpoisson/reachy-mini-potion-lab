@@ -1,0 +1,26 @@
+{
+  "r01": { "intro": "Projet du jour : apprendre à chanter aux chaussettes. Rien d'anormal. La bleue, puis la jaune." },
+  "r02": { "intro": "J'enseigne le vélo aux poissons. C'est très sérieux. La rouge, puis la mauve." },
+  "r03": { "intro": "Un chapeau pour mon radiateur. Il a l'air d'avoir froid. La verte, puis l'orange." },
+  "r04": { "intro": "J'apprends à mon chat à compter. Il hésite encore. La jaune, puis la rouge." },
+  "r05": { "intro": "Mes chaussures de sport vont danser. Elles ont accepté. La bleue, la verte, puis la mauve." },
+  "r06": { "intro": "Je réveille mon parapluie. Il dort depuis mars. La mauve, la jaune, puis la rouge." },
+  "r07": { "intro": "Mon tableau doit apprendre à parler. Il sera sûrement bavard. L'orange, la bleue, puis la verte." },
+  "r08": { "intro": "Mes lunettes vont chanter. Je suis sûr que c'est possible. La rouge, la verte, puis la jaune." },
+  "r09": {
+    "intro": "Les fourchettes vont jouer du piano. Je n'ai rien contre. La bleue, la jaune, encore la bleue, puis la verte."
+  },
+  "r10": { "intro": "Mon bureau va faire la vague. Il est d'accord. L'orange, la rouge, la mauve, puis la verte." },
+  "r11": { "intro": "Ma chaise doit chanter en espagnol. C'est un détail. La verte, encore la verte, la jaune, puis la mauve." },
+  "r12": { "intro": "Mon pull va sentir la pizza. C'est de la recherche. La rouge, la bleue, l'orange, puis la jaune." },
+  "p01": { "intro": "Mon pot de fleurs va rire. Il a de l'humour. D'abord, la jaune. Ensuite, je ne sais plus." },
+  "p02": { "intro": "Mon escargot veut des lunettes. D'abord, la mauve. La suivante, je l'ai oubliée." },
+  "p03": { "intro": "Je réveille mon hamster en pyjama. La bleue, puis la jaune. La dernière m'échappe." },
+  "p04": { "intro": "Ma bouilloire doit chanter faux. Elle est déjà douée. La rouge, puis l'orange. Après, trou de mémoire." },
+  "p05": {
+    "intro": "Des pommes de terre vont pousser au plafond. Il y a de la place. La bleue, la rouge, encore la bleue. La dernière, je l'ai perdue."
+  },
+  "p06": {
+    "intro": "Mon aspirateur va apprendre à conduire. Je serai passager. La jaune, l'orange, puis la mauve. La dernière, aucune idée."
+  }
+}

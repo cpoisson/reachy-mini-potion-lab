@@ -38,7 +38,8 @@ function cleanText(value) {
   return value;
 }
 
-export function createApp({ bridge, tts, webDir, contentDir, players = [], log = console }) {
+// `language` (optional): { current, available, set(lang) }, the language packs of server/lang.js.
+export function createApp({ bridge, tts, webDir, contentDir, players = [], language = null, log = console }) {
   const emotionsFile = join(contentDir, "emotions.json");
   async function validMoves() {
     return new Set(JSON.parse(await readFile(emotionsFile, "utf8")).moves);
@@ -46,7 +47,12 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], log =
 
   async function api(req, res, pathname) {
     if (req.method === "GET" && pathname === "/api/config") {
-      return { robot: bridge.robotState, voice: bridge.voice ?? "tts", ...(players.length ? { players } : {}) };
+      return {
+        robot: bridge.robotState,
+        voice: bridge.voice ?? "tts",
+        ...(language ? { lang: language.current, langs: language.available } : {}),
+        ...(players.length ? { players } : {}),
+      };
     }
     if (req.method !== "POST") throw new HttpError(404, "not found");
     const body = await readJson(req);
@@ -57,6 +63,11 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], log =
           detail: typeof body.detail === "string" ? body.detail.slice(0, 300) : undefined,
           gesture: typeof body.gesture === "string" && (await validMoves()).has(body.gesture) ? body.gesture : undefined,
         });
+      case "/api/lang":
+        // The page plays in another language than the server started with: the whole game follows.
+        if (!language || !language.available.includes(body.lang)) throw new HttpError(400, `unknown language: ${String(body.lang).slice(0, 10)}`);
+        await language.set(body.lang);
+        return { lang: language.current };
       case "/api/look":
         // Head turn towards the screen, away from it, or back to the children (Docteur voice only).
         return bridge.look && ["screen", "away", "front"].includes(body.where) ? bridge.look(body.where) : { ok: false };

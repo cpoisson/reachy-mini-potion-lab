@@ -11,7 +11,7 @@
 //  - `io.nextInput({ timeoutMs: n })` with n > 0 returns the next input, or
 //    null after n ms of silence.
 
-import { validateContent, normalizeContent } from "./validate.js";
+import { validateContent, normalizeContent, MODE_IDS } from "./validate.js";
 import { numberWords } from "./words.js";
 
 /** Keys of `io.store`. */
@@ -20,14 +20,10 @@ export const STORE_KEYS = {
   memoryRecord: "reachy.memoryRecord", // number: longest sequence replayed
 };
 
-export const MODES = [
-  { key: "1", id: "recette", label: "Recette", hint: "Suis la recette" },
-  { key: "2", id: "piege", label: "Piège", hint: "Devine la bonne potion" },
-  { key: "3", id: "memoire", label: "Mémoire", hint: "Retiens la suite" },
-  { key: "4", id: "libre", label: "Libre", hint: "Invente tes mélanges" },
-  // Offered only when the io can listen to a child (io.listen, the Docteur voice).
-  { key: "5", id: "invention", label: "Invention", hint: "Dis ton ingrédient" },
-];
+// recette, piege, memoire, libre, invention on keys 1 to 5. Their label and hint come from the
+// language pack (content.modes). Invention is offered only when the io can listen to a child
+// (io.listen, the Docteur voice).
+export const MODES = MODE_IDS.map((id, i) => ({ key: String(i + 1), id }));
 
 const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
 const MAX_DRAIN = 200;
@@ -58,7 +54,8 @@ export async function runGame(io, content) {
   const fallback = c.reactions.find((r) => r.combo == null);
   const byCombo = new Map(c.reactions.filter((r) => r.combo).map((r) => [comboKey(r.combo), r]));
   const grimoireTotal = byCombo.size;
-  const modes = MODES.filter((m) => m.id !== "invention" || typeof io.listen === "function");
+  const modes = MODES.filter((m) => m.id !== "invention" || typeof io.listen === "function")
+    .map((m) => ({ ...m, label: c.modes[m.id].label, hint: c.modes[m.id].hint }));
 
   const st = { turn: 1, record: 0, discovered: new Set() };
   const lastVariant = new Map();
@@ -97,8 +94,8 @@ export async function runGame(io, content) {
 
   function fill(text, vars = {}) {
     return text.replace(/\{(\w+)\}/g, (m, key) => {
-      if (key === "numero") return numberWords(vars.numero ?? st.turn);
-      if (key === "record") return numberWords(vars.record ?? st.record);
+      if (key === "numero") return numberWords(vars.numero ?? st.turn, c.numbers);
+      if (key === "record") return numberWords(vars.record ?? st.record, c.numbers);
       if (vars[key] != null) return String(vars[key]);
       return m;
     });

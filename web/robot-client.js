@@ -23,6 +23,11 @@ export async function getConfig() {
   }
 }
 
+// The page plays in another language than the server started with: the server follows.
+export async function setLang(lang) {
+  return post("/api/lang", { lang });
+}
+
 function cancelPending() {
   const p = pending;
   pending = null;

@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkData, checkLanguage, loadData, loadReference, CONTENT_DIR, PACK_FILES } from "../scripts/check-content.mjs";
+
+const data = loadData();
+const reference = loadReference();
+const fixture = new URL("./fixtures/lang-incomplete", import.meta.url).pathname;
+
+test("the data and the French pack pass the checks", () => {
+  assert.deepEqual(checkData(data), []);
+  assert.deepEqual(checkLanguage(`${CONTENT_DIR}/fr`, data), []);
+  assert.deepEqual(checkLanguage(`${CONTENT_DIR}/fr`, data, reference), []); // French against itself
+});
+
+test("an incomplete language pack gets the list of what is missing or wrong", () => {
+  const problems = checkLanguage(fixture, data, reference);
+  const has = (re) => assert.ok(problems.some((p) => re.test(p)), `no problem matching ${re} in:\n${problems.join("\n")}`);
+  // Files to copy from content/fr
+  for (const name of ["reactions.json", "recipes.json", "docteur.json", "instructions.txt", "greeting.txt"]) {
+    has(new RegExp(`fichier manquant : test/fixtures/lang-incomplete/${name.replace(".", "\\.")}`));
+  }
+  assert.equal(problems.filter((p) => p.startsWith("fichier manquant")).length, PACK_FILES.length - 3);
+  // Screen texts, games and numbers
+  has(/pack\.json: « screen\.enter » manquant/);
+  has(/« screen\.playersKey » doit être une lettre minuscule, pas p/);
+  has(/jeu « modes\.piege » sans « label »/);
+  has(/« numbers » doit donner les nombres en lettres/);
+  // Potions: missing, unknown, keys
+  has(/potion « vert » manquante/);
+  has(/potion « rose » inconnue/);
+  has(/potion « jaune »: la touche « b » est déjà celle de « bleu »/);
+  has(/potion « mauve »: la touche « p » est réservée/);
+  // Lines: missing categories, then the rules of every language
+  has(/catégorie « turn » manquante/);
+  has(/catégorie « welcome » variante 3: question interdite/);
+  has(/catégorie « welcome » variante 4: chiffre dans le texte/);
+});

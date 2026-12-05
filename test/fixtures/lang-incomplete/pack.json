@@ -1,0 +1,6 @@
+{
+  "name": "Incomplete",
+  "screen": { "titleSmall": "The lab of", "titleBig": "Doctor Zinzibus", "space": "Space", "playersKey": "p" },
+  "modes": { "recette": { "label": "Recipe", "hint": "Follow the recipe" } },
+  "numbers": ["zero", "one", "two", "three"]
+}

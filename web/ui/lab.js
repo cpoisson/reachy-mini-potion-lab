@@ -5,7 +5,7 @@
 // a Promise that always resolves (never rejects), also when reset() or a
 // newer call of the same kind cuts the animation short.
 
-import { buildScene, FLASK } from "./scene.js";
+import { buildScene, FLASK, esc } from "./scene.js";
 import { FxCanvas, D, TAU, rand, pick, integrate } from "./fx-canvas.js";
 import { EFFECTS, celebrate as celebrateFx } from "./effects.js";
 import { sfx, unlockAudio, stopAllSounds } from "./sfx.js";
@@ -32,8 +32,8 @@ const list = (v, key) => (Array.isArray(v) ? v : Array.isArray(v?.[key]) ? v[key
 const reduceMotion = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 // The title card's markup: a sunburst, rising bubbles in the potion colours,
-// the title (one span per letter for the entrance) and the « Espace » key.
-function buildTitle(colors) {
+// the title (one span per letter for the entrance) and the « Espace » key. `t`: the screen texts.
+function buildTitle(colors, t) {
   const node = document.createElement("div");
   node.className = "lab-title";
   node.hidden = true;
@@ -50,23 +50,27 @@ function buildTitle(colors) {
   }
   let k = 0;
   const letters = (word) =>
-    `<span class="title-word">${[...word].map((ch) => `<span class="title-letter" style="--k:${k++}">${ch}</span>`).join("")}</span>`;
+    `<span class="title-word">${[...word].map((ch) => `<span class="title-letter" style="--k:${k++}">${esc(ch)}</span>`).join("")}</span>`;
   node.innerHTML = `
     <div class="title-burst"></div>
     <div class="title-bubbles">${bubbles.join("")}</div>
     <div class="title-stage">
-      <h1 class="title-heading" aria-label="Le labo du Docteur Zinzibus">
-        <span class="title-small" aria-hidden="true">Le labo du</span>
-        <span class="title-big" aria-hidden="true">${letters("Docteur")} ${letters("Zinzibus")}</span>
+      <h1 class="title-heading" aria-label="${esc(`${t.titleSmall} ${t.titleBig}`)}">
+        <span class="title-small" aria-hidden="true">${esc(t.titleSmall)}</span>
+        <span class="title-big" aria-hidden="true">${t.titleBig.split(/\s+/).filter(Boolean).map(letters).join(" ")}</span>
       </h1>
-      <div class="title-key"><span class="keycap">Espace</span></div>
+      <div class="title-key"><span class="keycap">${esc(t.space)}</span></div>
     </div>`;
   return node;
 }
 
-export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } = {}) {
+// `texts`: the screen texts of the language pack (content/<lang>/pack.json, `screen`).
+export function createLab(rootEl, { potions = [], mixes = {}, reactions = [], texts = {} } = {}) {
   if (!rootEl) throw new Error("createLab: root element missing");
   ensureStyles();
+  const t = Object.fromEntries(
+    ["titleSmall", "titleBig", "space", "enter", "assistant", "record", "grimoire"].map((key) => [key, String(texts[key] ?? "")]),
+  );
 
   const potionList = list(potions, "potions")
     .filter((p) => p && p.id)
@@ -78,7 +82,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
 
   const root = rootEl;
   root.classList.add("lab");
-  root.innerHTML = buildScene(potionList);
+  root.innerHTML = buildScene(potionList, t);
   const $ = (sel) => root.querySelector(sel);
   const els = {
     root,
@@ -102,7 +106,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     robot: $(".hud-robot"),
     menu: $(".lab-menu"),
   };
-  els.title = buildTitle(potionList.map((p) => p.color));
+  els.title = buildTitle(potionList.map((p) => p.color), t);
   root.append(els.title);
   const bottles = new Map();
   root.querySelectorAll(".bottle").forEach((el) => {
@@ -606,7 +610,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
 
   function setPrompt(kind) {
     // "talk": the space bar opens the microphone (a microphone is drawn next to the key).
-    const text = kind === "shake" || kind === "space" || kind === "talk" ? "Espace" : kind === "next" || kind === "enter" ? "Entrée" : null;
+    const text = kind === "shake" || kind === "space" || kind === "talk" ? t.space : kind === "next" || kind === "enter" ? t.enter : null;
     els.prompt.hidden = !text;
     els.prompt.dataset.kind = text ? kind : "";
     els.prompt.firstElementChild.textContent = text ?? "";
@@ -639,7 +643,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     }
     showTitle(false);
     const title = el("h1", "menu-title");
-    title.append(el("span", "menu-title-small", "Le labo du"), " ", el("span", "menu-title-big", "Docteur Zinzibus"));
+    title.append(el("span", "menu-title-small", t.titleSmall), " ", el("span", "menu-title-big", t.titleBig));
     const cards = el("div", "menu-cards");
     cards.style.setProperty("--count", String(items.length));
     items.forEach((m, i) => {

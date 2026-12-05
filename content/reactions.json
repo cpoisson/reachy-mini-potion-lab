@@ -1,184 +1,19 @@
 {
   "reactions": [
-    {
-      "id": "arc_en_ciel",
-      "name": "L'arc-en-ciel fou",
-      "effect": "arcenciel",
-      "emotion": "amazed1",
-      "combo": ["bleu", "jaune", "rouge"],
-      "lines": [
-        "Un arc-en-ciel. J'avais prévu de la pluie. Je m'adapte.",
-        "Ah. C'est joli. Je note que c'était voulu.",
-        "Sept couleurs dans ma fiole. Je n'en avais commandé que deux."
-      ]
-    },
-    {
-      "id": "boum_orange",
-      "name": "Le gros boum orange",
-      "effect": "explosion",
-      "emotion": "scared1",
-      "combo": ["orange", "rouge"],
-      "lines": [
-        "Ah. Voilà. C'est exactement ce que je voulais. Presque.",
-        "Boum. Mes antennes ne sont pas contentes. Moi, ça va.",
-        "Bon. Ça pétille partout. J'appelle ça de la recherche."
-      ]
-    },
-    {
-      "id": "mousse_savonneuse",
-      "name": "La mousse qui déborde",
-      "effect": "mousse",
-      "emotion": "cheerful1",
-      "combo": ["bleu", "vert"],
-      "lines": [
-        "De la mousse. Encore. Le plafond commence à s'y habituer.",
-        "Elle déborde. Ce n'est pas moi, c'est elle qui a du caractère.",
-        "Mousse partout. Je répète : zéro main. Je ne pouvais pas la retenir."
-      ]
-    },
-    {
-      "id": "neige_en_ete",
-      "name": "La neige en plein été",
-      "effect": "neige",
-      "emotion": "proud2",
-      "combo": ["bleu", "mauve", "rouge"],
-      "lines": [
-        "De la neige, en plein été. Je n'avais rien demandé de tel.",
-        "Il neige dans mon labo. C'est très joli. Et très mouillé.",
-        "Des flocons. Quelqu'un a oublié de fermer l'hiver."
-      ]
-    },
-    {
-      "id": "feu_d_artifice",
-      "name": "Le feu d'artifice de poche",
-      "effect": "feu_artifice",
-      "emotion": "enthusiastic2",
-      "combo": ["jaune", "orange", "rouge"],
-      "lines": [
-        "Un feu d'artifice dans une fiole. Le règlement ne le prévoyait pas.",
-        "Ça crépite. Je préfère regarder de loin. Par principe scientifique.",
-        "Quelques étincelles. Rien de grave. Le plafond en a vu d'autres."
-      ]
-    },
-    {
-      "id": "slime_gluant",
-      "name": "Le slime qui colle partout",
-      "effect": "slime",
-      "emotion": "laughing2",
-      "combo": ["jaune", "vert"],
-      "lines": [
-        "Du slime. Il est collant. Je ne suis pas responsable de ça.",
-        "C'est gluant. Je ne touche pas. Avantage : zéro main.",
-        "Il avance tout seul. Je crois qu'il me suit."
-      ]
-    },
-    {
-      "id": "bulles_chatouilleuses",
-      "name": "Les bulles qui chatouillent",
-      "effect": "bulles",
-      "emotion": "proud1",
-      "combo": ["bleu", "mauve"],
-      "lines": [
-        "Des bulles. Elles montent jusqu'au plafond, déjà occupé par la mousse.",
-        "Pop. Pop. Elles font du bruit pour rien. Comme certains savants.",
-        "Ces bulles me chatouillent les antennes. Je tiens bon, avec dignité."
-      ]
-    },
-    {
-      "id": "nuage_jaune",
-      "name": "Le nuage qui pique le nez",
-      "effect": "fumee",
-      "emotion": "confused1",
-      "combo": ["jaune", "rouge"],
-      "lines": [
-        "Un nuage jaune. Je ne vois plus mon microscope. Tant pis.",
-        "Ça sent bizarre. Rien de dangereux. Enfin, je crois.",
-        "Une fumée jaune. Elle va finir par partir. En général."
-      ]
-    },
-    {
-      "id": "etoiles_filantes",
-      "name": "Les étoiles filantes",
-      "effect": "etoiles",
-      "emotion": "success1",
-      "combo": ["bleu", "orange", "vert"],
-      "lines": [
-        "Des étoiles filantes. Faites un vœu. Le mien, c'est un plafond propre.",
-        "Des étoiles tombent du plafond. Je ne l'avais pas prévu. Elles sont jolies.",
-        "Des étoiles filantes, dans un labo. Moi, je n'y crois pas."
-      ]
-    },
-    {
-      "id": "jus_electrique",
-      "name": "Le jus qui fait des étincelles",
-      "effect": "electrique",
-      "emotion": "electric1",
-      "combo": ["mauve", "vert"],
-      "lines": [
-        "Zzzt. Mes antennes se dressent toutes seules. Je ne leur ai rien demandé.",
-        "Ça étincelle. Je préfère rester à distance. Scientifiquement.",
-        "Du courant dans une fiole. Personne ne m'avait prévenu. Moi non plus."
-      ]
-    },
-    {
-      "id": "potion_danseuse",
-      "name": "La potion qui danse",
-      "effect": "danse",
-      "emotion": "dance1",
-      "combo": ["orange", "vert"],
-      "lines": [
-        "La potion danse. Je ne l'avais pas formée à ça.",
-        "Elle danse mieux que moi. Ce n'est pas difficile.",
-        "Dansez avec elle, si vous voulez. Moi, je supervise."
-      ]
-    },
-    {
-      "id": "potion_dodo",
-      "name": "La fiole qui fait dodo",
-      "effect": "dodo",
-      "emotion": "sleep1",
-      "combo": ["bleu", "rouge"],
-      "lines": [
-        "Elle dort. Ne faites pas de bruit. Elle est susceptible.",
-        "Zzz. La potion s'est endormie. Je la comprends.",
-        "Elle bâille. Trop de travail pour une potion. Je connais ça."
-      ]
-    },
-    {
-      "id": "pschitt_doux",
-      "name": "Le pschitt tout doux",
-      "effect": "pschitt",
-      "emotion": "oops1",
-      "combo": null,
-      "lines": [
-        "Pschitt. Il ne se passe rien. C'est la faute de la potion.",
-        "Un tout petit pschitt. Les potions sont timides aujourd'hui. Elles ont le droit.",
-        "Pschitt. Rien du tout. Disons que l'expérience est discrète."
-      ]
-    },
-    {
-      "id": "mousse_geante",
-      "name": "La mousse jusqu'au plafond",
-      "effect": "mousse",
-      "emotion": "enthusiastic1",
-      "combo": ["jaune", "mauve", "vert"],
-      "lines": [
-        "Mousse jusqu'au plafond. Comme ce matin. Ça devient une routine.",
-        "Elle déborde du chaudron. Je n'ai pas de mains. Qu'on ne me demande rien.",
-        "Énorme mousse. Je la garde pour le grimoire. Elle ne passera pas la porte."
-      ]
-    },
-    {
-      "id": "boum_tricolore",
-      "name": "Le boum tricolore",
-      "effect": "explosion",
-      "emotion": "surprised1",
-      "combo": ["bleu", "orange", "rouge"],
-      "lines": [
-        "Boum. Trois couleurs et un grand fracas. C'était à peu près le plan.",
-        "Encore une explosion. Mes antennes ont sursauté. Elles sont sensibles.",
-        "Voilà. Du bruit. Beaucoup de bruit. Pour très peu de science."
-      ]
-    }
+    { "id": "arc_en_ciel", "effect": "arcenciel", "emotion": "amazed1", "combo": ["bleu", "jaune", "rouge"] },
+    { "id": "boum_orange", "effect": "explosion", "emotion": "scared1", "combo": ["orange", "rouge"] },
+    { "id": "mousse_savonneuse", "effect": "mousse", "emotion": "cheerful1", "combo": ["bleu", "vert"] },
+    { "id": "neige_en_ete", "effect": "neige", "emotion": "proud2", "combo": ["bleu", "mauve", "rouge"] },
+    { "id": "feu_d_artifice", "effect": "feu_artifice", "emotion": "enthusiastic2", "combo": ["jaune", "orange", "rouge"] },
+    { "id": "slime_gluant", "effect": "slime", "emotion": "laughing2", "combo": ["jaune", "vert"] },
+    { "id": "bulles_chatouilleuses", "effect": "bulles", "emotion": "proud1", "combo": ["bleu", "mauve"] },
+    { "id": "nuage_jaune", "effect": "fumee", "emotion": "confused1", "combo": ["jaune", "rouge"] },
+    { "id": "etoiles_filantes", "effect": "etoiles", "emotion": "success1", "combo": ["bleu", "orange", "vert"] },
+    { "id": "jus_electrique", "effect": "electrique", "emotion": "electric1", "combo": ["mauve", "vert"] },
+    { "id": "potion_danseuse", "effect": "danse", "emotion": "dance1", "combo": ["orange", "vert"] },
+    { "id": "potion_dodo", "effect": "dodo", "emotion": "sleep1", "combo": ["bleu", "rouge"] },
+    { "id": "pschitt_doux", "effect": "pschitt", "emotion": "oops1", "combo": null },
+    { "id": "mousse_geante", "effect": "mousse", "emotion": "enthusiastic1", "combo": ["jaune", "mauve", "vert"] },
+    { "id": "boum_tricolore", "effect": "explosion", "emotion": "surprised1", "combo": ["bleu", "orange", "rouge"] }
   ]
 }
