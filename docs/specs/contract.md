@@ -415,7 +415,7 @@ grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : o
   sans paragraphe et `game.voice { enabled: false }`. Quand la connexion revient, `game.config` dit si
   l'état est perdu : personnalité perdue, tout est refait ; seulement `voice.enabled` perdu,
   `game.voice` est renvoyé seul.
-- *Les outils.* Le modèle a `game_choose { game }`, `game_pour { potion }` et `game_shake {}`. Chaque
+- *Les outils.* Le modèle a `game_choose { game }` et `game_pour { potion }`. Secouer reste sur la grande barre du clavier, même à la voix : c'est le geste de l'enfant (demande du propriétaire). Chaque
   appel arrive en notification `game.action { id, type: "choose" | "pour" | "shake", game?, potion? }`.
   Seule la page qui a allumé le jeu à la voix répond (une autre page ouverte, comme le panneau de
   l'application de bureau, l'ignore) ; elle répond tout de suite, avant toute animation,

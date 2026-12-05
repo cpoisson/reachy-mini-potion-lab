@@ -16,7 +16,7 @@ export function fakeApp({ handlers = {}, reachable = true } = {}) {
     "game.stop": () => ({ ok: true }),
     "game.voice": (p) => ({
       voice: { enabled: p.enabled, max_open_seconds: p.enabled ? p.max_open_seconds ?? 30 : 30 },
-      tools: p.enabled ? ["game_choose", "game_pour", "game_shake"] : [],
+      tools: p.enabled ? ["game_choose", "game_pour"] : [],
       live: true,
       message: "Tools updated.",
     }),

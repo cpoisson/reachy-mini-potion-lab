@@ -1,5 +1,5 @@
 // Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose
-// tools (game_choose, game_pour, game_shake, in the Reachy Mini app) reach the page as `game.action`
+// tools (game_choose, game_pour, in the Reachy Mini app; shaking stays on the space bar) reach the page as `game.action`
 // notifications. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
 //  - actionToInput: a game.action as an engine input;

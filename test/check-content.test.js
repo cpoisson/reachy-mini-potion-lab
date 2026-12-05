@@ -55,11 +55,11 @@ test("docteur.json: the voice-play paragraph and the round detail are required, 
   const dir = mkdtempSync(join(tmpdir(), "voice-play-"));
   cpSync(join(CONTENT_DIR, "en"), dir, { recursive: true });
   const docteur = JSON.parse(readFileSync(join(dir, "docteur.json"), "utf8"));
-  docteur.voicePlay = docteur.voicePlay.replaceAll("game_shake", "game_secouer");
+  docteur.voicePlay = docteur.voicePlay.replaceAll("game_pour", "game_verser");
   delete docteur.page.voiceRound;
   writeFileSync(join(dir, "docteur.json"), JSON.stringify(docteur));
   const problems = checkLanguage(dir, data, reference);
-  assert.ok(problems.some((p) => /« voicePlay » doit garder « game_shake »/.test(p)), problems.join("\n"));
+  assert.ok(problems.some((p) => /« voicePlay » doit garder « game_pour »/.test(p)), problems.join("\n"));
   assert.ok(problems.some((p) => /« page\.voiceRound » \(début de manche/.test(p)), problems.join("\n"));
   assert.ok(problems.some((p) => /« page\.voiceRound » manquant/.test(p)), "the French reference requires it too");
 });

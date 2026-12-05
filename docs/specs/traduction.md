@@ -41,7 +41,7 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
 - `page.assistantNumber` est le début des répliques `libre_invite` (« Assistant numéro ») : il est
   remplacé par le prénom de l'enfant.
 - `voicePlay` est le paragraphe ajouté à la fin des instructions quand on joue à la voix. Les noms des
-  outils (`game_choose`, `game_pour`, `game_shake`), les refus (`not_now`, `already_poured`,
+  outils (`game_choose`, `game_pour`), les refus (`not_now`, `already_poured`,
   `unknown`) et `[LABO]` restent tels quels (`check-content` le vérifie). Il passe avant les règles
   des instructions : il dit que le Docteur peut, ici, demander à l'enfant ce qu'il veut faire.
   `page.voiceRound` est ajouté à la précision du début d'une manche, à la voix : l'enfant dira les
