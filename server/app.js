@@ -57,6 +57,9 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], log =
           detail: typeof body.detail === "string" ? body.detail.slice(0, 300) : undefined,
           gesture: typeof body.gesture === "string" && (await validMoves()).has(body.gesture) ? body.gesture : undefined,
         });
+      case "/api/look":
+        // Head turn towards the screen, away from it, or back to the children (Docteur voice only).
+        return bridge.look && ["screen", "away", "front"].includes(body.where) ? bridge.look(body.where) : { ok: false };
       case "/api/mic":
         // Push-to-talk, only with the Docteur voice.
         return bridge.mic ? bridge.mic(body.on === true) : { ok: false, muted: true };

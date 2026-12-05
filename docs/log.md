@@ -11,3 +11,4 @@
 * **Répliques** : réécrites pour le Docteur Zinzibus (répliques, intros de recettes, réactions) ; la personnalité décrit désormais le Docteur, plus le Professeur Reachy.
 * **Contrat** : gestes du Docteur aux moments forts, demandés dans un message à part avant la réplique.
 * **Contrat** : écran d'accueil où le Docteur parle jusqu'à la grande barre (`lab.showTitle`, catégorie `title`).
+* **Contrat** : le Docteur regarde l'écran ou se détourne aux moments clés (`POST /api/look`, `SCREEN_SIDE`).

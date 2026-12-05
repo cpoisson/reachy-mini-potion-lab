@@ -80,6 +80,14 @@ export function composeGesture({ move, category }) {
   return order ? `[LABO] Silence. Ne dis rien. Fais seulement un geste : ${order}.` : null;
 }
 
+/** The head-turn message. `where`: "screen", "away" or "front"; `screenSide`: the robot's "left" or "right". */
+export function composeLook({ where, screenSide = "left" }) {
+  const other = screenSide === "right" ? "left" : "right";
+  const direction = { screen: screenSide === "right" ? "right" : "left", away: other, front: "front" }[where];
+  if (!direction) return null;
+  return `[LABO] Silence. Ne dis rien. Tourne seulement la tête : appelle l'outil move_head avec la direction « ${direction} ».`;
+}
+
 /** Categories the Docteur stays silent on: the screen shows them better and faster. */
 export const isSilent = (category) => typeof category === "string" && category.startsWith("color_");
 
@@ -192,6 +200,7 @@ export function createDocteurBridge({
   robot,
   persona,
   appName = "reachy_mini_conversation_app",
+  screenSide = "left",
   log = console,
   now = () => Date.now(),
   timings = {},
@@ -203,6 +212,8 @@ export function createDocteurBridge({
   let transcript = null; // last final assistant transcript since the current say
   let generation = 0; // each say bumps it; an older say stops waiting
   let toolRuns = 0; // tool results seen, to know a requested gesture has started
+  let saying = 0; // lines being said right now
+  let looking = Promise.resolve(); // head turns in flight; a line waits for them
 
   rpc.on("conversation.level", (p) => {
     if (p.role !== "assistant") return;
@@ -228,6 +239,45 @@ export function createDocteurBridge({
       if (now() > until) throw new Error("the conversation app did not become ready");
       await sleep(1500);
     }
+  }
+
+  // Says one line: an optional gesture message first, then the line, then waits for the end of his speech.
+  async function sayNow(text, meta, mine, answer) {
+    // A gesture first, as its own message, then the line once the tool has run.
+    const gesture = composeGesture({ move: meta.gesture, category: meta.category });
+    if (gesture) {
+      const before = toolRuns;
+      const askedAt = now();
+      try {
+        await rpc.call("conversation.say", { text: gesture });
+        while (toolRuns === before && now() - askedAt < t.gestureMs && mine === generation) await sleep(t.tickMs);
+      } catch (err) {
+        log.warn?.(`[docteur] gesture failed: ${err.message}`);
+      }
+      if (mine !== generation) return answer;
+    }
+    speaking = false;
+    transcript = null;
+    const startedAt = now();
+    try {
+      await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }) });
+    } catch (err) {
+      log.warn?.(`[docteur] say failed: ${err.message}`);
+      return { ...answer, robot: "mock", durationMs: Math.min(6000, 400 + text.length * 55) };
+    }
+    for (;;) {
+      await sleep(t.tickMs);
+      if (mine !== generation) break; // a newer line took over
+      const elapsed = now() - startedAt;
+      if (elapsed > t.maxMs) break;
+      if (!speaking) {
+        if (elapsed > t.startWithinMs) break; // he chose to stay silent
+        continue;
+      }
+      const quietFor = now() - lastLevelAt;
+      if (quietFor > t.silenceMs && (transcript !== null || quietFor > 3 * t.silenceMs)) break;
+    }
+    return { ...answer, transcript };
   }
 
   const bridge = {
@@ -286,41 +336,30 @@ export function createDocteurBridge({
         return answer;
       }
       if (!ready) return { ...answer, durationMs: Math.min(6000, 400 + text.length * 55) };
-      // A gesture first, as its own message, then the line once the tool has run.
-      const gesture = composeGesture({ move: meta.gesture, category: meta.category });
-      if (gesture) {
+      saying++;
+      try {
+        await looking; // never cut a head turn short
+        return await sayNow(text, meta, mine, answer);
+      } finally {
+        saying--;
+      }
+    },
+
+    // A head turn is its own message too. It never interrupts a line: asked while he speaks, it is dropped.
+    look(where) {
+      const message = composeLook({ where, screenSide });
+      if (!ready || !message || saying > 0) return { ok: false };
+      looking = looking.then(async () => {
         const before = toolRuns;
         const askedAt = now();
         try {
-          await rpc.call("conversation.say", { text: gesture });
-          while (toolRuns === before && now() - askedAt < t.gestureMs && mine === generation) await sleep(t.tickMs);
+          await rpc.call("conversation.say", { text: message });
+          while (toolRuns === before && now() - askedAt < t.gestureMs) await sleep(t.tickMs);
         } catch (err) {
-          log.warn?.(`[docteur] gesture failed: ${err.message}`);
+          log.warn?.(`[docteur] look failed: ${err.message}`);
         }
-        if (mine !== generation) return answer;
-      }
-      speaking = false;
-      transcript = null;
-      const startedAt = now();
-      try {
-        await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }) });
-      } catch (err) {
-        log.warn?.(`[docteur] say failed: ${err.message}`);
-        return { ...answer, robot: "mock", durationMs: Math.min(6000, 400 + text.length * 55) };
-      }
-      for (;;) {
-        await sleep(t.tickMs);
-        if (mine !== generation) break; // a newer line took over
-        const elapsed = now() - startedAt;
-        if (elapsed > t.maxMs) break;
-        if (!speaking) {
-          if (elapsed > t.startWithinMs) break; // he chose to stay silent
-          continue;
-        }
-        const quietFor = now() - lastLevelAt;
-        if (quietFor > t.silenceMs && (transcript !== null || quietFor > 3 * t.silenceMs)) break;
-      }
-      return { ...answer, transcript };
+      });
+      return { ok: true };
     },
 
     // A gesture travels with the line it belongs to (`meta.gesture` of `say`), never alone.
