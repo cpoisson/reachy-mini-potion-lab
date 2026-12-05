@@ -1,6 +1,6 @@
-// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose
-// tools (game_choose, game_pour, in the Reachy Mini app; shaking stays on the space bar) reach the page as `game.action`
-// notifications. No DOM here, so all of it is tested with a fake RPC:
+// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose two
+// tools (game_choose, game_pour, in the Reachy Mini app) reach the page as `game.action` notifications;
+// shaking stays on the space bar. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
 //  - actionToInput: a game.action as an engine input;
 //  - createMicPolicy: when the robot's microphone is open.
@@ -11,6 +11,8 @@ import { MODES } from './engine/game.js';
 export const VOICE_MIC_OPEN_SECONDS = 120;
 /** The app does not extend the limit when the microphone is unmuted again: before it, mute then unmute. */
 export const MIC_REARM_MS = (VOICE_MIC_OPEN_SECONDS - 20) * 1000;
+/** The `p` key opens the microphone for this long at most, in both ways of playing; then release and press again. */
+export const HOLD_MAX_MS = 30000;
 
 /**
  * The inputs of the engine (its `io.nextInput`). A key is handed to the wait in progress, whatever it
@@ -18,10 +20,16 @@ export const MIC_REARM_MS = (VOICE_MIC_OPEN_SECONDS - 20) * 1000;
  * kept for the next wait. A voice action is first judged by the wait's `verdict` (web/engine/game.js)
  * and handed over only when it is "ok". The first input ends the wait, so a key and a voice action
  * never both act on the same wait. `onWaiting(on)`: the engine starts or stops waiting for a child.
+ *
+ * Someone is playing, even when nothing is handed over (a refused voice action, a key dropped during
+ * a line, `stir()`): the wait in progress starts its silence again, and the engine's next drain gets
+ * one `{ type: "stir" }`, so that it counts no idle reminder for that time (it goes back to the
+ * title screen after two reminders in a row with no input of any kind).
  */
 export function createInputQueue({ onWaiting = () => {} } = {}) {
-  let waiter = null; // { verdict, deliver }
+  let waiter = null; // { verdict, deliver, restart }
   let pendingMenu = false;
+  let stirred = false;
 
   const setWaiter = (next) => {
     const was = Boolean(waiter);
@@ -32,6 +40,10 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
     const { deliver } = waiter;
     setWaiter(null);
     deliver(input);
+  };
+  const stir = () => {
+    stirred = true;
+    waiter?.restart();
   };
 
   return {
@@ -46,13 +58,19 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
         return true;
       }
       if (input?.type === 'menu') pendingMenu = true;
+      else stir();
       return false;
     },
 
+    /** Someone did something that is no input of the game (another key, `p`, a click beside): see above. */
+    stir,
+
     /** A voice action: "ok" when the wait in progress took it, else the refusal, and nothing happens. */
     offer(input) {
-      if (!input) return 'unknown';
-      if (!waiter) return 'not_now';
+      if (!input || !waiter) {
+        stir();
+        return input ? 'not_now' : 'unknown';
+      }
       let verdict = 'ok';
       if (typeof waiter.verdict === 'function') {
         try {
@@ -61,7 +79,10 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
           verdict = 'not_now';
         }
       }
-      if (verdict !== 'ok') return typeof verdict === 'string' && verdict ? verdict : 'not_now';
+      if (verdict !== 'ok') {
+        stir();
+        return typeof verdict === 'string' && verdict ? verdict : 'not_now';
+      }
       take(input);
       return 'ok';
     },
@@ -71,23 +92,32 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
         pendingMenu = false;
         return Promise.resolve({ type: 'menu' });
       }
-      // The engine drains with timeoutMs 0 before each real wait: nothing is ever buffered here.
-      if (timeoutMs === 0) return Promise.resolve(null);
+      // The engine drains with timeoutMs 0 before each real wait: no input is ever buffered here,
+      // only the fact that someone played meanwhile.
+      if (timeoutMs === 0) {
+        const was = stirred;
+        stirred = false;
+        return Promise.resolve(was ? { type: 'stir' } : null);
+      }
       return new Promise((resolve) => {
         let timer = null;
+        const arm = () => {
+          if (timeoutMs == null) return;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (waiter === mine) setWaiter(null);
+            resolve(null);
+          }, timeoutMs);
+        };
         const mine = {
           verdict,
           deliver: (input) => {
             clearTimeout(timer);
             resolve(input);
           },
+          restart: arm,
         };
-        if (timeoutMs != null) {
-          timer = setTimeout(() => {
-            if (waiter === mine) setWaiter(null);
-            resolve(null);
-          }, timeoutMs);
-        }
+        arm();
         setWaiter(mine);
       });
     },
@@ -95,8 +125,8 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
 }
 
 /**
- * A game.action ({type: "choose", game} | {type: "pour", potion} | {type: "shake"}) as an engine
- * input, exactly the one its key gives; null when it names no game or potion of the game.
+ * A game.action ({type: "choose", game} | {type: "pour", potion}) as an engine input, exactly the
+ * one its key gives; null when it names no game or potion of the game (there is no shake tool).
  */
 export function actionToInput(action, potionIds = []) {
   if (!action || typeof action !== 'object') return null;
@@ -105,19 +135,20 @@ export function actionToInput(action, potionIds = []) {
     return mode ? { type: 'mode', key: mode.key } : null;
   }
   if (action.type === 'pour') return potionIds.includes(action.potion) ? { type: 'potion', potionId: action.potion } : null;
-  if (action.type === 'shake') return { type: 'shake' };
   return null;
 }
 
 /**
  * When the robot's microphone is open. `mic(on)`: robot.mic. `setListening(on)`: the « microphone
  * open » sign (lab.setListening), shown in voice play only.
- *  - `held`: push-to-talk (the `p` key), in both ways of playing, as before;
+ *  - `held`: push-to-talk (the `p` key), in both ways of playing, for `holdMaxMs` at most;
  *  - `voice` only: open while the engine waits for a child (`waiting`) and the Docteur is not
  *    saying a line of the game (`speaking`); closed otherwise: during his [LABO] lines, the
- *    animations, after Escape, at the end of a round. Every `rearmMs` while open, muted and opened
- *    again, because the app mutes it at its limit (VOICE_MIC_OPEN_SECONDS) and unmuting does not
- *    extend it.
+ *    animations, after Escape, at the end of a round, on the title screen. Every `rearmMs` while
+ *    open for a wait, muted and opened again, because the app mutes it at its limit
+ *    (VOICE_MIC_OPEN_SECONDS) and unmuting does not extend it.
+ *  - `hidden`: the page is hidden (another tab, a minimised window): closed, whatever else, and
+ *    never re-armed; opened again by the rules above once the page is visible.
  * The calls to `mic` are sent one after the other, in order.
  */
 export function createMicPolicy({
@@ -125,14 +156,17 @@ export function createMicPolicy({
   setListening = () => {},
   voice = false,
   rearmMs = MIC_REARM_MS,
+  holdMaxMs = HOLD_MAX_MS,
   timers = globalThis,
   log = console,
 }) {
   let waiting = false;
   let speaking = 0;
   let held = false;
+  let hidden = false;
   let open = false;
   let rearm = null;
+  let holdTimer = null;
   let chain = Promise.resolve();
 
   const send = (on) => {
@@ -154,16 +188,18 @@ export function createMicPolicy({
     }, rearmMs);
   };
 
+  const forWait = () => voice && waiting && speaking === 0;
+
   function apply() {
-    const want = held || (voice && waiting && speaking === 0);
+    const want = !hidden && (held || forWait());
+    // Only a wait is re-armed: `p` gets the app's own limit, and holdMaxMs.
+    if (want && forWait()) {
+      if (rearm == null) startRearm();
+    } else stopRearm();
     if (want === open) return;
     open = want;
     send(want);
-    if (voice) {
-      setListening(want);
-      if (want) startRearm();
-      else stopRearm();
-    }
+    if (voice) setListening(want);
   }
 
   return {
@@ -175,9 +211,32 @@ export function createMicPolicy({
       waiting = Boolean(on);
       apply();
     },
-    /** Push-to-talk: the key is held (true) or released (false). */
+    /** Push-to-talk: the key is held (true) or released (false). Held longer than holdMaxMs, it closes. */
     hold(on) {
+      if (Boolean(on) === held) return;
       held = Boolean(on);
+      if (holdTimer != null) timers.clearTimeout(holdTimer);
+      holdTimer = null;
+      if (held) {
+        holdTimer = timers.setTimeout(() => {
+          holdTimer = null;
+          held = false;
+          apply();
+        }, holdMaxMs);
+      }
+      apply();
+    },
+    /** The page is hidden (true) or visible again (false). Hiding closes the microphone at once. */
+    setHidden(on) {
+      hidden = Boolean(on);
+      if (hidden) {
+        // Closed even when the policy thinks it is (Invention's own listening opens it outside the policy).
+        stopRearm();
+        open = false;
+        send(false);
+        if (voice) setListening(false);
+        return;
+      }
       apply();
     },
     /** Runs `say` (a line of the game) with the microphone closed; resolves with its result. */
@@ -201,7 +260,7 @@ export function createMicPolicy({
 /**
  * What the Docteur is told at the start of a round of Recette (`intro`) and Libre (`libre_invite`)
  * by voice: the line's own detail, then the pack's `page.voiceRound` (docteur.json): the child will
- * say the colours and « secoue » aloud. Other lines and games are left as they are.
+ * say the colours aloud, then shake with the space bar. Other lines and games are left as they are.
  */
 export function voiceRoundMeta(meta, mode, page = {}) {
   const roundStart = (meta?.category === 'intro' && mode === 'recette') || (meta?.category === 'libre_invite' && mode === 'libre');

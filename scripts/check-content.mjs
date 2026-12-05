@@ -23,7 +23,7 @@ const FIXED_LINE_CATEGORIES = [
   'mode_invention', 'invent_ask', 'invent_nothing', 'invent_result',
   'good_pour', 'wrong_pour', 'ask_shake', 'forbidden_hit', 'piege_doubt', 'piege_relief', 'memory_watch',
   'memory_your_turn', 'memory_fail', 'memory_record', 'libre_invite', 'libre_new',
-  'libre_known', 'idle', 'next_team', 'goodbye', 'turn',
+  'libre_known', 'idle', 'back_to_title', 'next_team', 'goodbye', 'turn',
 ];
 const SIX_VARIANTS = ['good_pour', 'wrong_pour', 'idle', 'turn'];
 const PLACEHOLDERS = { turn: '{numero}', libre_invite: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };
@@ -40,6 +40,8 @@ export const PACK_FILES = [
 // Words of docteur.json « voicePlay » that the app and the game read as they are: the tools of the
 // Reachy Mini app, the page's refusals, the marker of the game's messages.
 export const VOICE_PLAY_WORDS = ['game_choose', 'game_pour', 'not_now', 'already_poured', 'unknown', '[LABO]'];
+// Where docteur.json « voicePlay » takes « voicePlayRules »: the sentence that limits its precedence.
+export const VOICE_PLAY_RULES = '{regles}';
 // A potion key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
 // never `p`, held down to open the Docteur's microphone. The settings open with Tab, in every language.
 const RESERVED_KEYS = ['p'];
@@ -447,6 +449,16 @@ export function checkLanguage(dir, data, reference = null) {
       for (const word of VOICE_PLAY_WORDS) {
         if (!docteur.voicePlay.includes(word)) problem(`${file}: « voicePlay » doit garder « ${word} » tel quel`);
       }
+      // The rules of the persona still apply in voice play, the safety ones first: that sentence is
+      // its own field, `voicePlayRules`, put in place of {regles} before the first bullet (web/persona.js).
+      const at = docteur.voicePlay.indexOf(VOICE_PLAY_RULES);
+      const bullet = docteur.voicePlay.indexOf('\n-');
+      if (at === -1 || docteur.voicePlay.indexOf(VOICE_PLAY_RULES, at + 1) !== -1 || (bullet !== -1 && at > bullet)) {
+        problem(`${file}: « voicePlay » doit contenir ${VOICE_PLAY_RULES} une seule fois, avant la première ligne « - »`);
+      }
+    }
+    if (!isText(docteur.voicePlayRules)) {
+      problem(`${file}: « voicePlayRules » (seule la règle des questions change, toutes les autres s'appliquent, la sécurité d'abord) manquant`);
     }
     if (!isText(docteur.page?.voiceRound)) problem(`${file}: « page.voiceRound » (début de manche, jeu à la voix) manquant`);
     const needed = [...Object.keys(data.lines ?? {}).filter((c) => !c.startsWith('color_')), ...EXTRA_SITUATIONS];

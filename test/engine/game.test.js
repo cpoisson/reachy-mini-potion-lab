@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STORE_KEYS } from "../../web/engine/game.js";
+import { STORE_KEYS, IDLE_REMINDERS_BEFORE_TITLE } from "../../web/engine/game.js";
 import { readFileSync } from "node:fs";
 import { numberWords } from "../../web/engine/words.js";
 import { makeContent, play, createFakeIo, P, SHAKE, NEXT, MENU, MODE, WAIT, ABORT, VOICE } from "./fixtures.js";
@@ -670,6 +670,72 @@ test("Échap pressed while the menu line is spoken also goes back to the title s
   await runGame(fake.io, makeContent());
   assert.equal(titles, 1);
   assert.ok(fake.cats().includes("mode_libre"));
+});
+
+// ---- Nobody plays: back to the title screen (only when the io has one) -------------------------
+const STIR = { type: "stir" };
+const withTitle = (options) => {
+  const fake = createFakeIo(options);
+  fake.titles = [];
+  fake.io.title = async () => { fake.titles.push(fake.now); fake.log.push({ t: fake.now, name: "title", args: [] }); };
+  return fake;
+};
+
+test("nobody plays during a round: two reminders, the line, a clean lab, the title, then the menu", T, async () => {
+  const fake = withTitle({ script: [MODE("1"), WAIT(60000), MODE("4")] });
+  await runGame(fake.io, makeContent());
+  assert.equal(IDLE_REMINDERS_BEFORE_TITLE, 2);
+  assert.equal(fake.titles.length, 1);
+  const cats = fake.cats();
+  const at = cats.indexOf("back_to_title");
+  assert.deepEqual(cats.slice(at - 2, at + 2), ["idle", "idle", "back_to_title", "menu"], "said before the title, then the menu again");
+  // The lab is emptied between the line and the title screen: no objective, turn or game left on it.
+  const from = fake.log.findIndex((e) => e.name === "say" && e.args[0].startsWith("back_to_title"));
+  const to = fake.log.findIndex((e) => e.name === "title");
+  const between = fake.log.slice(from, to).map((e) => `${e.name}:${JSON.stringify(e.args[0] ?? null)}`);
+  for (const step of ["lab.setObjective:null", "lab.setTurn:null", "lab.setMode:null", "lab.reset:null"]) assert.ok(between.includes(step), step);
+  const waits = fake.log.filter((e) => e.name === "nextInput" && e.args[0] > 0 && e.t < fake.titles[0]);
+  assert.ok(waits.every((e) => e.args[0] === 20000));
+});
+
+test("nobody chooses a game: back to the title screen from the menu too", T, async () => {
+  const fake = withTitle({ script: [WAIT(41000), MODE("4")] });
+  await runGame(fake.io, makeContent());
+  assert.equal(fake.titles.length, 1);
+  assert.deepEqual(fake.cats().slice(0, 6), ["welcome", "menu", "idle", "idle", "back_to_title", "menu"]);
+});
+
+test("any input resets the count: a key, a refused key, or a stir the io kept", T, async () => {
+  // A potion, then one reminder, then a wrong potion (not taken, still an input), then one reminder.
+  const keys = withTitle({ script: [MODE("1"), WAIT(25000), P("rouge"), WAIT(25000), P("bleu"), P("jaune"), SHAKE, ABORT] });
+  await runGame(keys.io, makeContent());
+  assert.equal(keys.titles.length, 0);
+  assert.equal(keys.cats().filter((c) => c === "idle").length, 2);
+  // Someone played without anything being handed over (a refused voice action, a key during a line):
+  // the io buffers a stir, read by the engine's drain.
+  const stirred = withTitle({
+    script: [MODE("1"), WAIT(25000), WAIT(25000), P("bleu"), ABORT],
+    noise: [{ on: "say", match: /^idle/, inputs: [STIR] }],
+  });
+  await runGame(stirred.io, makeContent());
+  assert.equal(stirred.titles.length, 0, "the stir during the first reminder starts the count again");
+  // Without a title screen, the reminders go on as before.
+  const plain = await play({ script: [MODE("1"), WAIT(90000), ABORT] });
+  assert.equal(plain.cats().filter((c) => c === "idle").length, 4);
+  assert.equal(plain.cats().includes("back_to_title"), false);
+});
+
+test("Invention: two answers heard of nobody count as two reminders", T, async () => {
+  const fake = withTitle({ script: [MODE("5"), MODE("4")], listens: [false, false] });
+  await runGame(fake.io, makeContent());
+  assert.equal(fake.titles.length, 1);
+  const cats = fake.cats();
+  assert.deepEqual(cats.slice(cats.indexOf("invent_ask"), cats.indexOf("back_to_title") + 1), ["invent_ask", "invent_nothing", "back_to_title"]);
+  assert.deepEqual(fake.labCalls("setListening").at(-1), [false]);
+  // A heard answer is an input.
+  const heard = withTitle({ script: [MODE("5"), SHAKE, ABORT], listens: [false, true, true] });
+  await runGame(heard.io, makeContent());
+  assert.equal(heard.titles.length, 0);
 });
 
 // ---- Voice play: what the engine accepts now (io.nextInput's verdict) ---------------------------

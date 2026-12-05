@@ -31,7 +31,7 @@ Touches (lettres seulement ; celles des potions viennent du paquet de langue, ic
 | Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
 | Souris | un clic sur une bouteille verse, sur la fiole ou sur « Espace » secoue, sur une carte du menu choisit le jeu, sur le « Espace » de l'accueil démarre |
 | Tab sur l'écran d'accueil | ouvre les réglages (la même touche dans toutes les langues, jamais celle d'une potion ; aussi le bouton à engrenage) |
-| `p` maintenue | ouvre le micro du Docteur |
+| `p` maintenue | ouvre le micro du Docteur (30 s au plus par appui : relâcher et appuyer de nouveau) |
 
 ## Pile technique
 
@@ -287,8 +287,8 @@ io = {
   lab,                       // l'objet de la route B
   say(text),                 // Promise, résout à la fin de la parole ; gère aussi le sous-titre
   emote(move),               // Promise, résout tout de suite
-  nextInput({ timeoutMs, verdict }),  // Promise → input, ou null au délai ; verdict : voir « Jeu à la voix »
-  title(),                   // facultatif : écran d'accueil, résout quand on revient au menu (Échap sur le menu)
+  nextInput({ timeoutMs, verdict }),  // Promise → input, ou null après timeoutMs sans aucune entrée ; verdict : voir « Jeu à la voix »
+  title(),                   // facultatif : écran d'accueil, résout quand on revient au menu (Échap sur le menu, ou personne ne joue)
   listen({ timeoutMs }),     // facultatif : Promise → { heard } quand un enfant a parlé et que Reachy lui a répondu
   sleep(ms),                 // Promise
   random(),                  // [0, 1)
@@ -298,9 +298,31 @@ io = {
 ```
 
 `input` est l'un de : `{ type: "potion", potionId }`, `{ type: "shake" }`,
-`{ type: "next" }`, `{ type: "mode", key }`, `{ type: "menu" }`.
+`{ type: "next" }`, `{ type: "mode", key }`, `{ type: "menu" }`, `{ type: "stir" }`.
 
 `{ type: "menu" }` peut arriver à tout moment : le moteur revient au menu.
+
+`{ type: "stir" }` ne fait rien dans le jeu : quelqu'un a joué sans qu'une entrée soit donnée au
+moteur (une action à la voix refusée, une touche pendant une réplique, une autre touche, `p`, un clic à
+côté). La page (`createInputQueue`, `web/voice-play.js`) en garde une pour la vidange suivante
+(`nextInput({ timeoutMs: 0 })`) et relance le délai de l'attente en cours : `null` veut dire
+« `timeoutMs` sans aucune entrée ».
+
+**Personne ne joue.** Après `idleMs` (20 s, `content/settings.json`) sans aucune entrée, le moteur dit
+un rappel (`idle`) et attend de nouveau ; en Invention, une réponse que personne ne donne (`io.listen`
+→ `{ heard: false }`) compte comme un rappel. Au deuxième rappel de suite sans aucune entrée
+(`IDLE_REMINDERS_BEFORE_TITLE`, `web/engine/game.js`), le Docteur le dit (`back_to_title`), le moteur
+quitte ce qu'il faisait (menu ou manche), vide la scène comme Échap, et appelle `io.title()` : l'écran
+d'accueil, où le micro n'est jamais ouvert par le jeu. La grande barre (ou un clic sur son « Espace »)
+ramène au menu, et à la voix l'écoute reprend là. Toute entrée, prise ou non (une touche, un clic, une
+action à la voix acceptée ou refusée, une réponse entendue en Invention), remet le compte à zéro. Dans
+les deux façons de jouer ; sans `io.title`, les rappels continuent comme avant.
+
+Garantie : **sans aucune entrée, le micro du robot est ouvert au plus 40 secondes en tout après la
+dernière entrée** (N = 2 rappels × `idleMs` de 20 s ; les répliques se disent micro coupé, donc le
+jeu revient à l'écran d'accueil en un peu moins d'une minute). En Invention, ses deux écoutes durent
+10 s chacune (jusqu'à 25 s si le robot entend un enfant en pleine phrase). Testé dans
+`test/voice-play.test.js` (« nobody plays… ») et `test/engine/game.test.js`.
 
 Modes :
 
@@ -352,7 +374,10 @@ l'écran : « … » ») ; il
 refait face aux enfants et le labo est remis à zéro.
 La grande barre le coupe aussitôt, à tout moment, même au milieu d'une expérience : la scène est
 vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome`
-(`settings.skipWelcome`). Tab y ouvre les réglages ; les autres touches n'y font rien.
+(`settings.skipWelcome`). Tab y ouvre les réglages ; les autres touches n'y font rien (Échap compris :
+il n'est pas gardé pour le menu). Le Docteur n'y fait que parler : le jeu n'y ouvre jamais le micro, dans
+aucune façon de jouer ; seule `p` tenue l'ouvre, 30 s au plus. Le jeu y revient par Échap sur le menu,
+ou quand personne ne joue (voir « Personne ne joue »).
 
 **Réglages.** Sur l'écran d'accueil, le bouton à engrenage en bas à droite (« Réglages » et la touche
 Tab dessinée) ou la touche Tab ouvrent l'écran des réglages (`web/settings-screen.js`), au-dessus du
@@ -365,9 +390,10 @@ ordre :
 2. **Joueurs** : « − » et « + » (1 à 12, **1 par défaut**), puis l'interrupteur « Donner des noms » qui
    déplie une case par joueur (« Assistant 1 » quand elle est vide), la phrase sur les noms
    (`screen.playersNote`) et « Oublier les joueurs ».
-3. **Façon de jouer** : « Automatique », « À la voix » (« L'enfant parle au Docteur, qui verse et secoue
-   pour lui. Pour un ou deux enfants. ») et « Au clavier » (« Les enfants jouent avec les touches, le
-   Docteur n'écoute pas. Pour un groupe. ») ; « Automatique » dit ce qu'il donne pour le nombre de
+3. **Façon de jouer** : « Automatique », « À la voix » (« L'enfant parle au Docteur, qui verse pour lui ;
+   on secoue avec la grande barre. Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou
+   deux enfants. ») et « Au clavier » (« Les enfants jouent avec les touches. Le Docteur écoute seulement
+   au jeu Invention, ou quand on tient P. Pour un groupe. ») ; « Automatique » dit ce qu'il donne pour le nombre de
    joueurs choisi. Sans la voix du Docteur (`io.listen` absent : voix du Mac, sans robot), « À la voix »
    est grisé, avec « Ici, le Docteur ne peut pas écouter : on joue au clavier. ».
 4. **Où est l'écran** : « À gauche du robot », « À droite du robot » (du point de vue du robot) ;
@@ -411,18 +437,22 @@ grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : o
 `web/robot-rpc.js`) :
 
 - *Allumer, éteindre.* Au chargement, `game.persona` reçoit les instructions suivies du paragraphe
-  `voicePlay` du paquet (`docteur.json`), puis `game.voice { enabled: true, max_open_seconds: 120 }`,
+  `voicePlay` du paquet (`docteur.json`, son `{regles}` remplacé par `voicePlayRules` : seule la règle
+  « pas de question » change, toutes les autres s'appliquent toujours, celles qui protègent les enfants
+  d'abord), puis `game.voice { enabled: true, max_open_seconds: 120 }`,
   avant `language.set` (la seule reconnexion prend personnalité et outils). Au clavier : instructions
   sans paragraphe et `game.voice { enabled: false }`. Quand la connexion revient, `game.config` dit si
   l'état est perdu : personnalité perdue, tout est refait ; seulement `voice.enabled` perdu,
   `game.voice` est renvoyé seul.
 - *Les outils.* Le modèle a `game_choose { game }` et `game_pour { potion }`. Secouer reste sur la grande barre du clavier, même à la voix : c'est le geste de l'enfant (demande du propriétaire). Chaque
-  appel arrive en notification `game.action { id, type: "choose" | "pour" | "shake", game?, potion? }`.
-  Seule la page qui a allumé le jeu à la voix répond (une autre page ouverte, comme le panneau de
-  l'application de bureau, l'ignore) ; elle répond tout de suite, avant toute animation,
-  `game.action_result { id, ok: true }` ou `{ id, ok: false, reason }`.
+  appel arrive en notification `game.action { id, type: "choose" | "pour", game?, potion? }`.
+  Seule la page qui a allumé le jeu à la voix répond, et seulement quand son moteur attend un enfant :
+  une page inactive (le panneau de l'application de bureau, un onglet oublié, l'écran d'accueil) ne
+  répond rien, pour ne jamais passer avant celle où l'on joue. Elle répond tout de suite, avant toute
+  animation, `game.action_result { id, ok: true }` ou `{ id, ok: false, reason }`. Ouvrir le jeu à un
+  seul endroit à la fois.
 - *Le verdict.* L'action devient l'entrée de sa touche (`choose` → `{ type: "mode", key }` du menu,
-  `pour` → `{ type: "potion", potionId }`, `shake` → `{ type: "shake" }`) et passe par la même file
+  `pour` → `{ type: "potion", potionId }`) et passe par la même file
   que le clavier. Le moteur donne à chaque attente une fonction `verdict(input)`, sans effet, qui dit
   ce qu'elle ferait de l'entrée : `"ok"` (prise), `"not_now"` (personne n'attend, ou pas cette
   entrée : une couleur sur le menu, secouer avant deux potions en Libre, une autre couleur que les
@@ -435,20 +465,27 @@ grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : o
 - *Chaque potion a sa réplique.* À la voix, chaque potion versée en Recette, Piège et Libre est suivie
   d'une réplique (`good_pour`, ou `wrong_pour` à chaque erreur) ; au clavier, rien ne change (40 %).
   Au début d'une manche de Recette (`intro`) et de Libre (`libre_invite`), la précision envoyée au
-  Docteur se termine par `page.voiceRound` : l'enfant va dire les couleurs puis « secoue ».
+  Docteur se termine par `page.voiceRound` : l'enfant va dire les couleurs, puis secouer lui-même avec
+  la grande barre.
 - *Le micro.* Ouvert (`conversation.mic { muted: false }`, petit micro à l'écran) quand le moteur
   attend un enfant (menu, potion, secousse) et que le Docteur a fini sa réplique ; coupé pendant ses
-  répliques `[LABO]`, les animations, après Échap, à la fin d'une manche et à la fermeture de la
-  page. L'application coupe le micro au bout de 120 s et le rouvrir sans le couper ne prolonge pas :
-  toutes les 100 s d'ouverture, la page le coupe et le rouvre. La touche `p` tenue l'ouvre toujours,
-  dans les deux façons de jouer. Invention garde son écoute à elle (`io.listen`).
+  répliques `[LABO]`, les animations, après Échap, à la fin d'une manche, sur l'écran d'accueil et à la
+  fermeture de la page. Coupé aussi tant que la page est cachée (`visibilitychange` : autre onglet,
+  fenêtre réduite), sans réarmement ; rouvert selon ces règles quand elle redevient visible ; une page
+  cachée n'écoute pas en Invention. Une attente dure `idleMs` au plus sans aucune entrée, et au
+  deuxième rappel de suite le jeu revient à l'écran d'accueil (« Personne ne joue ») : 40 s d'ouverture
+  au plus après la dernière entrée. L'application coupe le micro au bout de 120 s et le rouvrir sans le
+  couper ne prolonge pas : toutes les 100 s d'ouverture pour une même attente, la page le coupe et le
+  rouvre. La touche `p` tenue l'ouvre toujours, dans les deux façons de jouer, 30 s au plus par appui,
+  jamais réarmée. Invention garde son écoute à elle (`io.listen`).
 - *Ce qui reste au clavier.* L'écran d'accueil (Espace pour commencer), les réglages, Échap (menu,
   puis écran d'accueil). À la voix, Mémoire et Piège prennent les potions dites par le même chemin,
   sans réplique de plus en Mémoire.
 
 **Micro à la fermeture.** Quand la page est fermée ou quittée (`pagehide`), elle coupe le micro du
 robot : `POST /api/mic { on: false }` par `navigator.sendBeacon` (ou un `fetch` `keepalive`) avec le
-serveur Node, `conversation.mic { muted: true }` dans l'application si la connexion est ouverte.
+serveur Node, `conversation.mic { muted: true }` dans l'application si la connexion est ouverte, et
+`game.voice { enabled: false }` si c'est elle qui avait allumé le jeu à la voix.
 
 **Fin de manche.** Aucune touche n'est demandée pour continuer : après la réaction, le moteur
 attend 2,5 secondes (`io.sleep`) puis enchaîne avec l'enfant suivant. Échap pendant cette pause
@@ -533,7 +570,8 @@ chacune. Le moteur en tire une au hasard. Catégories attendues :
 `mode_invention`, `invent_ask` (la seule catégorie qui finit par une question), `invent_nothing`, `invent_result`,
 `good_pour`, `wrong_pour`, `ask_shake`, `forbidden_hit`, `memory_watch`,
 `memory_your_turn`, `memory_fail`, `memory_record`, `libre_invite`,
-`libre_new`, `libre_known`, `idle`, `next_team`, `goodbye`, et
+`libre_new`, `libre_known`, `idle`, `back_to_title` (personne ne joue : il retourne à l'écran
+d'accueil, la grande barre pour revenir ; annoncée), `next_team`, `goodbye`, et
 `color_<potionId>` (le nom seul de la couleur, pour le mode Mémoire).
 
 Catégorie `turn` en plus : appelle l'assistant suivant, avec `{numero}`
@@ -573,7 +611,7 @@ voici le français :
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
 - « Espace » sur l'écran d'accueil, et en bas à droite le bouton à engrenage « Réglages » avec la touche « Tab » ;
 - en bas à gauche de l'écran d'accueil, un bouton par langue disponible, avec son code (« FR », « EN », « ES », « DE », « PT ») : un clic recharge le jeu dans cette langue ;
-- dans l'écran des réglages : « Réglages » ; « Langue » et le nom de chaque langue dans la langue elle-même (« Français », « English », « Español », « Deutsch », « Português ») s'il y en a plusieurs ; « Joueurs », « − », « + », le nombre, « Donner des noms », et une fois déplié « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils sont gardés dans ce navigateur et envoyés au robot et à son service de voix, le temps de la partie. », « Oublier les joueurs » ; « Façon de jouer », « Automatique » avec « Selon le nombre de joueurs : À la voix » (ou « Au clavier »), « À la voix » avec « L'enfant parle au Docteur, qui verse et secoue pour lui. Pour un ou deux enfants. », « Au clavier » avec « Les enfants jouent avec les touches, le Docteur n'écoute pas. Pour un groupe. », et sans la voix du Docteur « Ici, le Docteur ne peut pas écouter : on joue au clavier. » ; avec la voix du Docteur, « Où est l'écran », « À gauche du robot », « À droite du robot » ; « Annuler (Échap) », « Valider (Entrée) » ;
+- dans l'écran des réglages : « Réglages » ; « Langue » et le nom de chaque langue dans la langue elle-même (« Français », « English », « Español », « Deutsch », « Português ») s'il y en a plusieurs ; « Joueurs », « − », « + », le nombre, « Donner des noms », et une fois déplié « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils sont gardés dans ce navigateur, où d'autres applications du robot ouvertes ici peuvent les lire, et envoyés au robot et à son service de voix, le temps de la partie. », « Oublier les joueurs » ; « Façon de jouer », « Automatique » avec « Selon le nombre de joueurs : À la voix » (ou « Au clavier »), « À la voix » avec « L'enfant parle au Docteur, qui verse pour lui ; on secoue avec la grande barre. Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou deux enfants. », « Au clavier » avec « Les enfants jouent avec les touches. Le Docteur écoute seulement au jeu Invention, ou quand on tient P. Pour un groupe. », et sans la voix du Docteur « Ici, le Docteur ne peut pas écouter : on joue au clavier. » ; avec la voix du Docteur, « Où est l'écran », « À gauche du robot », « À droite du robot » ; « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;

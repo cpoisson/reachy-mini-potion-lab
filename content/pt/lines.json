@@ -187,6 +187,12 @@
     "Não tenho pressa. Tenho todo o tempo, e um teto para limpar.",
     "Estou pensando numa nova catástrofe. Levem o tempo que quiserem."
   ],
+  "back_to_title": [
+    "Ninguém por aqui. Volto ao início. A barra de espaço me chama de volta.",
+    "O laboratório fecha por falta de assistentes. A barra de espaço abre de novo.",
+    "Paro de escutar e volto ao início. A barra de espaço para jogar.",
+    "Ninguém despeja nada. Vou arrumar tudo. A barra de espaço me traz de volta."
+  ],
   "next_team": [
     "Rodada encerrada. Para continuar, a barra de espaço, quando quiserem.",
     "Próxima experiência. A barra de espaço, sem pressa.",

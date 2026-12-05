@@ -42,13 +42,24 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
   remplacé par le prénom de l'enfant.
 - `voicePlay` est le paragraphe ajouté à la fin des instructions quand on joue à la voix. Les noms des
   outils (`game_choose`, `game_pour`), les refus (`not_now`, `already_poured`,
-  `unknown`) et `[LABO]` restent tels quels (`check-content` le vérifie). Il passe avant les règles
-  des instructions : il dit que le Docteur peut, ici, demander à l'enfant ce qu'il veut faire.
+  `unknown`) et `[LABO]` restent tels quels (`check-content` le vérifie). Il ne lève qu'une règle des
+  instructions, « pas de question » : ici, le Docteur peut demander à l'enfant ce qu'il veut faire.
+  Cette phrase est à part, dans `voicePlayRules`, et dit aussi que toutes les autres règles
+  s'appliquent toujours, celles qui protègent les enfants d'abord ; `voicePlay` garde `{regles}` à sa
+  place, avant la première ligne « - » (`check-content` le vérifie). Sa ligne sur « autre chose » s'en
+  remet à ces règles : une question sans danger, une ou deux phrases ; rien de personnel, de méchant,
+  de triste ou de dangereux n'est répété ni questionné.
   `page.voiceRound` est ajouté à la précision du début d'une manche, à la voix : l'enfant dira les
-  couleurs puis « secoue », avec le mot que dirait un enfant dans cette langue.
+  couleurs, puis secouera lui-même avec la grande barre (il n'y a pas d'outil pour secouer).
+- `soloRule` remplace la ligne des assistants numérotés quand un seul enfant joue sans nom : elle dit
+  aussi que le Docteur ne connaît pas son prénom et ne le lui demande jamais.
+- `back_to_title` : personne n'a joué depuis deux rappels ; le Docteur retourne à l'écran d'accueil et
+  dit que la grande barre (le nom de la touche Espace dans cette langue) fait revenir.
 - L'écran des réglages est lu par un parent, de loin : des textes courts. `playAutoHint` est suivi du
   nom d'une façon de jouer (« Selon le nombre de joueurs : » puis « À la voix ») ; `playVoiceHint` et
-  `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer.
+  `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer, et quand le micro du
+  robot est ouvert. `playersNote` dit où vont les noms, et que d'autres applications du robot ouvertes
+  dans ce navigateur peuvent les lire.
 
 ## Le ton
 

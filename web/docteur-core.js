@@ -34,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const INFO = new Set([
   "menu", "mode_recette", "mode_piege", "mode_memoire", "mode_invention", "invent_nothing", "mode_libre",
   "intro", "piege_doubt", "turn", "ask_shake", "memory_watch", "memory_your_turn", "memory_record",
-  "libre_invite", "next_team",
+  "libre_invite", "next_team", "back_to_title",
 ]);
 
 /** Every category the pack must describe in `situations`: the lines of the game (but colour names), plus these two. */

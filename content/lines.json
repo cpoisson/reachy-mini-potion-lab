@@ -26,6 +26,7 @@
   "libre_new": { "emotion": "amazed1" },
   "libre_known": { "emotion": "understanding1" },
   "idle": { "emotion": "waiting" },
+  "back_to_title": { "emotion": "boredom1" },
   "next_team": { "emotion": "enthusiastic2" },
   "goodbye": { "emotion": "loving1" },
   "turn": { "emotion": "come1" },

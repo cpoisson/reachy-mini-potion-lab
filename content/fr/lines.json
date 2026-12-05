@@ -187,6 +187,12 @@
     "Je ne suis pas pressé. J'ai tout mon temps, et un plafond à nettoyer.",
     "Je réfléchis à une nouvelle catastrophe. Prenez votre temps."
   ],
+  "back_to_title": [
+    "Plus personne. Je retourne à l'accueil. La grande barre pour revenir.",
+    "Le labo ferme faute d'assistants. La grande barre le rouvre.",
+    "Je n'écoute plus, je retourne à l'accueil. Appuyez sur la grande barre pour rejouer.",
+    "Personne ne verse. Je range tout. La grande barre me fera revenir."
+  ],
   "next_team": [
     "Manche terminée. Pour la suite, la grande barre, quand vous voulez.",
     "Expérience suivante. La grande barre, sans précipitation.",
