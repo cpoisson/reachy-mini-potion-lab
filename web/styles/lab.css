@@ -40,6 +40,9 @@ html, body {
 .lab.menu-open .lab-hud { z-index: 4; }
 .lab.menu-open .lab-hud > :not(.hud-subtitle, .hud-robot) { visibility: hidden; }
 .lab-menu { z-index: 3; }
+.lab.title-up .lab-hud { z-index: 4; }
+.lab.title-up .lab-hud > :not(.hud-subtitle, .hud-robot) { visibility: hidden; }
+.lab.title-open .lab-menu { visibility: hidden; }
 
 /* ---- wall --------------------------------------------------------------- */
 
@@ -636,6 +639,146 @@ html, body {
 .menu-hint { font-size: calc(var(--u) * 2.9); font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); text-wrap: balance; }
 @keyframes card-in { from { opacity: 0; transform: translateY(calc(var(--u) * 4)) scale(0.9); } to { opacity: 1; transform: none; } }
 
+/* ---- title card: the opening card of the cartoon -----------------------------
+   Entrance (about 2.6 s): veil, sunburst, « Le labo du » drops, the letters of
+   « Docteur Zinzibus » pop one by one, the halo flashes, the key pops.
+   Then idle: slow sunburst, rising bubbles, bobbing title, breathing halo and key. */
+
+.lab-title {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 40%, rgba(46, 22, 70, 0.6), transparent 80%),
+    radial-gradient(ellipse 120% 100% at 50% 42%, rgba(20, 8, 32, 0.5) 35%, rgba(8, 3, 14, 0.92) 100%);
+  -webkit-backdrop-filter: blur(calc(var(--u) * 0.5)) saturate(1.15);
+  backdrop-filter: blur(calc(var(--u) * 0.5)) saturate(1.15);
+  animation: title-veil 0.6s ease-out both;
+}
+@keyframes title-veil { from { opacity: 0; } to { opacity: 1; } }
+
+.title-burst {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: calc(var(--u) * 240);
+  height: calc(var(--u) * 240);
+  margin: calc(var(--u) * -120) 0 0 calc(var(--u) * -120);
+  background: repeating-conic-gradient(rgba(255, 200, 110, 0.14) 0deg 7.5deg, transparent 7.5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 6%, transparent 52%);
+  mask: radial-gradient(circle, #000 6%, transparent 52%);
+  animation: burst-in 1.2s cubic-bezier(0.2, 1.3, 0.4, 1) 0.1s both, burst-spin 120s linear infinite;
+}
+@keyframes burst-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
+@keyframes burst-spin { to { rotate: 360deg; } }
+
+.title-bubbles i {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(var(--u) * -6);
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.9) 0 12%, var(--c) 45%, color-mix(in srgb, var(--c) 35%, transparent) 72%);
+  box-shadow: 0 0 calc(var(--u) * 1.5) color-mix(in srgb, var(--c) 60%, transparent);
+  opacity: 0;
+  animation: title-bubble var(--d) ease-in var(--delay) infinite;
+}
+@keyframes title-bubble {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  12% { opacity: 0.75; }
+  50% { transform: translate(calc(var(--u) * var(--sway)), -55vh) scale(1); }
+  80% { opacity: 0.55; }
+  100% { transform: translate(calc(var(--u) * var(--sway) * -0.6), calc(-100vh - var(--u) * 10)) scale(1.15); opacity: 0; }
+}
+
+.title-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 9);
+  padding-bottom: calc(var(--u) * 8);
+}
+.title-heading {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-fun);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffe08a;
+  text-shadow:
+    0 calc(var(--u) * 0.8) 0 #6b2f2a,
+    0 calc(var(--u) * 1.2) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.55),
+    0 0 calc(var(--u) * 5) rgba(255, 190, 80, 0.6);
+  animation: title-bob 5s ease-in-out 2.6s infinite;
+}
+.title-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 58%;
+  width: 125%;
+  height: 230%;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 190, 90, 0.36), rgba(255, 130, 60, 0.12) 55%, transparent);
+  animation: halo-flash 0.9s ease-out 1.75s both, halo-breathe 4.5s ease-in-out 2.65s infinite;
+}
+@keyframes halo-flash { from { opacity: 0; scale: 0.5; } 40% { opacity: 1; scale: 1.18; } to { opacity: 0.75; scale: 1; } }
+@keyframes halo-breathe { 0%, 100% { opacity: 0.75; scale: 1; } 50% { opacity: 1; scale: 1.08; } }
+@keyframes title-bob {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(calc(var(--u) * -1.2)) rotate(-0.8deg); }
+  70% { transform: translateY(calc(var(--u) * 0.4)) rotate(0.8deg); }
+}
+
+.title-small {
+  display: block;
+  font-size: calc(var(--u) * 6.5);
+  color: #f6e8c3;
+  margin-bottom: calc(var(--u) * 2);
+  animation: title-drop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+@keyframes title-drop { from { opacity: 0; transform: translateY(calc(var(--u) * -8)) rotate(-4deg); } to { opacity: 1; transform: none; } }
+.title-big { display: block; font-size: calc(var(--u) * 15); letter-spacing: 0.01em; white-space: nowrap; }
+.title-word { display: inline-block; }
+.title-letter {
+  display: inline-block;
+  animation: letter-pop 0.55s cubic-bezier(0.34, 1.7, 0.64, 1) both;
+  animation-delay: calc(0.6s + var(--k) * 0.065s);
+}
+@keyframes letter-pop {
+  from { opacity: 0; transform: translateY(calc(var(--u) * 7)) scale(0.2) rotate(-25deg); }
+  50% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+.title-key { animation: key-pop 0.5s cubic-bezier(0.34, 1.7, 0.64, 1) 2.1s both; }
+.title-key .keycap {
+  font-size: calc(var(--u) * 6.5);
+  height: calc(var(--u) * 12);
+  min-width: calc(var(--u) * 46);
+  border-radius: calc(var(--u) * 2.4);
+  animation: key-breathe 2.6s ease-in-out 2.6s infinite;
+}
+@keyframes key-pop { from { opacity: 0; transform: translateY(calc(var(--u) * 5)) scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes key-breathe {
+  0%, 100% { transform: none; box-shadow: 0 calc(var(--u) * 0.9) 0 #8a8096, 0 calc(var(--u) * 1.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.5), 0 0 calc(var(--u) * 2) rgba(255, 230, 140, 0.35); }
+  50% { transform: scale(1.06); box-shadow: 0 calc(var(--u) * 0.9) 0 #8a8096, 0 calc(var(--u) * 1.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.5), 0 0 calc(var(--u) * 6) rgba(255, 230, 140, 0.95); }
+}
+
+/* Exit (under 400 ms): the card zooms towards the room and fades, like the next card. */
+.lab-title.is-leaving { animation: title-out 0.34s ease-in both; }
+.lab-title.is-leaving .title-stage { animation: stage-out 0.34s cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes title-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes stage-out { to { transform: translateY(calc(var(--u) * -3)) scale(1.12); } }
+
 /* ---- reduced motion: keep the game readable, drop the big moves -------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -643,4 +786,6 @@ html, body {
   .lab.fx-dance .bottle, .lab.fx-dance .flask-dance, .lab.fx-dance .lab-window,
   .lab.fx-sleep .bottle, .lab.fx-cheer .bottle, .flask-dance.is-wobbly { animation: none; }
   .lab.fx-zap .bottle-svg, .lab.fx-zap .flask-svg { animation: none; filter: brightness(1.25); }
+  .lab-title, .lab-title *, .lab-title ::before { animation: none !important; }
+  .title-bubbles { display: none; }
 }
