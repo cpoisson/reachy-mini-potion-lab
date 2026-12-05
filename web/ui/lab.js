@@ -481,6 +481,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     els.tint.style.opacity = "0";
     renderLiquid();
     setPrompt(null);
+    setChoice(null);
     return new Promise((resolve) => setTimeout(resolve, RESET_MS));
   }
 
@@ -504,7 +505,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
   function setObjective(obj) {
     const steps = Array.isArray(obj?.steps) ? obj.steps : [];
     const forbidden = Array.isArray(obj?.forbidden) ? obj.forbidden : [];
-    if (!obj || (!steps.length && !forbidden.length)) {
+    if (!obj || (!steps.length && !forbidden.length && !obj.doubt)) {
       els.objective.hidden = true;
       els.objective.replaceChildren();
       return;
@@ -521,6 +522,13 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
       if (i === done) pill.classList.add("is-next");
       nodes.push(pill);
     });
+    // `doubt`: one more potion that the Docteur has forgotten, shown as « ? » (mode Piège).
+    if (obj.doubt) {
+      if (steps.length) nodes.push(el("i", "pill-arrow"));
+      const pill = el("span", "pill is-doubt", "?");
+      if (done === steps.length) pill.classList.add("is-next");
+      nodes.push(pill);
+    }
     if (forbidden.length) {
       if (steps.length) nodes.push(el("i", "pill-gap"));
       for (const id of forbidden) {
@@ -529,7 +537,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
         nodes.push(pill);
       }
     }
-    els.objective.style.setProperty("--n", String(steps.length + forbidden.length));
+    els.objective.style.setProperty("--n", String(steps.length + forbidden.length + (obj.doubt ? 1 : 0)));
     els.objective.replaceChildren(...nodes);
     els.objective.hidden = false;
   }
@@ -596,6 +604,14 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
   // The robot's microphone is open: a child may speak now.
   function setListening(on) {
     els.listen.hidden = !on;
+  }
+
+  // The bottles the Docteur hesitates between (mode Piège) stay marked until the choice;
+  // the other bottles are dimmed. `null` (or reset()) clears it.
+  function setChoice(ids) {
+    const chosen = new Set(Array.isArray(ids) ? ids.map(String) : []);
+    for (const [id, b] of bottles) b.el.classList.toggle("is-choice", chosen.has(id));
+    root.classList.toggle("is-choosing", chosen.size > 0);
   }
 
   function setRobotStatus(status) {
@@ -686,6 +702,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     setTurn,
     setPrompt,
     setListening,
+    setChoice,
     setRecord,
     destroy,
   };

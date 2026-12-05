@@ -33,7 +33,8 @@ export function makeContent() {
   ];
   const lines = {};
   for (const cat of [...REQUIRED_CATEGORIES, ...POTIONS.map((p) => `color_${p.id}`)]) {
-    const placeholder = cat === "turn" ? " {numero}" : cat.startsWith("memory_") ? " {record}" : "";
+    const placeholder = cat === "turn" ? " {numero}" : cat.startsWith("memory_") ? " {record}"
+      : cat === "piege_doubt" ? " {premiere} / {seconde}" : "";
     lines[cat] = { emotion: cat === "idle" ? "waiting" : null, variants: [`${cat} A${placeholder}`, `${cat} B${placeholder}`] };
   }
   lines.forbidden_hit.emotion = "scared1";

@@ -132,7 +132,7 @@ Avec le Docteur :
 - `POST /api/say` accepte en plus `category` (catégorie de `lines.json`, `intro` pour une recette,
   `reaction` pour une réaction) et `detail` ; la page les retrouve à partir du texte. La réponse
   arrive quand il a fini de parler, avec `durationMs: 0` et `transcript` (ce qu'il a dit).
-- Les lignes d'information (recette, tour, touches) lui sont données « à annoncer » ; les autres
+- Les lignes d'information (recette, tour, touches, les deux couleurs du doute en Piège) lui sont données « à annoncer » ; les autres
   sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
 - `POST /api/look` `{ where }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
   `move_head`, dans un message à part qui ne coupe jamais une réplique. La page l'envoie quand la
@@ -166,8 +166,9 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.showTitle(on)` | écran d'accueil plein écran : le titre et la touche « Espace » ; `showMenu` le retire aussi |
 | `lab.showMenu(modes \| null)` | menu plein écran `[{ key: "1", id, label, hint }]`, `null` le ferme |
 | `lab.setMode({ id, label } \| null)` | bandeau du mode en cours |
-| `lab.setObjective(obj \| null)` | consigne affichée : `{ steps: [potionId], done: n, forbidden: [potionId], hidden: bool }`. `hidden` masque les étapes (mode mémoire) |
+| `lab.setObjective(obj \| null)` | consigne affichée : `{ steps: [potionId], done: n, forbidden: [potionId], hidden: bool, doubt: bool }`. `hidden` masque les étapes (mode mémoire) ; `doubt` ajoute après les étapes une pastille « ? », la potion que le Docteur a oubliée (mode Piège) |
 | `lab.flashPotion(potionId, kind)` | `kind` : `"hint"` (montre la potion à choisir), `"ok"`, `"bad"` |
+| `lab.setChoice([potionId, potionId] \| null)` | marque les deux bouteilles entre lesquelles le Docteur hésite (lueur, « ? » au-dessus), les autres sont assombries, jusqu'à `null` ou `reset()` (mode Piège) |
 | `lab.pour(potionId)` → Promise | la bouteille verse dans la fiole ; la fiole prend la couleur du mélange (calculée par le labo avec `mixes`, sinon moyenne des couleurs) |
 | `lab.shake()` → Promise | secoue la fiole |
 | `lab.react(effectId)` → Promise | joue la réaction en grand, résout à la fin (2 à 5 s) |
@@ -229,8 +230,16 @@ Modes :
 1. **Recette** : Reachy dicte une recette de `recipes.json`. Bonne potion :
    elle est versée. Mauvaise : `flashPotion(bad)`, Reachy rouspète gentiment,
    on réessaie. Recette complète : Espace pour secouer, puis la réaction.
-2. **Piège** : comme Recette, avec une potion interdite. Si elle est choisie :
-   explosion.
+2. **Piège** : un pari. Reachy dicte les potions dont il est sûr, versées comme
+   en Recette. La dernière, il l'a oubliée : il hésite entre deux couleurs (la
+   dernière étape de la recette et sa potion interdite) et demande à l'enfant de
+   choisir pour lui (`piege_doubt`). Laquelle explose est tirée au sort
+   (`io.random()`, une chance sur deux) au début du doute : ni la recette ni
+   l'écran ne le disent. Les deux bouteilles restent marquées jusqu'au choix
+   (`setChoice`), les autres touches sont refusées (`flashPotion(bad)`). La
+   mauvaise : elle est versée, explosion (`forbidden_hit`, « c'était donc
+   l'autre »). La bonne : elle est versée, Reachy était sûr de lui
+   (`piege_relief`), puis Espace pour secouer et la réaction de la recette.
 3. **Mémoire** : Reachy montre une suite (`flashPotion(hint)` + nom de la
    couleur), un enfant la refait ; elle s'allonge d'une potion à chaque
    réussite. Une erreur : petite explosion, on affiche le record, et la
@@ -312,7 +321,8 @@ une animation sont ignorées, pas mises en file.
 ```
 
 - `level` 1 à 3 (2, 3 puis 4 potions). `forbidden` non vide = recette du mode
-  Piège ; son `intro` dit clairement quelle potion ne pas toucher.
+  Piège ; son `intro` ne dicte que les potions dont Reachy est sûr : ni la
+  dernière étape ni la potion interdite, les deux entre lesquelles il hésitera.
 - `reaction` : un `id` de `reactions.json` (le combo n'a pas à correspondre).
 
 `content/lines.json` : répliques génériques, par catégorie, plusieurs variantes
@@ -328,6 +338,13 @@ chacune. Le moteur en tire une au hasard. Catégories attendues :
 Catégorie `turn` en plus : appelle l'assistant suivant, avec `{numero}`
 (« Assistant numéro {numero}, à toi ! »). Le moteur remplace `{numero}` et
 `{record}` par le nombre écrit en lettres (« trois »).
+
+Catégories `piege_doubt` et `piege_relief` en plus, pour le mode Piège : le doute
+sur la dernière potion, avec `{premiere}` et `{seconde}` remplacés par le nom dit
+(`spoken`) des deux potions (« C'était la potion rouge ? Ou la potion mauve ? ») ;
+comme `invent_ask`, elle peut poser une question : l'enfant y répond par une
+touche. Puis le soulagement de mauvaise foi quand la bonne potion est choisie
+(« Je le savais »).
 
 Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["..."] }`.
 
@@ -352,7 +369,8 @@ L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
 - sur chaque potion : sa lettre en grand et son nom de couleur ;
 - le nom du mode en cours ;
 - la consigne sous forme de pastilles de couleur, sans phrase ; une potion
-  interdite est barrée ;
+  interdite est barrée ; en Piège, un « ? » à la place de la potion oubliée ;
+- en Piège, un « ? » au-dessus des deux potions entre lesquelles le Docteur hésite ;
 - « Assistant 3 » pour le tour de rôle, ou le prénom de l'enfant ;
 - le sous-titre de ce que dit Reachy ;
 - « Espace » et un dessin de micro quand il faut appuyer pour parler, puis un grand micro qui pulse tant que le micro est ouvert (sans texte) ;

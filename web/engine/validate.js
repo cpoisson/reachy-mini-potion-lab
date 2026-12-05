@@ -8,12 +8,12 @@ export const EFFECTS = [
 export const REQUIRED_CATEGORIES = [
   "welcome", "menu", "mode_recette", "mode_piege", "mode_memoire", "mode_libre",
   "mode_invention", "invent_ask", "invent_nothing",
-  "good_pour", "wrong_pour", "ask_shake", "forbidden_hit", "memory_watch",
+  "good_pour", "wrong_pour", "ask_shake", "forbidden_hit", "piege_doubt", "piege_relief", "memory_watch",
   "memory_your_turn", "memory_fail", "memory_record", "libre_invite", "libre_new",
   "libre_known", "idle", "next_team", "goodbye", "turn",
 ];
 
-const PLACEHOLDERS = new Set(["numero", "record"]);
+const PLACEHOLDERS = new Set(["numero", "record", "premiere", "seconde"]);
 
 const pick = (value, key) =>
   Array.isArray(value) ? value : value && Array.isArray(value[key]) ? value[key] : null;
@@ -153,6 +153,9 @@ export function validateContent(content, emotions) {
   }
   if (n.lines.turn?.variants?.some?.((t) => typeof t === "string" && !t.includes("{numero}"))) {
     add("lines.turn: every variant must contain {numero}");
+  }
+  if (n.lines.piege_doubt?.variants?.some?.((t) => typeof t === "string" && !(t.includes("{premiere}") && t.includes("{seconde}")))) {
+    add("lines.piege_doubt: every variant must contain {premiere} and {seconde}");
   }
   return problems;
 }
