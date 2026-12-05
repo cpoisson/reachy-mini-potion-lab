@@ -57,6 +57,7 @@ web/demo.html             route B
 web/engine/               route C
 test/engine/              route C
 web/main.js               orchestrateur (assemblage)
+web/title.js              orchestrateur (expériences de l'écran d'accueil)
 ```
 
 Le serveur sert `web/` à la racine (`/`), et `content/` sous `/content/`.
@@ -137,7 +138,7 @@ Avec le Docteur :
 - `POST /api/look` `{ where }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
   `move_head`, dans un message à part qui ne coupe jamais une réplique. La page l'envoie quand la
   fiole est secouée (vers l'écran, une fois sur quatre à l'opposé), à une explosion (à l'opposé),
-  puis de face après sa réplique. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
+  puis de face après sa réplique ; de même pendant les expériences de l'écran d'accueil. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
   robot se trouve l'écran.
 - `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
 - `POST /api/listen` `{ timeoutMs }` écoute la réponse d'un enfant (jeu Invention) : le micro s'ouvre,
@@ -163,7 +164,7 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 
 | Méthode | Rôle |
 |---|---|
-| `lab.showTitle(on)` | écran d'accueil plein écran : le titre et la touche « Espace » ; `showMenu` le retire aussi |
+| `lab.showTitle(on)` | écran d'accueil : le titre en haut et la touche « Espace » sur la paillasse, sous un voile léger qui laisse voir les bouteilles et la fiole ; `showMenu` le retire aussi |
 | `lab.showMenu(modes \| null)` | menu plein écran `[{ key: "1", id, label, hint }]`, `null` le ferme |
 | `lab.setMode({ id, label } \| null)` | bandeau du mode en cours |
 | `lab.setObjective(obj \| null)` | consigne affichée : `{ steps: [potionId], done: n, forbidden: [potionId], hidden: bool, doubt: bool }`. `hidden` masque les étapes (mode mémoire) ; `doubt` ajoute après les étapes une pastille « ? », la potion que le Docteur a oubliée (mode Piège) |
@@ -256,13 +257,21 @@ Modes :
    jamais deux fois la même de suite. Si rien n'est entendu, Reachy le dit (`invent_nothing`) et
    l'enfant réessaie une fois ; après deux essais la manche continue quand même.
 
-**Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`) et
-fait parler Reachy en boucle avec la catégorie `title` de `lines.json` (il se présente et raconte
-les bêtises de son labo), une réplique courte environ toutes les trente secondes, jusqu'à la grande barre. Entre deux
-répliques il patiente en silence, avec un petit geste à mi-chemin (`POST /api/emote`, ou un regard
-vers l'écran).
-La touche le coupe aussitôt et le moteur démarre au menu, sans la réplique `welcome`
-(`settings.skipWelcome`).
+**Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`), puis
+joue un événement à la fois, chacun suivi de dix à seize secondes de silence, jusqu'à la grande
+barre : une réplique courte de la catégorie `title` de `lines.json` (il se présente et raconte les
+bêtises de son labo), un petit geste (`POST /api/emote`) ou un coup d'œil vers l'écran, ou une
+expérience. Une expérience revient tous les trois ou quatre événements, jamais deux de suite
+(`web/title.js`) : deux ou trois bouteilles versent, la fiole est secouée et une réaction de
+`reactions.json` se joue, le plus souvent un raté (pschitt, fumée, mousse, slime, explosion),
+rarement une belle réaction ; les bouteilles sont le combo de la réaction. Il regarde parfois
+l'écran pendant que ça chauffe et se détourne d'une explosion. Ensuite, trois fois sur quatre, il
+commente avec une réplique de mauvaise foi de la catégorie `title_experiment` (« C'était prévu. »),
+avec en `detail` le nom de la réaction (« Résultat à l'écran : « … » »), sinon il se tait ; il
+refait face aux enfants et le labo est remis à zéro.
+La grande barre le coupe aussitôt, à tout moment, même au milieu d'une expérience : la scène est
+vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome`
+(`settings.skipWelcome`). Les autres touches ne font rien sur l'écran d'accueil.
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
 défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
@@ -345,6 +354,10 @@ sur la dernière potion, avec `{premiere}` et `{seconde}` remplacés par le nom 
 comme `invent_ask`, elle peut poser une question : l'enfant y répond par une
 touche. Puis le soulagement de mauvaise foi quand la bonne potion est choisie
 (« Je le savais »).
+
+Catégories de l'écran d'accueil, lues par `web/main.js` et pas par le moteur : `title` (il se
+présente, raconte une bêtise) et `title_experiment` (son commentaire de mauvaise foi après une
+expérience ratée ou non, au moins huit variantes).
 
 Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["..."] }`.
 

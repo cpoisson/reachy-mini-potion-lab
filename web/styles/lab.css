@@ -720,7 +720,9 @@ html, body {
 /* ---- title card: the opening card of the cartoon -----------------------------
    Entrance (about 2.6 s): veil, sunburst, « Le labo du » drops, the letters of
    « Docteur Zinzibus » pop one by one, the halo flashes, the key pops.
-   Then idle: slow sunburst, rising bubbles, bobbing title, breathing halo and key. */
+   Then idle: slow sunburst, rising bubbles, bobbing title, breathing halo and key.
+   The title sits above the flask and the key on the bench, under a light veil that is
+   darker behind the title: the Docteur's experiments stay visible on the bench. */
 
 .lab-title {
   position: absolute;
@@ -728,12 +730,10 @@ html, body {
   z-index: 3;
   overflow: hidden;
   display: grid;
-  place-items: center;
+  justify-items: center;
   background:
-    radial-gradient(ellipse 58% 42% at 50% 40%, rgba(46, 22, 70, 0.6), transparent 80%),
-    radial-gradient(ellipse 120% 100% at 50% 42%, rgba(20, 8, 32, 0.5) 35%, rgba(8, 3, 14, 0.92) 100%);
-  -webkit-backdrop-filter: blur(calc(var(--u) * 0.5)) saturate(1.15);
-  backdrop-filter: blur(calc(var(--u) * 0.5)) saturate(1.15);
+    linear-gradient(rgba(10, 4, 18, 0.72), rgba(10, 4, 18, 0.45) calc(var(--u) * 16), transparent calc(var(--u) * 30)),
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(8, 3, 14, 0.55) 100%);
   animation: title-veil 0.6s ease-out both;
 }
 @keyframes title-veil { from { opacity: 0; } to { opacity: 1; } }
@@ -741,10 +741,10 @@ html, body {
 .title-burst {
   position: absolute;
   left: 50%;
-  top: 40%;
-  width: calc(var(--u) * 240);
-  height: calc(var(--u) * 240);
-  margin: calc(var(--u) * -120) 0 0 calc(var(--u) * -120);
+  top: calc(var(--u) * 13);
+  width: calc(var(--u) * 160);
+  height: calc(var(--u) * 160);
+  margin: calc(var(--u) * -80) 0 0 calc(var(--u) * -80);
   background: repeating-conic-gradient(rgba(255, 200, 110, 0.14) 0deg 7.5deg, transparent 7.5deg 15deg);
   -webkit-mask: radial-gradient(circle, #000 6%, transparent 52%);
   mask: radial-gradient(circle, #000 6%, transparent 52%);
@@ -753,6 +753,7 @@ html, body {
 @keyframes burst-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
 @keyframes burst-spin { to { rotate: 360deg; } }
 
+.title-bubbles { position: absolute; inset: 0; }
 .title-bubbles i {
   position: absolute;
   left: var(--x);
@@ -775,11 +776,13 @@ html, body {
 
 .title-stage {
   position: relative;
+  box-sizing: border-box;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--u) * 9);
-  padding-bottom: calc(var(--u) * 8);
+  justify-content: space-between;
+  padding: calc(var(--u) * 2.5) 0 calc(var(--u) * 2.2);
 }
 .title-heading {
   position: relative;
@@ -803,7 +806,7 @@ html, body {
   left: 50%;
   top: 58%;
   width: 125%;
-  height: 230%;
+  height: 170%;
   translate: -50% -50%;
   background: radial-gradient(closest-side, rgba(255, 190, 90, 0.36), rgba(255, 130, 60, 0.12) 55%, transparent);
   animation: halo-flash 0.9s ease-out 1.75s both, halo-breathe 4.5s ease-in-out 2.65s infinite;
@@ -818,13 +821,13 @@ html, body {
 
 .title-small {
   display: block;
-  font-size: calc(var(--u) * 6.5);
+  font-size: calc(var(--u) * 5);
   color: #f6e8c3;
-  margin-bottom: calc(var(--u) * 2);
+  margin-bottom: calc(var(--u) * 1);
   animation: title-drop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
 }
 @keyframes title-drop { from { opacity: 0; transform: translateY(calc(var(--u) * -8)) rotate(-4deg); } to { opacity: 1; transform: none; } }
-.title-big { display: block; font-size: calc(var(--u) * 15); letter-spacing: 0.01em; white-space: nowrap; }
+.title-big { display: block; font-size: calc(var(--u) * 12.5); letter-spacing: 0.01em; white-space: nowrap; }
 .title-word { display: inline-block; }
 .title-letter {
   display: inline-block;
@@ -839,9 +842,9 @@ html, body {
 
 .title-key { animation: key-pop 0.5s cubic-bezier(0.34, 1.7, 0.64, 1) 2.1s both; }
 .title-key .keycap {
-  font-size: calc(var(--u) * 6.5);
-  height: calc(var(--u) * 12);
-  min-width: calc(var(--u) * 46);
+  font-size: calc(var(--u) * 5.4);
+  height: calc(var(--u) * 9.5);
+  min-width: calc(var(--u) * 38);
   border-radius: calc(var(--u) * 2.4);
   animation: key-breathe 2.6s ease-in-out 2.6s infinite;
 }
@@ -856,6 +859,9 @@ html, body {
 .lab-title.is-leaving .title-stage { animation: stage-out 0.34s cubic-bezier(0.5, 0, 0.75, 0) both; }
 @keyframes title-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes stage-out { to { transform: translateY(calc(var(--u) * -3)) scale(1.12); } }
+
+/* Under the title, a line of the Docteur goes above the key. */
+.lab.title-up .hud-subtitle { bottom: calc(var(--u) * 13.5); }
 
 /* ---- reduced motion: keep the game readable, drop the big moves -------------- */
 

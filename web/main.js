@@ -3,6 +3,7 @@
 import { createLab } from './ui/lab.js';
 import { runGame } from './engine/game.js';
 import { numberWords } from './engine/words.js';
+import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
 import * as robot from './robot-client.js';
 
 const STORE_PREFIX = 'savant-fou:';
@@ -190,47 +191,100 @@ const store = {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Title screen: the Docteur introduces himself and rambles until the space bar
-// is pressed. The key cuts him off at once.
-async function titleScreen({ lab, lines, describe, docteur }) {
+// is pressed. One event at a time, with a long silence after each: a short line,
+// a small gesture or glance, or now and then an experiment of his own in the lab
+// (web/title.js), which he may comment on. The key cuts everything at once.
+async function titleScreen({ lab, lines, reactions, potionIds, describe, docteur, look }) {
   lab.showTitle?.(true);
   let started = false;
+  let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
     const onKey = (event) => {
       if (event.code !== 'Space' || event.repeat) return;
       event.preventDefault();
       window.removeEventListener('keydown', onKey);
       started = true;
-      robot.stop().catch(() => {});
+      stopped = robot.stop().catch(() => {});
       resolve();
     };
     window.addEventListener('keydown', onKey);
   });
-  const variants = lines.title?.variants ?? lines.welcome?.variants ?? [];
-  // He speaks now and then; in between he waits in silence, with a small gesture halfway.
-  const QUIET_MOVES = ['thoughtful1', 'curious1', 'boredom1', 'impatient1', 'screen'];
-  const pause = () => Promise.race([pressed, sleep(10000 + Math.random() * 6000)]);
-  (async () => {
+  const until = (promise) => Promise.race([pressed, promise]);
+  const wait = (ms) => until(sleep(ms));
+  // His head faces the children, except for a glance at the screen or a turn away from an explosion.
+  let facing = 'front';
+  const turn = (where) => {
+    if (started || where === facing) return;
+    facing = where;
+    look(where);
+  };
+  const picker = (variants) => {
     let last = -1;
-    await Promise.race([pressed, sleep(700)]);
-    while (!started && variants.length) {
+    return () => {
+      if (!variants.length) return null;
       let pick = Math.floor(Math.random() * variants.length);
       if (pick === last) pick = (pick + 1) % variants.length;
       last = pick;
-      const text = variants[pick];
-      if (!docteur) lab.setSubtitle(text);
-      await robot.say(text, describe(text)).catch(() => {});
-      if (!docteur) lab.setSubtitle(null);
-      await pause();
-      if (started) break;
+      return variants[pick];
+    };
+  };
+  const nextLine = picker(lines.title?.variants ?? lines.welcome?.variants ?? []);
+  const nextComment = picker(lines.title_experiment?.variants ?? []);
+  const say = async (text, meta) => {
+    if (!docteur) lab.setSubtitle(text);
+    await robot.say(text, meta).catch(() => {});
+    if (!docteur) lab.setSubtitle(null);
+  };
+  const QUIET_MOVES = ['thoughtful1', 'curious1', 'boredom1', 'impatient1', 'screen'];
+  const events = {
+    async line() {
+      const text = nextLine();
+      if (text) await say(text, describe(text));
+    },
+    async gesture() {
       const move = QUIET_MOVES[Math.floor(Math.random() * QUIET_MOVES.length)];
-      if (move !== 'screen') robot.emote(move);
-      else if (docteur) robot.look('screen');
-      await pause();
+      if (move !== 'screen') {
+        robot.emote(move);
+        return;
+      }
+      turn('screen');
+      await wait(3000);
+      turn('front');
+    },
+    async experiment() {
+      const experiment = pickExperiment(reactions, potionIds);
+      if (!experiment) return;
+      await playExperiment(lab, experiment, {
+        alive: () => !started,
+        until,
+        beforeShake: () => Math.random() < 0.5 && turn('screen'),
+        beforeReact: (effect) => effect === 'explosion' && turn('away'),
+      });
+      if (started) return;
+      // Usually one line of bad faith about the result, sometimes nothing.
+      const text = Math.random() < 0.75 ? nextComment() : null;
+      if (text) await say(text, { ...describe(text), detail: `Résultat à l'écran : « ${experiment.reaction.name} »` });
+      turn('front');
+      await wait(800);
+      if (!started) lab.reset();
+    },
+  };
+  (async () => {
+    const past = [];
+    await wait(700);
+    while (!started) {
+      const kind = nextTitleEvent(past);
+      past.push(kind);
+      past.splice(0, past.length - 4);
+      await events[kind]();
+      await wait(10000 + Math.random() * 6000);
     }
   })();
   await pressed;
+  lab.reset(); // an experiment cut short leaves no liquid, effect or smoke behind
   lab.setSubtitle(null);
   lab.showTitle?.(false);
+  if (facing !== 'front') stopped.then(() => look('front'));
 }
 
 async function main() {
@@ -279,7 +333,15 @@ async function main() {
   const describe = createDescriber(content);
   if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
-  await titleScreen({ lab, lines: content.lines, describe, docteur });
+  await titleScreen({
+    lab,
+    lines: content.lines,
+    reactions: content.reactions,
+    potionIds: content.potions.map((p) => p.id),
+    describe,
+    docteur,
+    look: turn,
+  });
   content.settings = { ...content.settings, skipWelcome: true };
 
   const abort = new AbortController();

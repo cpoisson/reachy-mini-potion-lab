@@ -28,6 +28,12 @@ const SITUATIONS = {
       "Dis une seule phrase courte : présente-toi, ou raconte une bêtise de ton laboratoire, " +
       "différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur la grande barre pour commencer.",
   },
+  title_experiment: {
+    what:
+      "L'écran d'accueil est affiché, le jeu n'a pas commencé. Tout seul, tu viens de faire une expérience : " +
+      "des potions dans la fiole, une secousse, et voici le résultat. Commente-le en une phrase très courte, " +
+      "de mauvaise foi : c'était prévu, ce n'est jamais ta faute.",
+  },
   welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
   menu: { what: "Le menu du jeu est affiché : chaque jeu a un numéro, à choisir au clavier.", info: true },
   mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },

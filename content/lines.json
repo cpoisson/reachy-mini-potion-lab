@@ -14,6 +14,21 @@
       "J'attends mes assistants. Appuyez sur la grande barre pour commencer. Sans vous presser."
     ]
   },
+  "title_experiment": {
+    "emotion": null,
+    "variants": [
+      "C'était prévu.",
+      "Presque. C'est exactement ce que je voulais, presque.",
+      "Voilà. C'est tout à fait normal.",
+      "La potion n'a pas lu la recette. Ce n'est pas ma faute.",
+      "Très intéressant. Je note : ne jamais recommencer.",
+      "C'était un essai. Le vrai, ce sera plus tard.",
+      "La fiole a mal compris. Ça arrive aux fioles.",
+      "Une réussite. Je le savais depuis le début.",
+      "Personne n'a rien vu. Très bien.",
+      "Je voulais vérifier que la fiole marche. Elle marche."
+    ]
+  },
   "welcome": {
     "emotion": "welcoming1",
     "variants": [
