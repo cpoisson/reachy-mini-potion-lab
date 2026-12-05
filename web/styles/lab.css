@@ -38,7 +38,7 @@ html, body {
 .lab-world, .lab-hud, .lab-menu { position: absolute; inset: 0; }
 .lab-hud { pointer-events: none; z-index: 2; }
 .lab.menu-open .lab-hud { z-index: 4; }
-.lab.menu-open .lab-hud > :not(.hud-subtitle, .hud-robot) { visibility: hidden; }
+.lab.menu-open .lab-hud > :not(.hud-subtitle, .hud-robot, .hud-listen--voice) { visibility: hidden; }
 .lab-menu { z-index: 3; }
 .lab.title-up .lab-hud { z-index: 4; }
 .lab.title-up .lab-hud > :not(.hud-subtitle, .hud-robot) { visibility: hidden; }
@@ -632,6 +632,17 @@ html, body {
   box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, 0.55);
 }
 .hud-listen[hidden] { display: none; }
+/* Voice play: open during every wait, so small, beside the key prompt rather than over it. */
+.hud-listen--voice {
+  top: calc(var(--u) * 16.2);
+  left: calc(50% + var(--u) * 21);
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  transform: none;
+  border-width: calc(var(--u) * 0.35);
+}
+/* On the menu, the child names a game: the sign stays visible, under the cards. */
+.lab.menu-open .hud-listen--voice { top: auto; bottom: calc(var(--u) * 9); left: 50%; transform: translateX(-50%); }
 .hud-listen .mic { width: 58%; height: 58%; color: #fff; fill: #fff; }
 .listen-ring {
   position: absolute;

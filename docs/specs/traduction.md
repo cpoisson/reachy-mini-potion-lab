@@ -40,6 +40,12 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
   quand les prénoms des enfants sont connus, cette ligne est remplacée par `namesRule`.
 - `page.assistantNumber` est le début des répliques `libre_invite` (« Assistant numéro ») : il est
   remplacé par le prénom de l'enfant.
+- `voicePlay` est le paragraphe ajouté à la fin des instructions quand on joue à la voix. Les noms des
+  outils (`game_choose`, `game_pour`, `game_shake`), les refus (`not_now`, `already_poured`,
+  `unknown`) et `[LABO]` restent tels quels (`check-content` le vérifie). Il passe avant les règles
+  des instructions : il dit que le Docteur peut, ici, demander à l'enfant ce qu'il veut faire.
+  `page.voiceRound` est ajouté à la précision du début d'une manche, à la voix : l'enfant dira les
+  couleurs puis « secoue », avec le mot que dirait un enfant dans cette langue.
 - L'écran des réglages est lu par un parent, de loin : des textes courts. `playAutoHint` est suivi du
   nom d'une façon de jouer (« Selon le nombre de joueurs : » puis « À la voix ») ; `playVoiceHint` et
   `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer.

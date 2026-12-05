@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, cpSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, CONTENT_DIR, PACK_FILES } from "../scripts/check-content.mjs";
 
 const data = loadData();
@@ -41,4 +44,22 @@ test("content/langs.json lists the complete packs, for the page without a server
   assert.deepEqual(checkLangsList(), []);
   assert.ok(packLanguages().includes("fr"));
   assert.equal(packLanguages().includes("lang-incomplete"), false);
+});
+
+test("docteur.json: the voice-play paragraph and the round detail are required, tool names kept", () => {
+  for (const lang of packLanguages()) {
+    const docteur = JSON.parse(readFileSync(join(CONTENT_DIR, lang, "docteur.json"), "utf8"));
+    assert.ok(docteur.voicePlay.includes("game_pour"), lang);
+    assert.ok(docteur.page.voiceRound, lang);
+  }
+  const dir = mkdtempSync(join(tmpdir(), "voice-play-"));
+  cpSync(join(CONTENT_DIR, "en"), dir, { recursive: true });
+  const docteur = JSON.parse(readFileSync(join(dir, "docteur.json"), "utf8"));
+  docteur.voicePlay = docteur.voicePlay.replaceAll("game_shake", "game_secouer");
+  delete docteur.page.voiceRound;
+  writeFileSync(join(dir, "docteur.json"), JSON.stringify(docteur));
+  const problems = checkLanguage(dir, data, reference);
+  assert.ok(problems.some((p) => /« voicePlay » doit garder « game_shake »/.test(p)), problems.join("\n"));
+  assert.ok(problems.some((p) => /« page\.voiceRound » \(début de manche/.test(p)), problems.join("\n"));
+  assert.ok(problems.some((p) => /« page\.voiceRound » manquant/.test(p)), "the French reference requires it too");
 });

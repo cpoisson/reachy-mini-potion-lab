@@ -28,3 +28,13 @@ export function playerNames(players) {
   const names = (Array.isArray(players) ? players : []).map((name) => String(name ?? "").trim());
   return names.length && names.every(Boolean) ? names : [];
 }
+
+/**
+ * The instructions for voice play: the pack's `voicePlay` paragraph (docteur.json) appended at the
+ * end, so that it comes after, and wins over, the base rules. Unchanged when the pack has none.
+ */
+export function withVoicePlay(instructions, texts) {
+  const paragraph = String(texts?.voicePlay ?? '').trim();
+  if (!paragraph) return instructions;
+  return `${String(instructions).trimEnd()}\n\n${paragraph}\n`;
+}

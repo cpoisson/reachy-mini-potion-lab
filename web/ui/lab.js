@@ -616,9 +616,11 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [], te
     els.prompt.firstElementChild.textContent = text ?? "";
   }
 
-  // The robot's microphone is open: a child may speak now.
-  function setListening(on) {
+  // The robot's microphone is open: a child may speak now. `kind` "voice" (voice play, open during
+  // every wait): a smaller sign beside the key prompt, which must stay readable.
+  function setListening(on, kind = null) {
     els.listen.hidden = !on;
+    els.listen.classList.toggle("hud-listen--voice", Boolean(on) && kind === "voice");
   }
 
   // The bottles the Docteur hesitates between (mode Piège) stay marked until the choice;

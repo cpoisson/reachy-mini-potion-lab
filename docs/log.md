@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Jeu à la voix** : dans l'application Reachy Mini, l'enfant dit le jeu, les couleurs et « secoue » au Docteur, dont les outils (`game.voice`, `game.action`) passent par la même file que le clavier avec un verdict du moteur (`ok`, `not_now`, `already_poured`, `unknown`) ; micro ouvert pendant les attentes, coupé quand il parle ; une réplique après chaque potion ; paragraphe `voicePlay` dans les cinq langues ; avec le serveur Node, toujours au clavier (#75).
 * **Un seul joueur** : sans nom, plus de pastille « Assistant 1 » ni d'« Assistant numéro un » dans les consignes ; la personnalité reçoit `soloRule` (#76).
 * **Réglages** : un seul écran des réglages remplace le panneau des joueurs, ouvert par le bouton à engrenage ou la touche Tab dans toutes les langues (plus de `playersKey`) : langue (chaque langue écrite dans sa langue), joueurs (1 par défaut, noms repliés), façon de jouer (`playMode` : à la voix ou au clavier, pas encore utilisée par le jeu), côté de l'écran ; un seul objet versionné dans le navigateur, ouvert tout seul à la première visite (#73).
 * **Avant publication** : le panneau des joueurs dit vrai (les noms partent au robot et à son service de voix), un nom ne garde que des lettres, bouton « Oublier les joueurs », micro coupé quand la page se ferme, règles de la personnalité pour des enfants (rien de personnel, rien à manger, ni personnes réelles ni marques, plus de nombre fixe d'enfants) dans les cinq langues, « fregona » remplacée en espagnol (#71).

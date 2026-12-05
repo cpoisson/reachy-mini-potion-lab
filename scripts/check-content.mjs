@@ -37,6 +37,9 @@ export const PACK_FILES = [
   'pack.json', 'potions.json', 'reactions.json', 'recipes.json', 'lines.json', 'docteur.json',
   'instructions.txt', 'greeting.txt',
 ];
+// Words of docteur.json « voicePlay » that the app and the game read as they are: the tools of the
+// Reachy Mini app, the page's refusals, the marker of the game's messages.
+export const VOICE_PLAY_WORDS = ['game_choose', 'game_pour', 'game_shake', 'not_now', 'already_poured', 'unknown', '[LABO]'];
 // A potion key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
 // never `p`, held down to open the Docteur's microphone. The settings open with Tab, in every language.
 const RESERVED_KEYS = ['p'];
@@ -437,6 +440,15 @@ export function checkLanguage(dir, data, reference = null) {
       const { situations: _, ...refRest } = reference.docteur;
       sameShape(file, rest, refRest);
     }
+    // Voice play: the paragraph added to the persona keeps the tools' names, the refusals and [LABO]
+    // as they are; the detail of a round's start says the child will speak.
+    if (!isText(docteur.voicePlay)) problem(`${file}: « voicePlay » (paragraphe du jeu à la voix) manquant`);
+    else {
+      for (const word of VOICE_PLAY_WORDS) {
+        if (!docteur.voicePlay.includes(word)) problem(`${file}: « voicePlay » doit garder « ${word} » tel quel`);
+      }
+    }
+    if (!isText(docteur.page?.voiceRound)) problem(`${file}: « page.voiceRound » (début de manche, jeu à la voix) manquant`);
     const needed = [...Object.keys(data.lines ?? {}).filter((c) => !c.startsWith('color_')), ...EXTRA_SITUATIONS];
     if (!situations || typeof situations !== 'object') problem(`${file}: « situations » manquant`);
     else {

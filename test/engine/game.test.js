@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { STORE_KEYS } from "../../web/engine/game.js";
 import { readFileSync } from "node:fs";
 import { numberWords } from "../../web/engine/words.js";
-import { makeContent, play, createFakeIo, P, SHAKE, NEXT, MENU, MODE, WAIT, ABORT } from "./fixtures.js";
+import { makeContent, play, createFakeIo, P, SHAKE, NEXT, MENU, MODE, WAIT, ABORT, VOICE } from "./fixtures.js";
 import { runGame } from "../../web/engine/game.js";
 
 const unhandled = [];
@@ -670,4 +670,101 @@ test("Échap pressed while the menu line is spoken also goes back to the title s
   await runGame(fake.io, makeContent());
   assert.equal(titles, 1);
   assert.ok(fake.cats().includes("mode_libre"));
+});
+
+// ---- Voice play: what the engine accepts now (io.nextInput's verdict) ---------------------------
+const voiceContent = (players = 1) => {
+  const c = withPlayers(players);
+  c.settings.playMode = "voice";
+  return c;
+};
+const verdicts = (f) => f.voices().map(([input, said]) => `${input.type}:${input.potionId ?? input.key ?? ""}=${said}`);
+
+test("voice play: every real wait carries a verdict, keys are handed over as before", T, async () => {
+  const f = createFakeIo({ script: [] });
+  const seen = [];
+  const next = f.io.nextInput;
+  f.io.nextInput = (options) => {
+    if (options.timeoutMs > 0) seen.push(typeof options.verdict);
+    return next(options);
+  };
+  await runGame(f.io, makeContent());
+  assert.deepEqual(seen, ["function"]);
+});
+
+test("voice play: on the menu a game is ok, a game not offered is unknown, anything else not_now", T, async () => {
+  const f = await play({ script: [VOICE(P("bleu")), VOICE(SHAKE), VOICE(MODE("5")), VOICE(MODE("4"))] }, voiceContent());
+  assert.deepEqual(verdicts(f), ["potion:bleu=not_now", "shake:=not_now", "mode:5=unknown", "mode:4=ok"]);
+  assert.ok(f.cats().includes("mode_libre"));
+  const withInvention = await play({ script: [VOICE(MODE("5"))], listens: [] }, voiceContent());
+  assert.deepEqual(verdicts(withInvention), ["mode:5=ok"]);
+  assert.ok(withInvention.cats().includes("mode_invention"));
+});
+
+test("voice play: a whole Recette by voice; the shake is not_now until every potion is in", T, async () => {
+  const f = await play({
+    script: [VOICE(MODE("1")), VOICE(SHAKE), VOICE(P("vert")), VOICE(P("bleu")), VOICE(P("jaune")), VOICE(P("rouge")), VOICE(SHAKE)],
+  }, voiceContent());
+  assert.deepEqual(verdicts(f), [
+    "mode:1=ok", "shake:=not_now", "potion:vert=ok", "potion:bleu=ok", "potion:jaune=ok", "potion:rouge=not_now", "shake:=ok",
+  ]);
+  assert.deepEqual(pours(f).slice(0, 2), ["bleu", "jaune"]);
+  assert.deepEqual(f.labCalls("react")[0], ["mousse"]);
+});
+
+test("voice play: every pour of a Recette gets a line, a wrong one each time; keys mode unchanged", T, async () => {
+  const script = [MODE("1"), P("vert"), P("vert"), P("bleu"), P("jaune"), P("rouge"), SHAKE, NEXT, P("bleu"), P("jaune"), P("rouge"), SHAKE];
+  const voice = await play({ script }, voiceContent());
+  const lines = (f) => f.trace().filter((x) => /^(lab\.pour|lab\.flashPotion:vert|say:(good_pour|wrong_pour|ask_shake))/.test(x));
+  assert.deepEqual(lines(voice).slice(0, 8), [
+    "lab.flashPotion:vert", "say:wrong_pour", "lab.flashPotion:vert", "say:wrong_pour",
+    "lab.pour:bleu", "say:good_pour", "lab.pour:jaune", "say:ask_shake",
+  ]);
+  // the second recipe (three potions): a line after each pour but the last, which ask_shake follows
+  const second = lines(voice).slice(lines(voice).lastIndexOf("say:ask_shake") - 5);
+  assert.deepEqual(second, ["lab.pour:bleu", "say:good_pour", "lab.pour:jaune", "say:good_pour", "lab.pour:rouge", "say:ask_shake"]);
+  // with keys: one wrong_pour for the step, praise left to chance (0.5 > 0.4: none)
+  const keys = await play({ script }, withPlayers(1));
+  assert.equal(keys.cats().filter((c) => c === "wrong_pour").length, 1);
+  assert.equal(keys.cats().filter((c) => c === "good_pour").length, 0);
+});
+
+test("voice play: Libre by voice; already_poured, not_now before two potions and once the flask is full", T, async () => {
+  const f = await play({
+    script: [
+      VOICE(MODE("4")), VOICE(SHAKE), VOICE(P("bleu")), VOICE(P("bleu")), VOICE(SHAKE), VOICE(P("jaune")),
+      VOICE(P("rouge")), VOICE(P("vert")), VOICE(P("jaune")), VOICE(SHAKE),
+    ],
+  }, voiceContent());
+  assert.deepEqual(verdicts(f), [
+    "mode:4=ok", "shake:=not_now", "potion:bleu=ok", "potion:bleu=already_poured", "shake:=not_now", "potion:jaune=ok",
+    "potion:rouge=ok", "potion:vert=not_now", "potion:jaune=already_poured", "shake:=ok",
+  ]);
+  assert.deepEqual(pours(f), ["bleu", "jaune", "rouge"]);
+  assert.deepEqual(f.labCalls("react"), [["arcenciel"]]);
+  // a refused action leaves no trace in the lab: no flash, no ask_shake
+  assert.deepEqual(f.labCalls("flashPotion"), []);
+  assert.equal(f.cats().includes("ask_shake"), false);
+  // each pour got its line
+  const t = f.trace().filter((x) => /^(lab\.pour|say:good_pour)/.test(x));
+  assert.deepEqual(t, ["lab.pour:bleu", "say:good_pour", "lab.pour:jaune", "say:good_pour", "lab.pour:rouge", "say:good_pour"]);
+});
+
+test("voice play: keys and voice mix in the same round; Libre with keys keeps its old answers", T, async () => {
+  const f = await play({ script: [MODE("4"), VOICE(P("bleu")), P("bleu"), P("jaune"), VOICE(SHAKE)] }, voiceContent());
+  assert.deepEqual(pours(f), ["bleu", "jaune"]);
+  assert.deepEqual(f.labCalls("flashPotion"), [["bleu", "bad"]]); // the key duplicate is flashed, as before
+  assert.equal(f.labCalls("shake").length, 1);
+});
+
+test("voice play: Piège and Mémoire take voice pours through the same verdicts", T, async () => {
+  // Piège: the doubt accepts only its two candidates.
+  const piege = await play({
+    script: [VOICE(MODE("2")), VOICE(P("bleu")), VOICE(P("vert")), VOICE(P("jaune"))],
+  }, voiceContent());
+  assert.deepEqual(verdicts(piege), ["mode:2=ok", "potion:bleu=ok", "potion:vert=not_now", "potion:jaune=ok"]);
+  assert.deepEqual(piege.labCalls("flashPotion").filter(([, kind]) => kind === "bad"), []); // a refused voice pour flashes nothing
+  // Mémoire: any potion is taken while the child replays the sequence.
+  const memoire = await play({ script: [VOICE(MODE("3")), VOICE(SHAKE), VOICE(P("rouge"))] }, voiceContent());
+  assert.deepEqual(verdicts(memoire), ["mode:3=ok", "shake:=not_now", "potion:rouge=ok"]);
 });
