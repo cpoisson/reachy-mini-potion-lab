@@ -39,7 +39,7 @@ export const PACK_FILES = [
 ];
 // Words of docteur.json « voicePlay » that the app and the game read as they are: the tools of the
 // Reachy Mini app, the page's refusals, the marker of the game's messages.
-export const VOICE_PLAY_WORDS = ['game_choose', 'game_pour', 'game_shake', 'not_now', 'already_poured', 'unknown', '[LABO]'];
+export const VOICE_PLAY_WORDS = ['game_choose', 'game_pour', 'not_now', 'already_poured', 'unknown', '[LABO]'];
 // A potion key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
 // never `p`, held down to open the Docteur's microphone. The settings open with Tab, in every language.
 const RESERVED_KEYS = ['p'];
