@@ -9,6 +9,7 @@ import { loadSettings, saveSettings, forgetNames, sessionSettings, pickLanguage,
 import { openSettings, settingsOpen, gearIcon, SETTINGS_KEY_NAME } from './settings-screen.js';
 import * as apiRobot from './robot-client.js';
 import { chooseRobot } from './robot-mode.js';
+import { createInputQueue, actionToInput, createMicPolicy, voiceRoundMeta } from './voice-play.js';
 
 // The robot client: web/robot-client.js with the Node server, web/robot-rpc.js inside the Reachy
 // Mini app (web/robot-mode.js decides, at page start).
@@ -101,13 +102,11 @@ function createDescriber(content) {
   };
 }
 
-// Keyboard → engine inputs. A key pressed while nobody is waiting is dropped,
-// not queued: children mash keys during speech and animations. Escape is the
-// exception: it is kept and it cuts the current speech.
-function createInputs(potions, { talkKey = null } = {}) {
+// Keyboard → engine inputs, through the queue that voice actions also use (web/voice-play.js). A
+// key pressed while nobody is waiting is dropped, not queued: children mash keys during speech and
+// animations. Escape is the exception: it is kept and it cuts the current speech.
+function createInputs(potions, { talkKey = null, queue, mic }) {
   const byKey = new Map(potions.map((p) => [p.key, p.id]));
-  let waiter = null;
-  let pendingMenu = false;
 
   function toInput(event) {
     if (event.key === 'Escape') return { type: 'menu' };
@@ -118,21 +117,16 @@ function createInputs(potions, { talkKey = null } = {}) {
     return potionId ? { type: 'potion', potionId } : null;
   }
 
-  // Push-to-talk: the robot's microphone is open only while the key is held.
+  // Push-to-talk: the robot's microphone is open while the key is held (and, by voice, whenever the
+  // engine waits for a child: web/voice-play.js createMicPolicy).
   if (talkKey) {
-    let talking = false;
-    const setTalking = (on) => {
-      if (talking === on) return;
-      talking = on;
-      robot.mic(on);
-    };
     window.addEventListener('keydown', (event) => {
-      if (event.key.toLowerCase() === talkKey) setTalking(true);
+      if (event.key.toLowerCase() === talkKey) mic.hold(true);
     });
     window.addEventListener('keyup', (event) => {
-      if (event.key.toLowerCase() === talkKey) setTalking(false);
+      if (event.key.toLowerCase() === talkKey) mic.hold(false);
     });
-    window.addEventListener('blur', () => setTalking(false));
+    window.addEventListener('blur', () => mic.hold(false));
   }
 
   window.addEventListener('keydown', (event) => {
@@ -141,38 +135,10 @@ function createInputs(potions, { talkKey = null } = {}) {
     const input = toInput(event);
     if (!input) return;
     event.preventDefault();
-    if (waiter) {
-      const resolve = waiter;
-      waiter = null;
-      resolve(input);
-    } else if (input.type === 'menu') {
-      pendingMenu = true;
-      robot.stop().catch(() => {});
-    }
+    if (!queue.press(input) && input.type === 'menu') robot.stop().catch(() => {});
   });
 
-  return function nextInput({ timeoutMs } = {}) {
-    if (pendingMenu) {
-      pendingMenu = false;
-      return Promise.resolve({ type: 'menu' });
-    }
-    // The engine drains with timeoutMs 0 before each real wait: nothing is
-    // ever buffered here, so there is nothing to hand over.
-    if (timeoutMs === 0) return Promise.resolve(null);
-    return new Promise((resolve) => {
-      let timer = null;
-      waiter = (input) => {
-        clearTimeout(timer);
-        resolve(input);
-      };
-      if (timeoutMs != null) {
-        timer = setTimeout(() => {
-          waiter = null;
-          resolve(null);
-        }, timeoutMs);
-      }
-    });
-  };
+  return queue.nextInput;
 }
 
 const store = {
@@ -401,15 +367,18 @@ async function main() {
   const fileNames = !session.names.length && Array.isArray(config.players) ? config.players : [];
   const names = session.names.length ? session.names : fileNames;
   const players = names.length || session.players;
-  // `playMode`: "voice" (the child speaks to the Docteur) or "keys". Only stored and passed on for now:
-  // the voice way of playing is not built yet.
-  content.settings = { ...content.settings, players, play: session.play, playMode: playMode({ play: session.play, players, canListen }) };
+  // `playMode`: "voice" (the child speaks to the Docteur, whose tools pour and shake: inside the Reachy
+  // Mini app only, robot.canPlayByVoice) or "keys". With the Node server it is always keys.
+  const canPlayByVoice = canListen && Boolean(robot.canPlayByVoice);
+  const voicePlay = playMode({ play: session.play, players, canListen: canPlayByVoice }) === 'voice';
+  content.settings = { ...content.settings, players, play: session.play, playMode: voicePlay ? 'voice' : 'keys' };
   // The robot's side the screen is on, when chosen here or in the address (else the server's or the app's).
   const screenSide = session.screen ?? undefined;
   // Inside the Reachy Mini app the page sets up the Docteur itself: his persona in this language,
-  // with these names, the app's language, the microphone off. Not waited for: he joins when ready.
+  // with these names, voice play on or off, the app's language, the microphone off. Not waited for:
+  // he joins when ready.
   const alone = content.settings.players === 1 && !names[0];
-  robot.start?.({ lang, players: names, texts: content.docteur, solo: alone });
+  robot.start?.({ lang, players: names, texts: content.docteur, solo: alone, voicePlay });
   let currentTurn = null;
   const labForEngine = Object.create(lab);
   labForEngine.setTurn = (n) => {
@@ -419,6 +388,19 @@ async function main() {
   };
   // The space bar both shakes and continues: the screen always shows « Espace ».
   labForEngine.setPrompt = (kind) => lab.setPrompt(kind === 'next' ? 'shake' : kind);
+  // The game being played, for what the Docteur is told at the start of a round by voice.
+  let currentMode = null;
+  labForEngine.setMode = (mode) => {
+    currentMode = mode?.id ?? null;
+    return lab.setMode(mode);
+  };
+  // Voice play: the microphone opens while the engine waits for a child and he is not speaking
+  // (web/voice-play.js); the Docteur's game tools reach the engine as inputs, like keys, through the
+  // same queue. `p` held opens it in both ways of playing.
+  const mic = createMicPolicy({ mic: (on) => robot.mic(on), setListening: (on) => lab.setListening(on, 'voice'), voice: voicePlay });
+  const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
+  const potionIds = content.potions.map((p) => p.id);
+  if (voicePlay) robot.onAction?.((action) => queue.offer(actionToInput(action, potionIds)));
   // With the Docteur, a gesture travels with the line that follows it.
   let pendingGesture = null;
   // He faces the children, except at key moments: he watches the screen when the flask is
@@ -456,7 +438,9 @@ async function main() {
     languages: { lang, langs, names: languageNames },
     settings: {
       current: { ...session, lang, players, names },
-      canListen,
+      // The way of playing by voice needs the app's game tools: with the Node server, the screen says
+      // the Docteur cannot listen and offers the keys.
+      canListen: canPlayByVoice,
       screenSide: session.screen ?? config.screenSide ?? 'left',
     },
   });
@@ -489,11 +473,14 @@ async function main() {
           : fillText(page.inventByNumber, { numero: numberWords(currentTurn, content.numbers) });
         meta = { ...meta, detail };
       }
+      // By voice, at the start of a round of Recette and Libre: the child will say the colours and
+      // « secoue » aloud (the line itself speaks of keys).
+      if (voicePlay) meta = voiceRoundMeta(meta, currentMode, page);
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;
       if (!docteur) lab.setSubtitle(text);
       try {
-        await robot.say(text, meta);
+        await mic.speaking(() => robot.say(text, meta));
         if (turned && FACE_AGAIN_AFTER.has(meta.category)) turn('front');
       } catch (error) {
         console.warn('say failed', error);
@@ -505,7 +492,7 @@ async function main() {
       if (docteur) pendingGesture = { move, at: Date.now() };
       else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
-    nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null }),
+    nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null, queue, mic }),
     // Échap on the menu: back to the title screen, until the space bar.
     title: showTitle,
     // Only the Docteur can hear a child: without him the engine does not offer the Invention game.

@@ -14,6 +14,13 @@ export function fakeApp({ handlers = {}, reachable = true } = {}) {
     "game.emote": (p) => ({ ok: true, move: p.move }),
     "game.look": (p) => ({ ok: true, where: p.where }),
     "game.stop": () => ({ ok: true }),
+    "game.voice": (p) => ({
+      voice: { enabled: p.enabled, max_open_seconds: p.enabled ? p.max_open_seconds ?? 30 : 30 },
+      tools: p.enabled ? ["game_choose", "game_pour", "game_shake"] : [],
+      live: true,
+      message: "Tools updated.",
+    }),
+    "game.action_result": () => ({ received: true, in_time: true }),
   };
   const answer = { ...defaults, ...handlers };
 

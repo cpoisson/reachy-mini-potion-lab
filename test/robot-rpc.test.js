@@ -32,7 +32,7 @@ function setup(options = {}) {
   const app = fakeApp(options);
   const rpc = createRpc({ url: "ws://reachy-mini.local:7860/rpc", WebSocketImpl: app.WebSocket, log: quiet, retryMs: 5 });
   const robot = createRobotRpc({
-    rpc, app: { app: "zinzibus", language: "fr" }, langs: ["de", "en", "es", "fr", "pt"],
+    rpc, app: options.config ?? { app: "zinzibus", language: "fr" }, langs: ["de", "en", "es", "fr", "pt"],
     screenSide: options.screenSide ?? "left", fetchImpl: contentFetch, log: quiet, timings: fast,
   });
   return { app, rpc, robot };
@@ -40,7 +40,7 @@ function setup(options = {}) {
 
 async function started(options) {
   const s = setup(options);
-  assert.deepEqual(await s.robot.start({ lang: "fr", players: [], texts: fr }), { ok: true });
+  assert.deepEqual(await s.robot.start({ lang: "fr", players: [], texts: fr, voicePlay: Boolean(options?.config?.voice) }), { ok: true });
   s.app.calls.length = 0;
   return s;
 }
@@ -254,4 +254,99 @@ test("leaving the page mutes the microphone: conversation.mic inside the app, /a
   assert.equal(fetched[0][0], "/api/mic");
   assert.equal(fetched[0][1].keepalive, true);
   assert.deepEqual(JSON.parse(fetched[0][1].body), { on: false });
+});
+
+// ---- voice play: game.voice, game.action ---------------------------------------------------------
+const VOICE_APP = { app: "zinzibus", language: "fr", persona: "profile", voice: { enabled: false, max_open_seconds: 30 } };
+const results = (app) => app.calls.filter(([m]) => m === "game.action_result").map(([, p]) => p);
+
+test("voice play: the paragraph in the persona, game.voice on before language.set; keys turn it off", async () => {
+  const { app, robot } = setup({ config: VOICE_APP });
+  assert.equal(robot.canPlayByVoice, true);
+  await robot.start({ lang: "fr", players: [], texts: fr, voicePlay: true });
+  assert.deepEqual(without(app.methods(), "conversation.status"), ["game.persona", "game.voice", "language.set", "conversation.mic"]);
+  assert.deepEqual(app.calls.find(([m]) => m === "game.voice")[1], { enabled: true, max_open_seconds: 120 });
+  const persona = app.calls.find(([m]) => m === "game.persona")[1].instructions;
+  const base = readFileSync(new URL("../content/fr/instructions.txt", import.meta.url), "utf8");
+  assert.ok(persona.startsWith(base.trimEnd()));
+  assert.ok(persona.trimEnd().endsWith(fr.voicePlay), "the paragraph comes last, after the base rules");
+
+  const keys = setup({ config: VOICE_APP });
+  await keys.robot.start({ lang: "fr", players: [], texts: fr, voicePlay: false });
+  assert.deepEqual(keys.app.calls.find(([m]) => m === "game.voice")[1], { enabled: false });
+  assert.equal(keys.app.calls.find(([m]) => m === "game.persona")[1].instructions, base, "no paragraph with keys");
+});
+
+test("voice play: an app without it (no voice in game.config) is never asked, and voice play is off", async () => {
+  const { app, robot } = setup();
+  assert.equal(robot.canPlayByVoice, false);
+  await robot.start({ lang: "fr", players: [], texts: fr, voicePlay: true });
+  assert.equal(app.methods().includes("game.voice"), false);
+  assert.doesNotMatch(app.calls.find(([m]) => m === "game.persona")[1].instructions, /game_pour/);
+});
+
+test("voice play: each game.action gets the page's verdict at once, ok or the refusal", async () => {
+  const { app, robot } = setup({ config: VOICE_APP });
+  const seen = [];
+  robot.onAction((action) => (seen.push(action), action.type === "pour" ? "ok" : "not_now"));
+  await robot.start({ lang: "fr", players: [], texts: fr, voicePlay: true });
+  app.notify("game.action", { id: "a1", type: "pour", potion: "bleu" });
+  app.notify("game.action", { id: "a2", type: "shake" });
+  await pause(20);
+  assert.deepEqual(seen, [{ id: "a1", type: "pour", potion: "bleu" }, { id: "a2", type: "shake" }]);
+  assert.deepEqual(results(app), [{ id: "a1", ok: true }, { id: "a2", ok: false, reason: "not_now" }]);
+  // A failing handler, or an odd answer, is still a refusal with a token.
+  robot.onAction(() => {
+    throw new Error("boom");
+  });
+  app.notify("game.action", { id: "a3", type: "shake" });
+  await pause(20);
+  assert.deepEqual(results(app).at(-1), { id: "a3", ok: false, reason: "error" });
+});
+
+test("voice play: a page that did not turn it on ignores game.action (another page, keys)", async () => {
+  const { app, robot } = setup({ config: VOICE_APP });
+  let called = 0;
+  robot.onAction(() => (called++, "ok"));
+  await robot.start({ lang: "fr", players: [], texts: fr, voicePlay: false });
+  app.notify("game.action", { id: "b1", type: "shake" });
+  await pause(20);
+  assert.equal(called, 0);
+  assert.deepEqual(results(app), []);
+  // Nor before the page's own start has turned it on.
+  const early = setup({ config: VOICE_APP });
+  early.robot.onAction(() => (called++, "ok"));
+  await early.rpc.open();
+  early.app.notify("game.action", { id: "b2", type: "shake" });
+  await pause(20);
+  assert.equal(called, 0);
+  assert.deepEqual(results(early.app), []);
+});
+
+test("voice play: after the app restarted, the persona and game.voice are applied again", async () => {
+  const { app } = await started({ config: VOICE_APP });
+  app.calls.length = 0;
+  app.sockets[0].close();
+  await pause(80);
+  assert.deepEqual(without(app.methods(), "conversation.status"), ["game.config", "game.persona", "game.voice", "language.set", "conversation.mic"]);
+});
+
+test("voice play: when only voice play was lost, game.voice alone is sent again", async () => {
+  let config = { ...VOICE_APP, persona: "custom", voice: { enabled: true, max_open_seconds: 120 } };
+  const s = setup({ config: VOICE_APP, handlers: { "game.config": () => config } });
+  await s.robot.start({ lang: "fr", players: [], texts: fr, voicePlay: true });
+  s.app.calls.length = 0;
+  s.app.sockets[0].close(); // the state survived: nothing to do
+  await pause(80);
+  assert.deepEqual(s.app.methods(), ["game.config"]);
+  config = { ...config, voice: { enabled: false, max_open_seconds: 30 } };
+  s.app.calls.length = 0;
+  s.app.sockets.at(-1).close();
+  await pause(80);
+  assert.deepEqual(s.app.calls, [["game.config", {}], ["game.voice", { enabled: true, max_open_seconds: 120 }]]);
+  // and the page still obeys
+  s.robot.onAction(() => "ok");
+  s.app.notify("game.action", { id: "c1", type: "shake" });
+  await pause(20);
+  assert.deepEqual(results(s.app), [{ id: "c1", ok: true }]);
 });
