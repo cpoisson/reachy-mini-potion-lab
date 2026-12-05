@@ -46,7 +46,7 @@ test("Recette: two rounds, level goes 1 to 2, full round sequence", T, async () 
   // round 1: objective, intro, turn call, 2 pours, ask shake, shake, reaction, celebrate, reset
   const round1 = t.slice(from, idx(t, "lab.reset"));
   assert.deepEqual(
-    round1.filter((x) => !x.startsWith("lab.setTurn") && !x.startsWith("lab.setObjective") && !x.startsWith("lab.flashPotion")),
+    round1.filter((x) => !/^lab\.(setTurn|setObjective|flashPotion|setPrompt)/.test(x)),
     ["say:mode_recette", "say:intro", "say:turn", "lab.pour:bleu", "lab.pour:jaune", "say:ask_shake", "lab.shake",
       "lab.react:mousse", "emote:amazed1", "say:reaction", "lab.celebrate"],
   );
@@ -108,7 +108,7 @@ test("Piège: forbidden potion explodes, no shake, no celebration, then Entrée 
   const t = f.trace();
   const from = idx(t, "say:intro");
   assert.deepEqual(
-    t.slice(from, idx(t, "lab.reset")).filter((x) => !/setTurn|setObjective|flashPotion/.test(x)),
+    t.slice(from, idx(t, "lab.reset")).filter((x) => !/setTurn|setObjective|flashPotion|setPrompt/.test(x)),
     ["say:intro", "say:turn", "lab.pour:bleu", "lab.pour:rouge", "lab.react:explosion", "emote:scared1", "say:forbidden_hit"],
   );
   assert.deepEqual(f.labCalls("celebrate"), []);
@@ -385,4 +385,43 @@ test("chaos: 2000 random key presses, bursts and silences never crash or hang th
   const f = await play({ script, noise, random: rnd });
   assert.ok(f.labCalls("react").length > 0);
   assert.deepEqual(unhandled, []);
+});
+
+const prompts = (f) => f.labCalls("setPrompt").map((a) => a[0]);
+
+test("prompts: shake while waiting for Espace, next while waiting for Entrée, cleared on receipt", T, async () => {
+  const f = await play({ script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, NEXT] });
+  assert.deepEqual(prompts(f).slice(0, 4), ["shake", null, "next", null]);
+  const t = f.trace();
+  assert.ok(t.indexOf("lab.setPrompt") < t.indexOf("lab.shake"));
+  // idle reminder keeps the prompt up, it is cleared once only
+  const g = await play({ script: [MODE("1"), P("bleu"), P("jaune"), WAIT(25000), SHAKE, NEXT] });
+  assert.deepEqual(prompts(g).slice(0, 4), ["shake", null, "next", null]);
+});
+
+test("prompts: cleared when the wait is abandoned by menu or abort", T, async () => {
+  const m = await play({ script: [MODE("1"), P("bleu"), P("jaune"), MENU, ABORT] });
+  assert.deepEqual(prompts(m), ["shake", null]);
+  const a = await play({ script: [MODE("1"), P("bleu"), P("jaune"), ABORT] });
+  assert.deepEqual(prompts(a), ["shake", null]);
+  const n = await play({ script: [MODE("1"), P("bleu"), P("jaune"), SHAKE, MENU, ABORT] });
+  assert.deepEqual(prompts(n), ["shake", null, "next", null]);
+});
+
+test("prompts in Libre: shake only once two potions are in; Mémoire failure asks for Entrée", T, async () => {
+  const f = await play({ script: [MODE("4"), P("bleu"), P("jaune"), SHAKE, NEXT] });
+  assert.deepEqual(prompts(f).slice(0, 4), ["shake", null, "next", null]);
+  const g = await play({ script: [MODE("3"), P("bleu"), NEXT] });
+  assert.deepEqual(prompts(g).slice(0, 2), ["next", null]);
+});
+
+test("record display: shown on entering Mémoire, updated when beaten, cleared on leaving", T, async () => {
+  const none = await play({ script: [MODE("3"), MENU, ABORT] });
+  assert.deepEqual(none.labCalls("setRecord"), [[null], [null]]);
+  const stored = await play({ store: { [STORE_KEYS.memoryRecord]: 4 }, script: [MODE("3"), MENU, ABORT] });
+  assert.deepEqual(stored.labCalls("setRecord"), [[4], [null]]);
+  const beaten = await play({ script: [MODE("3"), P("rouge"), P("vert"), P("rouge"), P("vert"), P("bleu"), NEXT, MENU, ABORT] });
+  assert.deepEqual(beaten.labCalls("setRecord"), [[null], [2], [null]]);
+  const other = await play({ script: [MODE("4"), ABORT] });
+  assert.deepEqual(other.labCalls("setRecord"), []);
 });

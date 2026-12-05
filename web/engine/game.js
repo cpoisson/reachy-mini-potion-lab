@@ -158,19 +158,24 @@ export async function runGame(io, content) {
 
   // Wait for an accepted input. Others are ignored. After idleMs of silence,
   // one reminder line, then wait again (so at most one per idleMs).
-  async function awaitInput(accept, { idle = "idle", menu = true } = {}) {
-    for (;;) {
-      await drain({ menu });
-      const x = await guard(io.nextInput({ timeoutMs: idleMs }));
-      if (!x) {
-        await speak(idle);
-        continue;
+  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null } = {}) {
+    if (prompt) labNow("setPrompt", prompt);
+    try {
+      for (;;) {
+        await drain({ menu });
+        const x = await guard(io.nextInput({ timeoutMs: idleMs }));
+        if (!x) {
+          await speak(idle);
+          continue;
+        }
+        if (x.type === "menu") {
+          if (menu) throw new ToMenu();
+          continue;
+        }
+        if (accept(x)) return x;
       }
-      if (x.type === "menu") {
-        if (menu) throw new ToMenu();
-        continue;
-      }
-      if (accept(x)) return x;
+    } finally {
+      if (prompt) labNow("setPrompt", null); // input received, or wait abandoned (menu, abort)
     }
   }
   const isPotion = (x) => x.type === "potion" && potionIds.includes(x.potionId);
@@ -304,14 +309,14 @@ export async function runGame(io, content) {
 
       if (!boom) {
         await speak("ask_shake");
-        await awaitInput(isShake);
+        await awaitInput(isShake, { prompt: "shake" });
         await labWait("shake");
         const reaction = reactionById.get(recipe.reaction);
         await playReactionOf(reaction);
         if (reaction.effect !== "pschitt") await labWait("celebrate");
         if (mistakes < MISTAKES_TO_STAY) level = Math.min(3, level + 1);
       }
-      await awaitInput(isNext, { idle: "next_team" });
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
       labNow("setObjective", null);
       await labWait("reset");
     }
@@ -319,6 +324,14 @@ export async function runGame(io, content) {
 
   // ---- Mémoire -------------------------------------------------------------
   async function memoryMode() {
+    labNow("setRecord", st.record > 0 ? st.record : null);
+    try {
+      await memoryGames();
+    } finally {
+      labNow("setRecord", null);
+    }
+  }
+  async function memoryGames() {
     const randomPotion = (not) => {
       const pool = potionIds.filter((id) => id !== not);
       return pool[randInt(pool.length)];
@@ -361,6 +374,7 @@ export async function runGame(io, content) {
           if (beaten) {
             st.record = completed;
             await save(STORE_KEYS.memoryRecord, completed);
+            labNow("setRecord", completed);
           }
           await explode(beaten ? "memory_record" : "memory_fail", { record: st.record });
           if (beaten) await labWait("celebrate");
@@ -371,7 +385,7 @@ export async function runGame(io, content) {
         await labWait("reset");
         seq.push(randomPotion(seq[seq.length - 1]));
       }
-      await awaitInput(isNext, { idle: "next_team" });
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
       labNow("setObjective", null);
       await labWait("reset");
     }
@@ -394,7 +408,7 @@ export async function runGame(io, content) {
       let asked = false;
       for (;;) {
         showTurn();
-        const x = await awaitInput((i) => isPotion(i) || isShake(i));
+        const x = await awaitInput((i) => isPotion(i) || isShake(i), { prompt: poured.length >= 2 ? "shake" : null });
         if (isShake(x)) {
           if (poured.length >= 2) break;
           continue; // nothing to shake yet
@@ -430,7 +444,7 @@ export async function runGame(io, content) {
         await speak("libre_new");
         await labWait("celebrate");
       }
-      await awaitInput(isNext, { idle: "next_team" });
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
       await labWait("reset");
     }
   }

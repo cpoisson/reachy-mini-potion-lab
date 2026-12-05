@@ -124,3 +124,9 @@ test("missing sections do not crash", () => {
   assert.ok(p.length >= 4);
   assert.ok(Array.isArray(validateContent(null)));
 });
+
+test("a recipe pointing at the pschitt fallback is rejected", () => {
+  const c = makeContent();
+  c.recipes[4].reaction = "pschitt_raté";
+  has(validateContent(c), /recipes\[4\] "t02": points at the fallback reaction "pschitt_raté"/);
+});
