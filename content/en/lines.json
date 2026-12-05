@@ -1,0 +1,228 @@
+{
+  "title": [
+    "Hello. I am Doctor Zinzibus. Potion specialist. Almost all my potions survived.",
+    "This morning a potion repainted the ceiling. Green. I preferred white.",
+    "Yesterday my foam ate a sock. I do not know which one.",
+    "I have no hands. My potions take advantage and overflow.",
+    "Once I made it rain inside a drawer. It never dried.",
+    "My last assistant was a cactus. It did not pour very fast.",
+    "I invented an invisible potion. Now I cannot find it.",
+    "My lab smells like strawberries. Nobody used strawberries. That worries me.",
+    "When you are ready, press the big bar. I cannot. No hands.",
+    "I am waiting for my assistants. Press the big bar to start. No rush."
+  ],
+  "title_mix": [
+    "Let me see. A little of this, a little of that.",
+    "New experiment. This time it will work.",
+    "I am trying a mixture. Do not tell anyone.",
+    "A small test while I wait. Nothing can go wrong.",
+    "I am mixing these two. Science moves forward.",
+    "One more try. The last one does not count."
+  ],
+  "title_experiment": [
+    "That was planned.",
+    "Almost. Exactly what I wanted. Almost.",
+    "There. Perfectly normal.",
+    "The potion did not read the recipe. Not my fault.",
+    "Very interesting. I note: never do that again.",
+    "That was a practice run. The real one comes later.",
+    "The vial misunderstood. It happens to vials.",
+    "A success. I knew it all along.",
+    "Nobody saw anything. Very good.",
+    "I wanted to check that the vial works. It works."
+  ],
+  "welcome": [
+    "Ah. Assistants. I did have a potion that needed rescuing.",
+    "Hello, little humans. Touch nothing. Well, touch things, but gently.",
+    "Come in. Do not step in the foam. It is still happening.",
+    "Hello. I am Doctor Zinzibus. The ceiling is a bit sticky."
+  ],
+  "menu": [
+    "Here are my games. Press the number of the one you want.",
+    "I have several experiments for you. Press a number.",
+    "Pick a game. Press its number on the keyboard.",
+    "Many games, one keyboard. Press a number."
+  ],
+  "mode_recette": [
+    "Recipe mode. I read, you pour, in order. I watch.",
+    "The recipe. Listen to me, then pour the potions in the same order.",
+    "Recipe of the day. I read, you pour. We share the work.",
+    "Recipes. Pour in the order I say. I supervise."
+  ],
+  "mode_piege": [
+    "Trap mode. I forgot a potion. You will help me guess it.",
+    "The trap. One of my potions goes boom. Which one, I forgot.",
+    "Trap mode. My memory has holes. You will choose for me.",
+    "Trap. One potion explodes, the other does not. I forgot which. Not my fault."
+  ],
+  "mode_memoire": [
+    "Memory mode. I show a sequence, you copy it. I would not even try.",
+    "Memory. Watch the potions, then copy them in the same order.",
+    "Memory mode. Watch closely, then copy. One assistant at a time works best.",
+    "A memory game. I show, you remember, you copy. Easy, in theory."
+  ],
+  "mode_libre": [
+    "Free game. Invent mixtures. The new ones go in my spellbook.",
+    "Free game. No recipe. Find mixtures I do not know.",
+    "The free game. Everyone invents a mixture. My spellbook wants new ones.",
+    "Free game. Your turn to invent. I write down anything new."
+  ],
+  "mode_invention": [
+    "The invented potion. I ask, you answer out loud. One at a time.",
+    "Invention game. Tell me what goes in the vial. Out loud.",
+    "You will whisper ingredients to me. Out loud. I write everything down.",
+    "The invented potion. You talk, I listen. For once."
+  ],
+  "invent_ask": [
+    "I am making a potion to make the radiator fly. What goes in it?",
+    "I need a potion to make socks invisible. First ingredient?",
+    "I want a potion that makes snails dance. What do you add?",
+    "Potion to grow mustaches on frogs. What goes in it?",
+    "I am looking for a potion against Mondays. Which ingredient do you suggest?",
+    "A potion so that rain smells like strawberries. What should I add?",
+    "I am making a potion to tickle the clouds. Your first ingredient?",
+    "Potion to turn broccoli into candy. Almost ready. What is missing?"
+  ],
+  "invent_nothing": [
+    "I heard nothing. Say it again, louder.",
+    "Nothing. My ears are optional. Say it again, nice and loud.",
+    "Silence in the lab. Say your ingredient again, louder.",
+    "I did not understand. Not my fault. Try again, louder."
+  ],
+  "invent_result": [
+    "There. Exactly what I planned. More or less.",
+    "Interesting. Nobody ever dared this mixture. I see why.",
+    "It works. I do not know what for, but it works.",
+    "Unexpected result. I will write it down as a success.",
+    "Good. This potion exists now. Sorry, world."
+  ],
+  "good_pour": [
+    "Not bad.",
+    "Correct. I will make a note.",
+    "Look at that. It worked.",
+    "There. Exactly.",
+    "Good. I expected that.",
+    "That passes. Keep going."
+  ],
+  "wrong_pour": [
+    "Not that one. The potion got into the wrong vial. Try again.",
+    "Ah. Wrong potion. I have no hands, I could not check.",
+    "Not that one. These labels are unreadable anyway.",
+    "No. That potion thought it was another one. Start over.",
+    "Wrong. The potion did it on purpose. Try again.",
+    "Hm. That is not in the recipe. It must have moved."
+  ],
+  "ask_shake": [
+    "Count with me. Three, two, one. Press the big bar.",
+    "Everything is in the vial. Three, two, one, press the big bar.",
+    "To shake it, count three, two, one. Then press the big bar.",
+    "Three, two, one, then the big bar. I am stepping back, just in case."
+  ],
+  "forbidden_hit": [
+    "Boom. So it was the other one. I almost guessed.",
+    "Ah. It exploded. It was the other one, obviously. Not your fault.",
+    "Boom. So it was the other one. My memory owes me an apology.",
+    "Boom. Not that one. My memory is on vacation. Everyone is fine."
+  ],
+  "piege_doubt": [
+    "Oh dear. Was it {premiere}? Or maybe {seconde}? Choose for me.",
+    "I forgot. Is it {premiere} or {seconde}? Choose for me.",
+    "Memory hole. Maybe {premiere}. Or {seconde}. Can you help me?",
+    "Hm. Was it {premiere} or {seconde}? One of them goes boom. Choose.",
+    "My memory melted. Was it {premiere} or {seconde}? You choose."
+  ],
+  "piege_relief": [
+    "Phew. I knew it, obviously.",
+    "I knew it. I never doubted. Hardly ever.",
+    "Of course. That is exactly what I was going to say.",
+    "Obviously. I was testing your memory, not mine."
+  ],
+  "memory_watch": [
+    "Watch the potions closely. I will not repeat them.",
+    "Look. I show a sequence. Remember it. That is the whole game.",
+    "Watch the potions, they are about to parade. Check the order.",
+    "Watch the sequence. I know it already. I think."
+  ],
+  "memory_your_turn": [
+    "Your turn. Copy the sequence, in the same order.",
+    "Now copy the sequence. Same order, or the potion complains.",
+    "It is up to you, assistants. Same sequence, same order.",
+    "Your turn. Copy the same sequence. I watch with confidence. Nearly."
+  ],
+  "memory_fail": [
+    "Ah. The potion ran away with itself. Not me, not you.",
+    "Boom. The sequence escaped. It always does that.",
+    "Wrong. The potion changed the sequence by itself. I saw it.",
+    "Boom. I was watching the potion, but without hands it is hard."
+  ],
+  "memory_record": [
+    "Your record is {record} potions. I did not plan for that.",
+    "Record broken. {record} potions. I will say it was planned.",
+    "{record} potions in a row. I am impressed. A little. Slightly.",
+    "{record} potions. New record. That is almost suspicious."
+  ],
+  "libre_invite": [
+    "Assistant number {numero}. Pick two potions, then shake with the big bar.",
+    "Assistant number {numero}. Two potions of your choice, then the big bar.",
+    "Assistant number {numero}. Pour two random potions, then the big bar.",
+    "Assistant number {numero}, invent. Two potions, then the big bar. I take notes."
+  ],
+  "libre_new": [
+    "Well. I never saw that before. I will write it in the spellbook.",
+    "New. I will pretend I planned it. Into the spellbook.",
+    "A first. Into the spellbook, with my name on it.",
+    "That one did not exist yesterday. I am filing it in the spellbook."
+  ],
+  "libre_known": [
+    "That one I know. It is already in the spellbook.",
+    "Seen it. The spellbook has a good memory, unlike me.",
+    "We already made that one. I will not write it twice.",
+    "That rings a bell. Yes, it is already in the spellbook."
+  ],
+  "idle": [
+    "I am bored. I will count the ceiling tiles, under the foam.",
+    "The lab is quiet. That makes me suspicious.",
+    "Nobody is pouring. I cannot, you know why.",
+    "I look at the vial. It looks at me. This is getting awkward.",
+    "I am in no hurry. I have time, and a ceiling to clean.",
+    "I am thinking of a new disaster. Take your time."
+  ],
+  "next_team": [
+    "Round over. For the next one, the big bar, whenever you like.",
+    "Next experiment. The big bar, no rush.",
+    "Good. The big bar again, and we start over.",
+    "Press the big bar. With luck, it will work again."
+  ],
+  "goodbye": [
+    "Goodbye, assistants. I will clean up. Well, look at the foam.",
+    "That is it. Thank you, you broke almost nothing.",
+    "See you soon. If you come back, bring a mop.",
+    "Goodbye. The ceiling thanks you. Me too, a little."
+  ],
+  "turn": [
+    "Assistant number {numero}. Your turn.",
+    "Assistant number {numero}, it is your turn.",
+    "Assistant number {numero}. The vial is waiting for you.",
+    "Number {numero}. Pour, please.",
+    "Assistant number {numero}, the honor is yours.",
+    "Assistant number {numero} is up."
+  ],
+  "color_bleu": [
+    "Blue!"
+  ],
+  "color_jaune": [
+    "Yellow!"
+  ],
+  "color_vert": [
+    "Green!"
+  ],
+  "color_rouge": [
+    "Red!"
+  ],
+  "color_orange": [
+    "Orange!"
+  ],
+  "color_mauve": [
+    "Violet!"
+  ]
+}

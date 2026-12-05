@@ -1,0 +1,8 @@
+{
+  "bleu": { "key": "b", "label": "Blue", "spoken": "the blue potion" },
+  "jaune": { "key": "y", "label": "Yellow", "spoken": "the yellow potion" },
+  "vert": { "key": "g", "label": "Green", "spoken": "the green potion" },
+  "rouge": { "key": "r", "label": "Red", "spoken": "the red potion" },
+  "orange": { "key": "o", "label": "Orange", "spoken": "the orange potion" },
+  "mauve": { "key": "v", "label": "Violet", "spoken": "the violet potion" }
+}
