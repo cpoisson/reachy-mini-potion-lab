@@ -54,6 +54,13 @@ function knownTexts(content) {
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// « Assistant numéro un. Choisis deux potions… » → « Choisis deux potions… » (a child playing alone).
+export function withoutAssistantNumber(text, prefix) {
+  if (!prefix) return text;
+  const rest = text.replace(new RegExp(`^${escapeRe(prefix)} [\\p{L}-]+[.,]?\\s*`, 'u'), '');
+  return rest === text ? text : rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
 // Finds what a line of the game is about, so the Docteur voice can be told the
 // situation instead of being handed words to read (see server/docteur.js).
 function createDescriber(content) {
@@ -401,12 +408,14 @@ async function main() {
   const screenSide = session.screen ?? undefined;
   // Inside the Reachy Mini app the page sets up the Docteur itself: his persona in this language,
   // with these names, the app's language, the microphone off. Not waited for: he joins when ready.
-  robot.start?.({ lang, players: names, texts: content.docteur });
+  const alone = content.settings.players === 1 && !names[0];
+  robot.start?.({ lang, players: names, texts: content.docteur, solo: alone });
   let currentTurn = null;
   const labForEngine = Object.create(lab);
   labForEngine.setTurn = (n) => {
     currentTurn = n;
-    lab.setTurn(n, names[n - 1]);
+    // A child playing alone, without a name, is not « Assistant 1 »: nothing is shown.
+    lab.setTurn(alone ? null : n, names[n - 1]);
   };
   // The space bar both shakes and continues: the screen always shows « Espace ».
   labForEngine.setPrompt = (kind) => lab.setPrompt(kind === 'next' ? 'shake' : kind);
@@ -471,8 +480,10 @@ async function main() {
         text = text.replace(new RegExp(`${escapeRe(page.assistantNumber ?? '')} [\\p{L}-]+`, 'u'), name);
         meta = { ...meta, detail: fillText(page.turnOf, { prenom: name }) };
       }
+      // Alone and without a name: the instruction starts at the instruction, with no number.
+      if (meta.category === 'libre_invite' && alone) text = withoutAssistantNumber(text, page.assistantNumber);
       // In Invention he calls the child himself, inside his question.
-      if (meta.category === 'invent_ask' && currentTurn) {
+      if (meta.category === 'invent_ask' && currentTurn && !alone) {
         const detail = name
           ? fillText(page.inventByName, { prenom: name })
           : fillText(page.inventByNumber, { numero: numberWords(currentTurn, content.numbers) });
