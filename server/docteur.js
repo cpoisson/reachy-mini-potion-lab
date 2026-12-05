@@ -29,10 +29,15 @@ const SITUATIONS = {
       "différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur la grande barre pour commencer.",
   },
   welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
-  menu: { what: "Le menu du jeu est affiché : quatre jeux, numérotés de un à quatre.", info: true },
+  menu: { what: "Le menu du jeu est affiché : chaque jeu a un numéro, à choisir au clavier.", info: true },
   mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },
   mode_piege: { what: "Les enfants ont choisi le jeu du piège.", info: true },
   mode_memoire: { what: "Les enfants ont choisi le jeu de mémoire.", info: true },
+  mode_invention: { what: "Les enfants ont choisi le jeu de la potion inventée : ils vont te parler, un à la fois.", info: true },
+  invent_ask: {
+    what: "Jeu de la potion inventée. Demande à cet assistant quel ingrédient il met dans ta potion. Ensuite le micro s'ouvre et tu entends sa réponse. Quand tu l'entends, commente son ingrédient en une ou deux phrases, sans poser d'autre question, puis dis-lui de secouer avec la grande barre.",
+  },
+  invent_nothing: { what: "Le micro était ouvert mais tu n'as rien entendu. L'assistant doit appuyer sur la grande barre, puis parler fort.", info: true },
   mode_libre: { what: "Les enfants ont choisi le jeu libre.", info: true },
   intro: { what: "Nouvelle recette à dicter.", info: true },
   turn: { what: "C'est au tour d'un autre assistant de jouer.", info: true },
@@ -207,7 +212,7 @@ export function createDocteurBridge({
 }) {
   const t = {
     startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, gestureMs: 2000,
-    retryStartMs: 5000, ...timings,
+    retryStartMs: 5000, listenMs: 10000, listenMoreMs: 6000, listenMaxMs: 25000, ...timings,
   };
   let closed = false;
   let ready = false;
@@ -218,6 +223,8 @@ export function createDocteurBridge({
   let toolRuns = 0; // tool results seen, to know a requested gesture has started
   let saying = 0; // lines being said right now
   let looking = Promise.resolve(); // head turns in flight; a line waits for them
+  let childSpeaking = false; // the app hears someone right now (microphone open)
+  let childSpoke = false; // someone has finished a sentence since the microphone opened
 
   rpc.on("conversation.level", (p) => {
     if (p.role !== "assistant") return;
@@ -226,6 +233,11 @@ export function createDocteurBridge({
   });
   rpc.on("conversation.activity", (p) => {
     if (p.reason === "tool_result_ready") toolRuns++;
+    if (p.reason === "user_speech_started") childSpeaking = true;
+    if (p.reason === "user_speech_stopped") {
+      childSpeaking = false;
+      childSpoke = true;
+    }
   });
   rpc.on("conversation.transcript", (p) => {
     if (p.role === "assistant" && p.final) transcript = String(p.text ?? "");
@@ -269,6 +281,12 @@ export function createDocteurBridge({
       log.warn?.(`[docteur] say failed: ${err.message}`);
       return { ...answer, robot: "mock", durationMs: Math.min(6000, 400 + text.length * 55) };
     }
+    await untilQuiet(mine, startedAt);
+    return { ...answer, transcript };
+  }
+
+  // Waits until he has finished speaking (or chose to stay silent, or a newer line took over).
+  async function untilQuiet(mine, startedAt) {
     for (;;) {
       await sleep(t.tickMs);
       if (mine !== generation) break; // a newer line took over
@@ -281,7 +299,6 @@ export function createDocteurBridge({
       const quietFor = now() - lastLevelAt;
       if (quietFor > t.silenceMs && (transcript !== null || quietFor > 3 * t.silenceMs)) break;
     }
-    return { ...answer, transcript };
   }
 
   const bridge = {
@@ -348,6 +365,48 @@ export function createDocteurBridge({
       try {
         await looking; // never cut a head turn short
         return await sayNow(text, meta, mine, answer);
+      } finally {
+        saying--;
+      }
+    },
+
+    // Opens the microphone for one child's answer, closes it as soon as the child has finished (so
+    // nobody talks over the reply), and resolves once the Docteur has answered. `heard` is false
+    // when nobody spoke within `timeoutMs`. What the child said never leaves the robot's app.
+    async listen({ timeoutMs = t.listenMs } = {}) {
+      const answer = { heard: false, robot: bridge.robotState, voice: "docteur" };
+      if (!ready) return answer;
+      const mine = ++generation;
+      saying++;
+      try {
+        await looking;
+        speaking = false;
+        transcript = null;
+        childSpeaking = false;
+        childSpoke = false;
+        try {
+          await rpc.call("conversation.mic", { muted: false }, 3000);
+        } catch (err) {
+          log.warn?.(`[docteur] listen failed: ${err.message}`);
+          return answer;
+        }
+        const openedAt = now();
+        let deadline = openedAt + timeoutMs;
+        try {
+          for (;;) {
+            await sleep(t.tickMs);
+            if (mine !== generation) break; // stopped, or a line took over
+            if (childSpoke || speaking) break; // the child has finished, or he is already answering
+            // A child in the middle of a sentence is never cut, up to a hard limit.
+            if (childSpeaking) deadline = Math.min(Math.max(deadline, now() + t.listenMoreMs), openedAt + t.listenMaxMs);
+            if (now() > deadline) break;
+          }
+        } finally {
+          await rpc.call("conversation.mic", { muted: true }, 3000).catch(() => {});
+        }
+        if (mine !== generation || !(childSpoke || speaking)) return answer;
+        await untilQuiet(mine, now());
+        return { ...answer, heard: true, transcript };
       } finally {
         saying--;
       }

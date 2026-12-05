@@ -204,3 +204,67 @@ test("a robot that is slow at start is retried until the Docteur is ready", asyn
   assert.equal(bridge.robotState, "live");
   await bridge.shutdown();
 });
+
+// ---- listening to one child (the Invention game) -----------------------------
+const micCalls = (rpc) => rpc.calls.filter(([m]) => m === "conversation.mic").map(([, p]) => p.muted);
+
+test("listen opens the microphone, closes it when the child has finished, waits for the reply", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 300 } });
+  await bridge.start();
+  let done = false;
+  const listening = bridge.listen().then((out) => {
+    done = true;
+    return out;
+  });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepEqual(micCalls(rpc), [true, false], "muted at start, open while listening");
+  rpc.emit("conversation.activity", { reason: "user_speech_started" });
+  await new Promise((r) => setTimeout(r, 30));
+  rpc.emit("conversation.activity", { reason: "user_speech_stopped" });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepEqual(micCalls(rpc), [true, false, true], "closed as soon as the child has finished");
+  assert.equal(done, false, "the Docteur has not answered yet");
+  const speak = setInterval(() => rpc.emit("conversation.level", { role: "assistant", rms: 1 }), 10);
+  await new Promise((r) => setTimeout(r, 80));
+  rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Une chaussette. Audacieux." });
+  clearInterval(speak);
+  const out = await listening;
+  assert.equal(out.heard, true);
+  assert.equal(out.transcript, "Une chaussette. Audacieux.");
+});
+
+test("listen gives up when nobody speaks, but never cuts a child in mid-sentence", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({
+    rpc, robot, persona, log: quiet,
+    timings: { ...fast, listenMs: 60, listenMoreMs: 80, listenMaxMs: 400 },
+  });
+  await bridge.start();
+  const silent = await bridge.listen();
+  assert.equal(silent.heard, false);
+  assert.deepEqual(micCalls(rpc).slice(-2), [false, true], "the microphone is closed again");
+
+  // a child who starts late and speaks past the first deadline is still heard
+  const listening = bridge.listen();
+  await new Promise((r) => setTimeout(r, 40));
+  rpc.emit("conversation.activity", { reason: "user_speech_started" });
+  await new Promise((r) => setTimeout(r, 90));
+  rpc.emit("conversation.activity", { reason: "user_speech_stopped" });
+  rpc.emit("conversation.level", { role: "assistant", rms: 1 });
+  rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Bien." });
+  assert.equal((await listening).heard, true);
+});
+
+test("listen: stop closes the microphone at once; without the Docteur nothing is heard", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 2000 } });
+  assert.equal((await bridge.listen()).heard, false, "not started: no microphone");
+  assert.deepEqual(micCalls(rpc), []);
+  await bridge.start();
+  const listening = bridge.listen();
+  await new Promise((r) => setTimeout(r, 30));
+  await bridge.stop();
+  assert.equal((await listening).heard, false);
+  assert.equal(micCalls(rpc).at(-1), true);
+});

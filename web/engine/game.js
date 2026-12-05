@@ -25,11 +25,15 @@ export const MODES = [
   { key: "2", id: "piege", label: "Piège", hint: "Évite la potion interdite" },
   { key: "3", id: "memoire", label: "Mémoire", hint: "Retiens la suite" },
   { key: "4", id: "libre", label: "Libre", hint: "Invente tes mélanges" },
+  // Offered only when the io can listen to a child (io.listen, the Docteur voice).
+  { key: "5", id: "invention", label: "Invention", hint: "Dis ton ingrédient" },
 ];
 
 const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
 const MAX_DRAIN = 200;
 const MEMORY_START = 2;
+const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
+const LISTEN_TRIES = 2;
 
 class Quit extends Error {}   // io.signal aborted
 class ToMenu extends Error {} // {type:"menu"} received
@@ -49,6 +53,7 @@ export async function runGame(io, content) {
   const fallback = c.reactions.find((r) => r.combo == null);
   const byCombo = new Map(c.reactions.filter((r) => r.combo).map((r) => [comboKey(r.combo), r]));
   const grimoireTotal = byCombo.size;
+  const modes = MODES.filter((m) => m.id !== "invention" || typeof io.listen === "function");
 
   const st = { turn: 1, record: 0, discovered: new Set() };
   const lastVariant = new Map();
@@ -134,8 +139,8 @@ export async function runGame(io, content) {
   // The screen shows the child whose turn it is before every pour (setTurn).
   // In every game one child plays a whole round, so the turn moves once, at its end,
   // and carries on from one round to the next. A round is one recipe (Recette, Piège),
-  // one mix with its shake (Libre), or one whole memory game, from the first sequence
-  // to the mistake (Mémoire).
+  // one mix with its shake (Libre), one question with its answer and shake (Invention),
+  // or one whole memory game, from the first sequence to the mistake (Mémoire).
   // The Docteur calls the child out loud once per round, at its start; the pours
   // rely on the screen. With a single player nobody needs calling.
   async function startRoundTurn() {
@@ -242,14 +247,14 @@ export async function runGame(io, content) {
     labNow("setMode", null);
     labNow("setObjective", null);
     labNow("setTurn", null);
-    lab.showMenu(MODES);
+    lab.showMenu(modes);
     await speak("menu");
     const x = await awaitInput(
-      (i) => i.type === "mode" && MODES.some((m) => m.key === String(i.key)),
+      (i) => i.type === "mode" && modes.some((m) => m.key === String(i.key)),
       { menu: false },
     );
     lab.showMenu(null);
-    return MODES.find((m) => m.key === String(x.key));
+    return modes.find((m) => m.key === String(x.key));
   }
 
   // ---- Recette and Piège ---------------------------------------------------
@@ -462,6 +467,55 @@ export async function runGame(io, content) {
     }
   }
 
+  // ---- Invention ------------------------------------------------------------
+  // The children speak. One child per round: the Docteur asks which ingredient goes into an
+  // absurd potion, the child presses the space bar and answers aloud (io.listen opens the
+  // microphone, and resolves once the Docteur has replied), then shakes. The screen cannot know
+  // what was said: the flask takes a potion and a reaction drawn at random.
+  async function inventionMode() {
+    try {
+      await inventionRounds();
+    } finally {
+      if (!signal.aborted) labNow("setListening", false);
+    }
+  }
+  async function inventionRounds() {
+    const found = c.reactions.filter((r) => r.combo);
+    const pool = found.length > 0 ? found : [fallback];
+    let lastReaction = null;
+    for (;;) {
+      labNow("setObjective", null);
+      showTurn();
+      await speak("invent_ask"); // he calls the child himself, in the question
+      let heard = false;
+      for (let attempt = 1; attempt <= LISTEN_TRIES && !heard; attempt++) {
+        await awaitInput(isShake, { prompt: "talk" });
+        labNow("setListening", true);
+        try {
+          heard = Boolean((await guard(io.listen({ timeoutMs: LISTEN_MS })))?.heard);
+        } catch (e) {
+          if (e instanceof Quit || signal.aborted) throw new Quit();
+          // a failing microphone never blocks the game
+        }
+        labNow("setListening", false);
+        if (!heard && attempt < LISTEN_TRIES) await speak("invent_nothing");
+      }
+      // Heard or not, something goes into the flask and the child shakes.
+      await labWait("pour", potionIds[randInt(potionIds.length)]);
+      await awaitInput(isShake, { prompt: "shake" });
+      await labWait("shake");
+      const fresh = pool.filter((r) => r.id !== lastReaction);
+      const candidates = fresh.length > 0 ? fresh : pool;
+      const reaction = candidates[randInt(candidates.length)];
+      lastReaction = reaction.id;
+      await playReactionOf(reaction);
+      if (reaction.effect !== "pschitt") await labWait("celebrate");
+      nextTurn(); // the next question is for the next child
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await labWait("reset");
+    }
+  }
+
   // ---- main ------------------------------------------------------------------
   try {
     await loadState();
@@ -475,6 +529,7 @@ export async function runGame(io, content) {
         if (mode.id === "recette") await recipeMode(false);
         else if (mode.id === "piege") await recipeMode(true);
         else if (mode.id === "memoire") await memoryMode();
+        else if (mode.id === "invention") await inventionMode();
         else await libreMode();
       } catch (e) {
         if (!(e instanceof ToMenu)) throw e;

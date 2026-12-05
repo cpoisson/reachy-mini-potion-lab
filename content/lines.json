@@ -26,10 +26,10 @@
   "menu": {
     "emotion": "helpful1",
     "variants": [
-      "Quatre jeux au laboratoire. Appuyez sur un, deux, trois ou quatre.",
-      "J'ai quatre expériences à vous proposer. Appuyez sur un, deux, trois ou quatre.",
-      "Il y a quatre jeux. Choisissez. Appuyez sur un, deux, trois ou quatre.",
-      "Quatre jeux, un seul clavier. Appuyez sur un, deux, trois ou quatre."
+      "Voici mes jeux. Appuyez sur le numéro de celui que vous voulez.",
+      "J'ai plusieurs expériences à vous proposer. Appuyez sur un numéro.",
+      "Choisissez un jeu. Appuyez sur son numéro, sur le clavier.",
+      "Plusieurs jeux, un seul clavier. Appuyez sur un numéro."
     ]
   },
   "mode_recette": {
@@ -66,6 +66,37 @@
       "Jeu libre. Mélangez deux ou trois potions, puis secouez. On verra bien.",
       "Mode libre. Pas de recette. Mélangez à votre guise. Je n'ai rien vu.",
       "Le mode libre. Versez, secouez, observez. C'est ça, la science."
+    ]
+  },
+  "mode_invention": {
+    "emotion": "curious1",
+    "variants": [
+      "La potion inventée. Je demande, vous répondez à voix haute. Chacun son tour.",
+      "Jeu de l'invention. Dites-moi quoi mettre dans la fiole. À voix haute.",
+      "Vous allez me souffler des ingrédients. À voix haute. Je note tout.",
+      "La potion inventée. Vous parlez, j'écoute. Pour une fois."
+    ]
+  },
+  "invent_ask": {
+    "emotion": null,
+    "variants": [
+      "Je prépare une potion pour faire voler le radiateur. Que mets-tu dedans ?",
+      "Il me faut une potion pour rendre les chaussettes invisibles. Ton ingrédient ?",
+      "Je veux une potion qui fait danser les escargots. Qu'ajoutes-tu ?",
+      "Potion pour faire pousser des moustaches aux grenouilles. Que mets-tu dedans ?",
+      "Je cherche une potion contre les lundis. Quel ingrédient proposes-tu ?",
+      "Une potion pour que la pluie sente la fraise. Que faut-il ajouter ?",
+      "Je fabrique une potion pour chatouiller les nuages. Ton ingrédient secret ?",
+      "Potion pour transformer les brocolis en bonbons. Presque prête. Que manque-t-il ?"
+    ]
+  },
+  "invent_nothing": {
+    "emotion": "confused1",
+    "variants": [
+      "Je n'ai rien entendu. Appuie sur la grande barre et parle fort.",
+      "Rien entendu. Mes oreilles sont en option. Appuie sur la grande barre, puis parle.",
+      "Silence dans le labo. Appuie sur la grande barre et dis ton ingrédient.",
+      "Je n'ai pas compris. Ce n'est pas ma faute. Recommence, plus fort."
     ]
   },
   "good_pour": {

@@ -25,9 +25,9 @@ Touches (clavier AZERTY, lettres seulement) :
 | Touche | Effet |
 |---|---|
 | `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve |
-| Espace | secouer la fiole, et continuer à la fin d'une manche |
+| Espace | secouer la fiole, continuer à la fin d'une manche, et ouvrir le micro pour répondre dans le jeu Invention |
 | Entrée | continuer aussi, à la fin d'une manche |
-| `1` `2` `3` `4` | choisir un mode dans le menu |
+| `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
 | Échap | retour au menu |
 | `p` maintenue | ouvre le micro du Docteur |
 
@@ -140,6 +140,11 @@ Avec le Docteur :
   puis de face après sa réplique. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
   robot se trouve l'écran.
 - `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
+- `POST /api/listen` `{ timeoutMs }` écoute la réponse d'un enfant (jeu Invention) : le micro s'ouvre,
+  se referme dès que l'enfant a fini de parler (pour que personne ne coupe la réponse), et la requête
+  répond `{ heard }` quand le Docteur a fini de lui répondre ; `heard: false` si personne n'a parlé
+  dans le délai. Un enfant en train de parler n'est jamais coupé (25 s au plus). Ce que dit l'enfant
+  reste dans l'application du robot : le jeu ne le reçoit pas et ne l'enregistre pas.
 - Les gestes passent par ses propres outils. `POST /api/say` accepte `gesture` (un mouvement de
   `emotions.json`) : aux moments forts (réaction, explosion, accueil, au revoir, record,
   découverte), le serveur envoie d'abord un message « fais seulement ce geste, sans parler »,
@@ -171,7 +176,8 @@ export function createLab(rootEl, { potions, mixes, reactions }) // → lab
 | `lab.setGrimoire({ discovered: [reactionId], total } \| null)` | grimoire des réactions trouvées, affiché en mode Libre seulement ; `null` le retire |
 | `lab.celebrate()` → Promise | petite fête de fin de manche |
 | `lab.setTurn(n \| null)` | affiche en grand quel assistant joue (« Assistant 3 ») |
-| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace ») ou `"next"` (fin de manche, « Espace » aussi) ; `null` ou `reset()` la retire |
+| `lab.setPrompt(kind \| null)` | grande touche à presser : `"shake"` (« Espace »), `"next"` (fin de manche, « Espace » aussi) ou `"talk"` (« Espace » et un micro : appuyer pour parler) ; `null` ou `reset()` la retire |
+| `lab.setListening(on)` | micro ouvert : un grand micro qui pulse, à la place de la touche à presser |
 | `lab.setRecord(n \| null)` | « Record 6 », en mode Mémoire ; `null` le retire |
 | `lab.setRobotStatus("live" \| "mock")` | pastille discrète |
 
@@ -205,6 +211,7 @@ io = {
   say(text),                 // Promise, résout à la fin de la parole ; gère aussi le sous-titre
   emote(move),               // Promise, résout tout de suite
   nextInput({ timeoutMs }),  // Promise → input, ou null au délai
+  listen({ timeoutMs }),     // facultatif : Promise → { heard } quand un enfant a parlé et que Reachy lui a répondu
   sleep(ms),                 // Promise
   random(),                  // [0, 1)
   signal,                    // AbortSignal : fin de partie
@@ -231,6 +238,14 @@ Modes :
 4. **Libre** : 2 ou 3 potions au choix, Espace, et la réaction correspondante
    de `reactions.json` (sinon `pschitt`). Les réactions trouvées vont au
    grimoire (`store`).
+5. **Invention** (seulement si `io.listen` existe, donc avec la voix du Docteur) : les enfants
+   parlent. Reachy demande à un enfant quel ingrédient mettre dans une potion absurde
+   (`invent_ask`). L'enfant appuie sur Espace (`setPrompt("talk")`), le micro s'ouvre
+   (`setListening(true)`, `io.listen`), il répond à voix haute, Reachy commente et lui dit de
+   secouer. Une potion tombe dans la fiole, Espace, puis une réaction. Le jeu ne comprend pas ce
+   que dit l'enfant : la potion et la réaction sont tirées au hasard parmi celles qui ont un combo,
+   jamais deux fois la même de suite. Si rien n'est entendu, Reachy le dit (`invent_nothing`) et
+   l'enfant réessaie une fois ; après deux essais la manche continue quand même.
 
 **Écran d'accueil.** Au chargement de la page, `web/main.js` affiche le titre (`lab.showTitle`) et
 fait parler Reachy en boucle avec la catégorie `title` de `lines.json` (il se présente et raconte
@@ -244,7 +259,7 @@ La touche le coupe aussitôt et le moteur démarre au menu, sans la réplique `w
 défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche
 entière, puis la manche suivante est pour l'enfant suivant. En Recette et Piège, la manche est une
 recette : il verse toutes les potions et il secoue (ou provoque l'explosion). En Libre, c'est un
-mélange : ses deux ou trois potions, puis il secoue. En Mémoire, c'est une partie entière : la suite
+mélange : ses deux ou trois potions, puis il secoue. En Invention, c'est une question : sa réponse à voix haute, puis il secoue. En Mémoire, c'est une partie entière : la suite
 s'allonge pour lui jusqu'à son erreur. Reachy appelle
 l'enfant une fois au début de chaque manche (catégorie `turn`, « Assistant
 numéro trois, à toi ! » ; en Mémoire, avant de montrer la suite), et le labo l'affiche à chaque choix
@@ -304,6 +319,7 @@ une animation sont ignorées, pas mises en file.
 chacune. Le moteur en tire une au hasard. Catégories attendues :
 
 `welcome`, `menu`, `mode_recette`, `mode_piege`, `mode_memoire`, `mode_libre`,
+`mode_invention`, `invent_ask` (la seule catégorie qui finit par une question), `invent_nothing`,
 `good_pour`, `wrong_pour`, `ask_shake`, `forbidden_hit`, `memory_watch`,
 `memory_your_turn`, `memory_fail`, `memory_record`, `libre_invite`,
 `libre_new`, `libre_known`, `idle`, `next_team`, `goodbye`, et
@@ -339,6 +355,7 @@ L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
   interdite est barrée ;
 - « Assistant 3 » pour le tour de rôle, ou le prénom de l'enfant ;
 - le sous-titre de ce que dit Reachy ;
+- « Espace » et un dessin de micro quand il faut appuyer pour parler, puis un grand micro qui pulse tant que le micro est ouvert (sans texte) ;
 - « Espace » quand il faut secouer, « Espace » aussi quand il faut continuer (Entrée marche toujours) ;
 - le grimoire : « Grimoire 4 / 15 » et le nom des réactions trouvées ;
 - le record du mode Mémoire : « Record 6 ».

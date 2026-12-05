@@ -106,3 +106,14 @@ export async function look(where) {
     return { ok: false };
   }
 }
+
+// One child's spoken answer (Docteur voice only): the robot's microphone opens, closes when the
+// child has finished, and this resolves once the Docteur has replied. `heard` is false when
+// nobody spoke.
+export async function listen({ timeoutMs } = {}) {
+  try {
+    return await post("/api/listen", { timeoutMs });
+  } catch {
+    return { heard: false };
+  }
+}

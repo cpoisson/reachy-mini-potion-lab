@@ -39,7 +39,8 @@ Texte du propriétaire, source de tout le reste :
 ## Les enfants qu'il n'entend pas
 
 - Le micro est coupé pendant le jeu et s'ouvre avec la touche P : il ne pose
-  aucune question qui attend une réponse.
+  aucune question qui attend une réponse. Seule exception, le jeu Invention : il
+  demande un ingrédient à un enfant, le micro s'ouvre le temps de sa réponse.
 - Les enfants sont appelés par leur prénom quand un fichier local de prénoms existe
   (voir « Prénoms » dans le contrat) ; sinon ce sont les assistants numérotés à partir
   de un : « Assistant numéro trois. À toi. » Un seul enfant touche le clavier à la
