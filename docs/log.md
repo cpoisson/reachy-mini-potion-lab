@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* **Moins d'appuis** : les manches s'enchaînent sans touche après une courte pause ; dans Invention le micro s'ouvre tout seul ; la grande barre ne sert plus qu'à secouer (#51).
 * **Invention** : deux ingrédients par enfant, et le Docteur invente lui-même le résultat (`invent_result`) (#49).
 * **Écran d'accueil** : le Docteur annonce le mélange qu'il verse (`title_mix`) et commente toujours le résultat (#47).
 * **Accueil et joueurs** : Échap sur le menu revient à l'écran d'accueil (`io.title`) ; la touche `j` y ouvre le panneau des joueurs, nombre et pseudos gardés dans le navigateur (#45).

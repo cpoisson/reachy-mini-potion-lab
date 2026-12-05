@@ -25,8 +25,7 @@ Touches (clavier AZERTY, lettres seulement) :
 | Touche | Effet |
 |---|---|
 | `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve |
-| Espace | secouer la fiole, continuer à la fin d'une manche, et ouvrir le micro pour répondre dans le jeu Invention |
-| Entrée | continuer aussi, à la fin d'une manche |
+| Espace | secouer la fiole (et quitter l'écran d'accueil) |
 | `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
 | Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
 | `j` sur l'écran d'accueil | ouvre le panneau des joueurs |
@@ -254,8 +253,8 @@ Modes :
    grimoire (`store`).
 5. **Invention** (seulement si `io.listen` existe, donc avec la voix du Docteur) : les enfants
    parlent. Reachy demande à un enfant deux ingrédients pour une potion absurde (`invent_ask`).
-   Pour chacun, l'enfant appuie sur Espace (`setPrompt("talk")`), le micro s'ouvre
-   (`setListening(true)`, `io.listen`), il répond à voix haute et une potion tombe dans la fiole.
+   Pour chacun, le micro s'ouvre tout seul dès que Reachy a fini de parler
+   (`setListening(true)`, `io.listen`), l'enfant répond à voix haute et une potion tombe dans la fiole.
    Après le premier, Reachy demande lui-même le deuxième ; après le deuxième, il dit de secouer.
    Espace, un effet tiré au hasard (jamais deux fois le même de suite), et Reachy invente le
    résultat, bizarre et drôle, à partir des deux ingrédients entendus (`invent_result`). Le jeu ne
@@ -284,6 +283,10 @@ vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome
 joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »). La liste est gardée
 dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur ni à GitHub ;
 elle passe avant le fichier local de prénoms. À la validation la page redémarre sur l'écran d'accueil.
+
+**Fin de manche.** Aucune touche n'est demandée pour continuer : après la réaction, le moteur
+attend 2,5 secondes (`io.sleep`) puis enchaîne avec l'enfant suivant. Échap pendant cette pause
+ramène au menu. La grande barre ne sert qu'à secouer.
 
 **Tour de rôle.** Cinq enfants jouent (`content.settings.players`, 5 par
 défaut, modifiable par `?enfants=N` dans l'adresse). Dans chaque jeu, un seul enfant joue une manche

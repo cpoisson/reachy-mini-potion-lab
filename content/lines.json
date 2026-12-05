@@ -119,9 +119,9 @@
   "invent_nothing": {
     "emotion": "confused1",
     "variants": [
-      "Je n'ai rien entendu. Appuie sur la grande barre et parle fort.",
-      "Rien entendu. Mes oreilles sont en option. Appuie sur la grande barre, puis parle.",
-      "Silence dans le labo. Appuie sur la grande barre et dis ton ingrédient.",
+      "Je n'ai rien entendu. Répète, plus fort.",
+      "Rien entendu. Mes oreilles sont en option. Dis-le encore, bien fort.",
+      "Silence dans le labo. Redis ton ingrédient, plus fort.",
       "Je n'ai pas compris. Ce n'est pas ma faute. Recommence, plus fort."
     ]
   },

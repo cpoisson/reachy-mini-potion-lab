@@ -36,6 +36,7 @@ const LIBRE_MIN = 2; // potions needed before the shake
 const LIBRE_MAX = 3;
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LISTEN_TRIES = 2;
+const ROUND_PAUSE_MS = 2500; // time to look at the result before the next child is called
 const INVENT_INGREDIENTS = 2;
 
 class Quit extends Error {}   // io.signal aborted
@@ -193,6 +194,12 @@ export async function runGame(io, content) {
       if (prompt) labNow("setPrompt", null); // input received, or wait abandoned (menu, abort)
     }
   }
+  // The end of a round asks for no key: a short pause to look at the result, then the game goes
+  // on with the next child. Échap during the pause still leaves for the menu.
+  async function endOfRound() {
+    await guard(io.sleep(ROUND_PAUSE_MS));
+    await drain();
+  }
   const isPotion = (x) => x.type === "potion" && potionIds.includes(x.potionId);
   const isShake = (x) => x.type === "shake";
   // The end of a round waits for Enter ("next") or the space bar ("shake"): the key the children know.
@@ -340,7 +347,7 @@ export async function runGame(io, content) {
       nextTurn();
       rounds++;
       level = Math.min(3, 1 + Math.floor(rounds / players));
-      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await endOfRound();
       labNow("setObjective", null);
       await labWait("reset");
     }
@@ -441,7 +448,7 @@ export async function runGame(io, content) {
         await labWait("reset");
         seq.push(randomPotion(seq[seq.length - 1]));
       }
-      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await endOfRound();
       labNow("setObjective", null);
       await labWait("reset");
     }
@@ -512,7 +519,7 @@ export async function runGame(io, content) {
         await labWait("celebrate");
       }
       nextTurn(); // one child pours and shakes; the next mix is for the next child
-      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await endOfRound();
       labNow("setObjective", null);
       await labWait("reset");
     }
@@ -540,11 +547,13 @@ export async function runGame(io, content) {
       await speak("invent_ask"); // he calls the child himself, in the question
       // Two ingredients, one spoken answer each. After the first the Docteur asks for the second
       // himself; after the second he asks for the shake. Each one drops a potion into the flask.
+      // No key to speak: the microphone opens by itself as soon as he has finished his question.
       const dropped = [];
+      const pours = [];
       for (let ingredient = 1; ingredient <= INVENT_INGREDIENTS; ingredient++) {
         let heard = false;
         for (let attempt = 1; attempt <= LISTEN_TRIES && !heard; attempt++) {
-          await awaitInput(isShake, { prompt: "talk" });
+          await drain();
           labNow("setListening", true);
           try {
             heard = Boolean((await guard(io.listen({ timeoutMs: LISTEN_MS })))?.heard);
@@ -559,8 +568,12 @@ export async function runGame(io, content) {
         const colours = potionIds.filter((id) => !dropped.includes(id));
         const colour = colours[randInt(colours.length)];
         dropped.push(colour);
-        await labWait("pour", colour);
+        // The pour is not waited for: the child may already be giving the next ingredient.
+        const pour = labWait("pour", colour);
+        pour.catch(() => {});
+        pours.push(pour);
       }
+      await Promise.all(pours);
       await awaitInput(isShake, { prompt: "shake" });
       await labWait("shake");
       const fresh = pool.filter((r) => r.id !== lastReaction);
@@ -576,7 +589,7 @@ export async function runGame(io, content) {
       });
       if (reaction.effect !== "pschitt") await labWait("celebrate");
       nextTurn(); // the next question is for the next child
-      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await endOfRound();
       await labWait("reset");
     }
   }
