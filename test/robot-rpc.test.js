@@ -271,6 +271,11 @@ test("voice play: the paragraph in the persona, game.voice on before language.se
   assert.ok(persona.startsWith(base.trimEnd()));
   assert.ok(persona.trimEnd().endsWith(fr.voicePlay), "the paragraph comes last, after the base rules");
 
+  const solo = setup({ config: VOICE_APP });
+  await solo.robot.start({ lang: "fr", players: [], texts: fr, solo: true, voicePlay: true });
+  const soloPersona = solo.app.calls.find(([m]) => m === "game.persona")[1].instructions;
+  assert.ok(soloPersona.includes(fr.soloRule) && soloPersona.trimEnd().endsWith(fr.voicePlay), "a child alone, by voice: both rules");
+
   const keys = setup({ config: VOICE_APP });
   await keys.robot.start({ lang: "fr", players: [], texts: fr, voicePlay: false });
   assert.deepEqual(keys.app.calls.find(([m]) => m === "game.voice")[1], { enabled: false });
