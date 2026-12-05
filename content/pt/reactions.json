@@ -1,0 +1,122 @@
+{
+  "arc_en_ciel": {
+    "name": "O arco-íris maluco",
+    "lines": [
+      "Um arco-íris. Eu tinha previsto chuva. Eu me adapto.",
+      "Ah. É bonito. Anoto que era de propósito.",
+      "Sete cores no meu frasco. Eu só tinha encomendado duas."
+    ]
+  },
+  "boum_orange": {
+    "name": "O grande bum laranja",
+    "lines": [
+      "Pronto. É exatamente o que eu queria. Quase.",
+      "Bum. Minhas antenas não gostaram. Eu estou bem.",
+      "Bom. Tudo estala por aí. Eu chamo isso de pesquisa."
+    ]
+  },
+  "mousse_savonneuse": {
+    "name": "A espuma que transborda",
+    "lines": [
+      "Espuma. De novo. O teto está começando a se acostumar.",
+      "Ela transborda. Não sou eu, é ela que tem personalidade.",
+      "Espuma por toda parte. Repito: zero mãos. Não pude segurá-la."
+    ]
+  },
+  "neige_en_ete": {
+    "name": "A neve em pleno verão",
+    "lines": [
+      "Neve, em pleno verão. Eu não pedi nada disso.",
+      "Está nevando no meu laboratório. É lindo. E muito molhado.",
+      "Flocos de neve. Alguém esqueceu de fechar o inverno."
+    ]
+  },
+  "feu_d_artifice": {
+    "name": "O fogo de artifício de bolso",
+    "lines": [
+      "Um fogo de artifício num frasco. O regulamento não previa isso.",
+      "Está estalando. Prefiro olhar de longe. Por princípio científico.",
+      "Algumas faíscas. Nada grave. O teto já viu pior."
+    ]
+  },
+  "slime_gluant": {
+    "name": "O slime que gruda em tudo",
+    "lines": [
+      "Slime. É grudento. Eu não sou responsável por isso.",
+      "É gosmento. Eu não toco. Vantagem: zero mãos.",
+      "Ele anda sozinho. Acho que está me seguindo."
+    ]
+  },
+  "bulles_chatouilleuses": {
+    "name": "As bolhas que fazem cócegas",
+    "lines": [
+      "Bolhas. Sobem até o teto, que já está ocupado pela espuma.",
+      "Pop. Pop. Fazem barulho à toa. Como certos cientistas.",
+      "Estas bolhas fazem cócegas nas minhas antenas. Aguento firme, com dignidade."
+    ]
+  },
+  "nuage_jaune": {
+    "name": "A nuvem que pinica o nariz",
+    "lines": [
+      "Uma nuvem amarela. Não vejo mais meu microscópio. Paciência.",
+      "Cheira estranho. Nada perigoso. Quer dizer, acho.",
+      "Uma fumaça amarela. Vai acabar saindo. Em geral."
+    ]
+  },
+  "etoiles_filantes": {
+    "name": "As estrelas cadentes",
+    "lines": [
+      "Estrelas cadentes. Façam um pedido. O meu é um teto limpo.",
+      "Estrelas caem do teto. Eu não tinha previsto. São bonitas.",
+      "Estrelas cadentes, num laboratório. Eu, não acredito."
+    ]
+  },
+  "jus_electrique": {
+    "name": "O suco que faz faíscas",
+    "lines": [
+      "Zzzt. Minhas antenas se levantam sozinhas. Eu não pedi nada a elas.",
+      "Faíscas. Prefiro ficar a distância. Cientificamente.",
+      "Corrente elétrica num frasco. Ninguém me avisou. Eu também não."
+    ]
+  },
+  "potion_danseuse": {
+    "name": "A poção que dança",
+    "lines": [
+      "A poção dança. Eu não a treinei para isso.",
+      "Ela dança melhor do que eu. Não é difícil.",
+      "Dancem com ela, se quiserem. Eu supervisiono."
+    ]
+  },
+  "potion_dodo": {
+    "name": "O frasco que tira uma soneca",
+    "lines": [
+      "Ela dorme. Não façam barulho. Ela é sensível.",
+      "Zzz. A poção adormeceu. Eu a entendo.",
+      "Ela boceja. Trabalho demais para uma poção. Eu conheço isso."
+    ]
+  },
+  "pschitt_doux": {
+    "name": "O chiadinho suave",
+    "lines": [
+      "Psss. Não acontece nada. A culpa é da poção.",
+      "Um chiadinho. As poções estão tímidas hoje. Elas têm esse direito.",
+      "Psss. Nada de nada. Digamos que a experiência é discreta."
+    ]
+  },
+  "mousse_geante": {
+    "name": "A espuma até o teto",
+    "lines": [
+      "Espuma até o teto. Como hoje cedo. Virou rotina.",
+      "Ela transborda do caldeirão. Não tenho mãos. Não me peçam nada.",
+      "Espuma enorme. Guardo no grimório. Não passa pela porta."
+    ]
+  },
+  "boum_tricolore": {
+    "name": "O bum tricolor",
+    "lines": [
+      "Bum. Três cores e um grande estrondo. Era mais ou menos o plano.",
+      "Outra explosão. Minhas antenas se assustaram. Elas são sensíveis.",
+      "Pronto. Barulho. Muito barulho. Para muito pouca ciência."
+    ]
+  }
+}
