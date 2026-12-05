@@ -1,0 +1,476 @@
+// Game engine of the potion lab. No DOM, no network, no timers: everything
+// goes through `io` (see docs/specs/contract.md, route C).
+//
+// What the engine needs from `io` beyond the contract wording:
+//  - inputs that arrive while nobody waits (during a speech or an animation)
+//    are kept by `io` in a buffer, and `io.nextInput({ timeoutMs: 0 })`
+//    returns the oldest buffered input at once, or null when there is none,
+//    without ever waiting. The engine drains that buffer before every real
+//    wait, which is how "inputs during speech are dropped, not queued" is done.
+//    (An io that simply discards such inputs works too.)
+//  - `io.nextInput({ timeoutMs: n })` with n > 0 returns the next input, or
+//    null after n ms of silence.
+
+import { validateContent, normalizeContent } from "./validate.js";
+import { numberWords } from "./words.js";
+
+/** Keys of `io.store`. */
+export const STORE_KEYS = {
+  grimoire: "reachy.grimoire",        // array of reaction ids found in Libre
+  memoryRecord: "reachy.memoryRecord", // number: longest sequence replayed
+};
+
+export const MODES = [
+  { key: "1", id: "recette", label: "Recette", hint: "Suis la recette" },
+  { key: "2", id: "piege", label: "Piège", hint: "Évite la potion interdite" },
+  { key: "3", id: "memoire", label: "Mémoire", hint: "Retiens la suite" },
+  { key: "4", id: "libre", label: "Libre", hint: "Invente tes mélanges" },
+];
+
+const PRAISE_PROBABILITY = 0.4; // good_pour is not systematic
+const MISTAKES_TO_STAY = 3;     // that many wrong pours: same level next round
+const MAX_DRAIN = 200;
+const MEMORY_START = 2;
+
+class Quit extends Error {}   // io.signal aborted
+class ToMenu extends Error {} // {type:"menu"} received
+
+export async function runGame(io, content) {
+  const problems = validateContent(content, content?.emotions);
+  if (problems.length > 0) {
+    throw new Error(`Invalid game content (${problems.length} problem${problems.length > 1 ? "s" : ""}):\n- ${problems.join("\n- ")}`);
+  }
+  const c = normalizeContent(content);
+  const { lab } = io;
+  const signal = io.signal ?? new AbortController().signal;
+  const players = Math.max(1, Math.floor(c.settings.players));
+  const idleMs = c.settings.idleMs;
+  const potionIds = c.potions.map((p) => p.id);
+  const reactionById = new Map(c.reactions.map((r) => [r.id, r]));
+  const fallback = c.reactions.find((r) => r.combo == null);
+  const byCombo = new Map(c.reactions.filter((r) => r.combo).map((r) => [comboKey(r.combo), r]));
+  const grimoireTotal = byCombo.size;
+
+  const st = { turn: 1, record: 0, discovered: new Set() };
+  const lastVariant = new Map();
+
+  // ---- abort handling: every wait goes through guard() --------------------
+  const QUIT = Symbol("quit");
+  let onAbort;
+  const abortP = new Promise((resolve) => {
+    if (signal.aborted) resolve(QUIT);
+    else {
+      onAbort = () => resolve(QUIT);
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  });
+  async function guard(promise) {
+    if (signal.aborted) throw new Quit();
+    const p = Promise.resolve(promise);
+    p.catch(() => {}); // a late rejection of the loser must not go unhandled
+    const v = await Promise.race([p, abortP]);
+    if (v === QUIT || signal.aborted) throw new Quit();
+    return v;
+  }
+
+  // ---- helpers ------------------------------------------------------------
+  function comboKey(ids) {
+    return [...ids].sort().join("+");
+  }
+  function randInt(n) {
+    return Math.min(n - 1, Math.max(0, Math.floor(io.random() * n)));
+  }
+  const labNow = (name, ...args) => {
+    const r = lab[name](...args);
+    if (r && typeof r.catch === "function") r.catch(() => {});
+  };
+  const labWait = (name, ...args) => guard(lab[name](...args));
+
+  function fill(text, vars = {}) {
+    return text.replace(/\{(\w+)\}/g, (m, key) => {
+      if (key === "numero") return numberWords(vars.numero ?? st.turn);
+      if (key === "record") return numberWords(vars.record ?? st.record);
+      return m;
+    });
+  }
+  // Random variant, never the same twice in a row for a given key.
+  function pickVariant(key, variants) {
+    let i = randInt(variants.length);
+    if (variants.length > 1 && lastVariant.get(key) === i) i = (i + 1) % variants.length;
+    lastVariant.set(key, i);
+    return variants[i];
+  }
+
+  /** Say a text, the emotion starting just before. Never two at once (always awaited). */
+  async function sayText(text, emotion) {
+    if (signal.aborted) throw new Quit();
+    if (emotion) {
+      try {
+        Promise.resolve(io.emote(emotion)).catch(() => {});
+      } catch { /* a failing gesture never blocks the game */ }
+    }
+    try {
+      await guard(io.say(text));
+    } catch (e) {
+      if (e instanceof Quit || signal.aborted) throw new Quit();
+      // a failing voice never blocks the game
+    }
+  }
+  async function speak(category, vars) {
+    const line = c.lines[category];
+    await sayText(fill(pickVariant(category, line.variants), vars), line.emotion ?? null);
+  }
+
+  let lastPraised = false;
+  async function maybePraise() {
+    if (!lastPraised && io.random() < PRAISE_PROBABILITY) {
+      lastPraised = true;
+      await speak("good_pour");
+    } else {
+      lastPraised = false;
+    }
+  }
+
+  // ---- turn-taking ----------------------------------------------------------
+  // The screen shows the assistant before every pour (setTurn). The Professor
+  // calls the assistant out loud once per round, at its start, because the
+  // assistant has always changed since the previous round; the other pours of
+  // the round rely on the screen. With a single player nobody needs calling.
+  async function startRoundTurn() {
+    labNow("setTurn", st.turn);
+    if (players > 1) await speak("turn", { numero: st.turn });
+  }
+  const showTurn = () => labNow("setTurn", st.turn);
+  const nextTurn = () => { st.turn = (st.turn % players) + 1; };
+
+  // ---- input ---------------------------------------------------------------
+  // Drop whatever arrived while we were speaking or animating. A menu request
+  // is the one thing that is never dropped.
+  async function drain({ menu = true } = {}) {
+    let sawMenu = false;
+    for (let i = 0; i < MAX_DRAIN; i++) {
+      const x = await guard(io.nextInput({ timeoutMs: 0 }));
+      if (!x) break;
+      if (x.type === "menu") sawMenu = true;
+    }
+    if (sawMenu && menu) throw new ToMenu();
+  }
+
+  // Wait for an accepted input. Others are ignored. After idleMs of silence,
+  // one reminder line, then wait again (so at most one per idleMs).
+  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null } = {}) {
+    if (prompt) labNow("setPrompt", prompt);
+    try {
+      for (;;) {
+        await drain({ menu });
+        const x = await guard(io.nextInput({ timeoutMs: idleMs }));
+        if (!x) {
+          await speak(idle);
+          continue;
+        }
+        if (x.type === "menu") {
+          if (menu) throw new ToMenu();
+          continue;
+        }
+        if (accept(x)) return x;
+      }
+    } finally {
+      if (prompt) labNow("setPrompt", null); // input received, or wait abandoned (menu, abort)
+    }
+  }
+  const isPotion = (x) => x.type === "potion" && potionIds.includes(x.potionId);
+  const isShake = (x) => x.type === "shake";
+  const isNext = (x) => x.type === "next";
+
+  // ---- store ---------------------------------------------------------------
+  async function loadState() {
+    try {
+      const rec = Number(await guard(io.store.get(STORE_KEYS.memoryRecord)));
+      st.record = Number.isFinite(rec) && rec > 0 ? Math.floor(rec) : 0;
+    } catch (e) { if (e instanceof Quit) throw e; }
+    try {
+      const g = await guard(io.store.get(STORE_KEYS.grimoire));
+      if (Array.isArray(g)) {
+        for (const id of g) {
+          const r = reactionById.get(id);
+          if (r && r.combo) st.discovered.add(id);
+        }
+      }
+    } catch (e) { if (e instanceof Quit) throw e; }
+  }
+  async function save(key, value) {
+    try { await guard(io.store.set(key, value)); } catch (e) { if (e instanceof Quit) throw e; }
+  }
+
+  // ---- reactions -------------------------------------------------------------
+  // Effect, emotion and line start together; resolves when both are over.
+  async function playReaction({ effect, emotion, text }) {
+    const anim = guard(lab.react(effect));
+    const speech = sayText(text, emotion);
+    anim.catch(() => {});
+    speech.catch(() => {});
+    await Promise.all([anim, speech]);
+  }
+  async function playReactionOf(reaction, text) {
+    await playReaction({
+      effect: reaction.effect,
+      emotion: reaction.emotion ?? null,
+      text: text ?? fill(pickVariant(`reaction:${reaction.id}`, reaction.lines)),
+    });
+  }
+  async function explode(category, vars) {
+    const line = c.lines[category];
+    await playReaction({
+      effect: "explosion",
+      emotion: line.emotion ?? null,
+      text: fill(pickVariant(category, line.variants), vars),
+    });
+  }
+
+  // ---- menu ----------------------------------------------------------------
+  async function cleanScene() {
+    labNow("setObjective", null);
+    labNow("setTurn", null);
+    labNow("setMode", null);
+    await labWait("reset");
+  }
+
+  async function chooseMode() {
+    labNow("setMode", null);
+    labNow("setObjective", null);
+    labNow("setTurn", null);
+    lab.showMenu(MODES);
+    await speak("menu");
+    const x = await awaitInput(
+      (i) => i.type === "mode" && MODES.some((m) => m.key === String(i.key)),
+      { menu: false },
+    );
+    lab.showMenu(null);
+    return MODES.find((m) => m.key === String(x.key));
+  }
+
+  // ---- Recette and Piège ---------------------------------------------------
+  function pickRecipe(trap, level, lastId) {
+    const pool = c.recipes.filter((r) => (r.forbidden?.length > 0) === trap);
+    let cands = [];
+    for (let l = level; l >= 1 && cands.length === 0; l--) cands = pool.filter((r) => r.level === l);
+    if (cands.length === 0) cands = pool;
+    const fresh = cands.filter((r) => r.id !== lastId);
+    const list = fresh.length > 0 ? fresh : cands;
+    return list[randInt(list.length)];
+  }
+
+  async function recipeMode(trap) {
+    let level = 1;
+    let lastId = null;
+    for (;;) {
+      const recipe = pickRecipe(trap, level, lastId);
+      lastId = recipe.id;
+      const steps = recipe.steps;
+      const forbidden = recipe.forbidden ?? [];
+      labNow("setObjective", { steps, done: 0, forbidden, hidden: false });
+      await sayText(fill(recipe.intro), null);
+      await startRoundTurn();
+
+      let done = 0;
+      let mistakes = 0;
+      let warned = false;
+      let boom = false;
+      lastPraised = false;
+      while (done < steps.length) {
+        showTurn();
+        const { potionId } = await awaitInput(isPotion);
+        if (forbidden.includes(potionId)) {
+          await labWait("pour", potionId);
+          nextTurn();
+          await explode("forbidden_hit");
+          boom = true;
+          break;
+        }
+        if (potionId === steps[done]) {
+          await labWait("pour", potionId);
+          lab.flashPotion(potionId, "ok");
+          done++;
+          warned = false;
+          nextTurn();
+          labNow("setObjective", { steps, done, forbidden, hidden: false });
+          if (done < steps.length) await maybePraise();
+        } else {
+          // One gentle line per expected potion at most, then the hint.
+          mistakes++;
+          lab.flashPotion(potionId, "bad");
+          if (!warned) {
+            warned = true;
+            await speak("wrong_pour");
+          }
+          lab.flashPotion(steps[done], "hint");
+        }
+      }
+
+      if (!boom) {
+        await speak("ask_shake");
+        await awaitInput(isShake, { prompt: "shake" });
+        await labWait("shake");
+        const reaction = reactionById.get(recipe.reaction);
+        await playReactionOf(reaction);
+        if (reaction.effect !== "pschitt") await labWait("celebrate");
+        if (mistakes < MISTAKES_TO_STAY) level = Math.min(3, level + 1);
+      }
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      labNow("setObjective", null);
+      await labWait("reset");
+    }
+  }
+
+  // ---- Mémoire -------------------------------------------------------------
+  async function memoryMode() {
+    labNow("setRecord", st.record > 0 ? st.record : null);
+    try {
+      await memoryGames();
+    } finally {
+      labNow("setRecord", null);
+    }
+  }
+  async function memoryGames() {
+    const randomPotion = (not) => {
+      const pool = potionIds.filter((id) => id !== not);
+      return pool[randInt(pool.length)];
+    };
+    for (;;) { // one game
+      const seq = [randomPotion(null)];
+      while (seq.length < MEMORY_START) seq.push(randomPotion(seq[seq.length - 1]));
+      let completed = 0;
+      let first = true;
+      lastPraised = false;
+      for (;;) { // one round, the sequence grows after each success
+        labNow("setObjective", { steps: [...seq], done: 0, forbidden: [], hidden: true });
+        if (first) await speak("memory_watch");
+        for (const id of seq) {
+          lab.flashPotion(id, "hint");
+          await speak(`color_${id}`);
+          await guard(io.sleep(250));
+        }
+        if (first) await speak("memory_your_turn");
+        first = false;
+        await startRoundTurn();
+
+        let failed = false;
+        for (let i = 0; i < seq.length; i++) {
+          showTurn();
+          const { potionId } = await awaitInput(isPotion);
+          nextTurn();
+          if (potionId !== seq[i]) {
+            lab.flashPotion(potionId, "bad");
+            failed = true;
+            break;
+          }
+          await labWait("pour", potionId);
+          lab.flashPotion(potionId, "ok");
+          labNow("setObjective", { steps: [...seq], done: i + 1, forbidden: [], hidden: true });
+        }
+
+        if (failed) {
+          const beaten = completed > st.record;
+          if (beaten) {
+            st.record = completed;
+            await save(STORE_KEYS.memoryRecord, completed);
+            labNow("setRecord", completed);
+          }
+          await explode(beaten ? "memory_record" : "memory_fail", { record: st.record });
+          if (beaten) await labWait("celebrate");
+          break;
+        }
+        completed = seq.length;
+        await maybePraise();
+        await labWait("reset");
+        seq.push(randomPotion(seq[seq.length - 1]));
+      }
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      labNow("setObjective", null);
+      await labWait("reset");
+    }
+  }
+
+  // ---- Libre ---------------------------------------------------------------
+  function publishGrimoire() {
+    labNow("setGrimoire", { discovered: [...st.discovered], total: grimoireTotal });
+  }
+
+  async function libreMode() {
+    publishGrimoire();
+    labNow("setObjective", null);
+    let firstRound = true;
+    for (;;) {
+      if (!firstRound) await speak("libre_invite"); // the mode line was spoken on entry
+      firstRound = false;
+      await startRoundTurn();
+      const poured = [];
+      let asked = false;
+      for (;;) {
+        showTurn();
+        const x = await awaitInput((i) => isPotion(i) || isShake(i), { prompt: poured.length >= 2 ? "shake" : null });
+        if (isShake(x)) {
+          if (poured.length >= 2) break;
+          continue; // nothing to shake yet
+        }
+        if (poured.length >= 3) {
+          // a fourth pour: the fiole is full, ask for the shake (once)
+          if (!asked) {
+            asked = true;
+            await speak("ask_shake");
+          }
+          continue;
+        }
+        if (poured.includes(x.potionId)) {
+          lab.flashPotion(x.potionId, "bad");
+          continue;
+        }
+        await labWait("pour", x.potionId);
+        poured.push(x.potionId);
+        nextTurn();
+      }
+
+      await labWait("shake");
+      const found = byCombo.get(comboKey(poured));
+      if (!found) {
+        await playReactionOf(fallback);
+      } else if (st.discovered.has(found.id)) {
+        await playReactionOf(found, fill(pickVariant("libre_known", c.lines.libre_known.variants)));
+      } else {
+        st.discovered.add(found.id);
+        await save(STORE_KEYS.grimoire, [...st.discovered]);
+        publishGrimoire();
+        await playReactionOf(found);
+        await speak("libre_new");
+        await labWait("celebrate");
+      }
+      await awaitInput(isNext, { idle: "next_team", prompt: "next" });
+      await labWait("reset");
+    }
+  }
+
+  // ---- main ------------------------------------------------------------------
+  try {
+    await loadState();
+    await speak("welcome");
+    for (;;) {
+      const mode = await chooseMode();
+      labNow("setMode", { id: mode.id, label: mode.label });
+      try {
+        await speak(`mode_${mode.id}`);
+        if (mode.id === "recette") await recipeMode(false);
+        else if (mode.id === "piege") await recipeMode(true);
+        else if (mode.id === "memoire") await memoryMode();
+        else await libreMode();
+      } catch (e) {
+        if (!(e instanceof ToMenu)) throw e;
+      }
+      await cleanScene();
+    }
+  } catch (e) {
+    if (e instanceof Quit || signal.aborted) return;
+    throw e;
+  } finally {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  }
+}
