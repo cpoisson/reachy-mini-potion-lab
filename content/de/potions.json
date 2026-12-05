@@ -1,0 +1,8 @@
+{
+  "bleu": { "key": "b", "label": "Blau", "spoken": "der blaue Trank" },
+  "jaune": { "key": "g", "label": "Gelb", "spoken": "der gelbe Trank" },
+  "vert": { "key": "u", "label": "Grün", "spoken": "der grüne Trank" },
+  "rouge": { "key": "r", "label": "Rot", "spoken": "der rote Trank" },
+  "orange": { "key": "o", "label": "Orange", "spoken": "der orange Trank" },
+  "mauve": { "key": "l", "label": "Lila", "spoken": "der lila Trank" }
+}

@@ -1,0 +1,26 @@
+{
+  "r01": { "intro": "Heutiges Projekt: Socken das Singen beibringen. Nichts Besonderes. Die blaue, dann die gelbe." },
+  "r02": { "intro": "Ich bringe Fischen das Radfahren bei. Sehr ernst gemeint. Die rote, dann die lila." },
+  "r03": { "intro": "Ein Hut für meine Heizung. Ihr ist bestimmt kalt. Die grüne, dann die orange." },
+  "r04": { "intro": "Ich bringe meiner Katze das Zählen bei. Sie zögert noch. Die gelbe, dann die rote." },
+  "r05": { "intro": "Meine Turnschuhe sollen tanzen. Sie haben zugesagt. Die blaue, die grüne, dann die lila." },
+  "r06": { "intro": "Ich wecke meinen Regenschirm. Er schläft seit März. Die lila, die gelbe, dann die rote." },
+  "r07": { "intro": "Meine Tafel soll sprechen lernen. Sie wird bestimmt gesprächig. Die orange, die blaue, dann die grüne." },
+  "r08": { "intro": "Meine Brille wird singen. Ich bin sicher, das geht. Die rote, die grüne, dann die gelbe." },
+  "r09": {
+    "intro": "Die Gabeln spielen Klavier. Ich habe nichts dagegen. Die blaue, die gelbe, noch mal die blaue, dann die grüne."
+  },
+  "r10": { "intro": "Mein Schreibtisch macht die Welle. Er ist einverstanden. Die orange, die rote, die lila, dann die grüne." },
+  "r11": { "intro": "Mein Stuhl soll Spanisch singen. Eine Kleinigkeit. Die grüne, noch mal die grüne, die gelbe, dann die lila." },
+  "r12": { "intro": "Mein Pullover soll nach Pizza riechen. Das ist Forschung. Die rote, die blaue, die orange, dann die gelbe." },
+  "p01": { "intro": "Mein Blumentopf soll lachen. Er hat Humor. Zuerst die gelbe. Danach weiß ich nicht mehr." },
+  "p02": { "intro": "Meine Schnecke will eine Brille. Zuerst die lila. Die nächste habe ich vergessen." },
+  "p03": { "intro": "Mein Hamster bekommt einen Schlafanzug. Die blaue, dann die gelbe. Die letzte fällt mir nicht ein." },
+  "p04": { "intro": "Mein Wasserkocher soll falsch singen. Er kann das schon. Die rote, dann die orange. Danach Gedächtnisloch." },
+  "p05": {
+    "intro": "Kartoffeln sollen an der Decke wachsen. Platz ist da. Die blaue, die rote, noch mal die blaue. Die letzte ist weg."
+  },
+  "p06": {
+    "intro": "Mein Staubsauger lernt Autofahren. Ich sitze hinten. Die gelbe, die orange, dann die lila. Die letzte, keine Ahnung."
+  }
+}

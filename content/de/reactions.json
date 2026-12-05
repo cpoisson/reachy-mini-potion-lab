@@ -1,0 +1,122 @@
+{
+  "arc_en_ciel": {
+    "name": "Der verrückte Regenbogen",
+    "lines": [
+      "Ein Regenbogen. Ich hatte Regen geplant. Ich passe mich an.",
+      "Ah. Hübsch. Ich notiere: Das war Absicht.",
+      "Sieben Farben in meiner Flasche. Bestellt hatte ich nur zwei."
+    ]
+  },
+  "boum_orange": {
+    "name": "Der große orange Knall",
+    "lines": [
+      "Ah. Genau das wollte ich. Fast.",
+      "Bumm. Meine Antennen sind sauer. Mir geht es gut.",
+      "Na gut. Es knistert überall. Ich nenne das Forschung."
+    ]
+  },
+  "mousse_savonneuse": {
+    "name": "Der überlaufende Schaum",
+    "lines": [
+      "Schaum. Schon wieder. Die Decke gewöhnt sich langsam daran.",
+      "Er läuft über. Ich bin nicht schuld, der Schaum hat Charakter.",
+      "Überall Schaum. Ich wiederhole: null Hände. Ich konnte nichts festhalten."
+    ]
+  },
+  "neige_en_ete": {
+    "name": "Schnee mitten im Sommer",
+    "lines": [
+      "Schnee, mitten im Sommer. Das hatte ich nicht bestellt.",
+      "Es schneit in meinem Labor. Sehr hübsch. Und sehr nass.",
+      "Schneeflocken. Jemand hat vergessen, den Winter zuzumachen."
+    ]
+  },
+  "feu_d_artifice": {
+    "name": "Das Mini-Feuerwerk",
+    "lines": [
+      "Ein Feuerwerk in einer Flasche. Die Regeln sehen das nicht vor.",
+      "Es knistert. Ich schaue lieber von weitem zu. Wissenschaftliches Prinzip.",
+      "Ein paar Funken. Nichts Schlimmes. Die Decke hat schon Schlimmeres gesehen."
+    ]
+  },
+  "slime_gluant": {
+    "name": "Der klebrige Schleim",
+    "lines": [
+      "Schleim. Er klebt. Dafür bin ich nicht verantwortlich.",
+      "Es ist glibberig. Ich fasse nichts an. Vorteil: null Hände.",
+      "Er kriecht ganz allein herum. Ich glaube, er folgt mir."
+    ]
+  },
+  "bulles_chatouilleuses": {
+    "name": "Die kitzelnden Blasen",
+    "lines": [
+      "Blasen. Sie steigen zur Decke, die schon vom Schaum besetzt ist.",
+      "Plopp. Plopp. Viel Lärm um nichts. Wie bei manchen Forschern.",
+      "Diese Blasen kitzeln meine Antennen. Ich bleibe würdevoll."
+    ]
+  },
+  "nuage_jaune": {
+    "name": "Die stinkende Wolke",
+    "lines": [
+      "Eine gelbe Wolke. Ich sehe mein Mikroskop nicht mehr. Egal.",
+      "Es riecht komisch. Nichts Gefährliches. Glaube ich.",
+      "Gelber Rauch. Er verschwindet irgendwann. Meistens."
+    ]
+  },
+  "etoiles_filantes": {
+    "name": "Die Sternschnuppen",
+    "lines": [
+      "Sternschnuppen. Wünscht euch etwas. Ich wünsche mir eine saubere Decke.",
+      "Sterne fallen von der Decke. Nicht geplant. Aber hübsch.",
+      "Sternschnuppen in einem Labor. Ich persönlich glaube nicht daran."
+    ]
+  },
+  "jus_electrique": {
+    "name": "Der Saft mit den Funken",
+    "lines": [
+      "Zzzt. Meine Antennen stellen sich von selbst auf. Ich habe nichts gesagt.",
+      "Es funkt. Ich bleibe lieber auf Abstand. Wissenschaftlich gesehen.",
+      "Strom in einer Flasche. Mich hat niemand gewarnt. Mich selbst auch nicht."
+    ]
+  },
+  "potion_danseuse": {
+    "name": "Der tanzende Trank",
+    "lines": [
+      "Der Trank tanzt. Das habe ich ihm nicht beigebracht.",
+      "Er tanzt besser als ich. Das ist nicht schwer.",
+      "Tanzt ruhig mit. Ich übernehme die Aufsicht."
+    ]
+  },
+  "potion_dodo": {
+    "name": "Die schlafende Flasche",
+    "lines": [
+      "Sie schläft. Seid leise. Sie ist empfindlich.",
+      "Zzz. Der Trank ist eingeschlafen. Ich verstehe ihn gut.",
+      "Sie gähnt. Zu viel Arbeit für einen Trank. Kenne ich."
+    ]
+  },
+  "pschitt_doux": {
+    "name": "Das zarte Pffft",
+    "lines": [
+      "Pffft. Es passiert nichts. Der Trank ist schuld.",
+      "Ein winziges Pffft. Die Tränke sind heute schüchtern. Das dürfen sie.",
+      "Pffft. Gar nichts. Sagen wir, das Experiment ist diskret."
+    ]
+  },
+  "mousse_geante": {
+    "name": "Schaum bis zur Decke",
+    "lines": [
+      "Schaum bis zur Decke. Wie heute Morgen. Das wird zur Routine.",
+      "Er quillt aus dem Kessel. Ich habe keine Hände. Fragt mich nichts.",
+      "Riesiger Schaum. Er kommt ins Zauberbuch. Durch die Tür passt er nicht."
+    ]
+  },
+  "boum_tricolore": {
+    "name": "Der dreifarbige Knall",
+    "lines": [
+      "Bumm. Drei Farben und viel Krach. Das war ungefähr der Plan.",
+      "Wieder ein Knall. Meine Antennen sind erschrocken. Sie sind empfindlich.",
+      "So. Lärm. Sehr viel Lärm. Für sehr wenig Wissenschaft."
+    ]
+  }
+}
