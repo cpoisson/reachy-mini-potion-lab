@@ -1,12 +1,13 @@
 # reachy-savant-fou
 
-Le labo du Professeur Reachy : un jeu de potions pour enfants sur grand écran,
+Le labo du Docteur Zinzibus : un jeu de potions pour enfants sur grand écran,
 animé par le robot Reachy Mini. Node sans dépendance, page web en modules ES.
 
 - Interfaces entre les parties du code : [docs/specs/contract.md](docs/specs/contract.md).
   Chaque partie a un propriétaire ; ne modifie que les fichiers de ton ticket.
 - Personnalité du robot : [docs/specs/personnalite.md](docs/specs/personnalite.md).
-- Lancer : `npm start` (robot réel), `npm run start:mock` (sans robot),
+- Lancer : `npm start` (le Docteur, par l'application de conversation du robot),
+  `npm run start:tts` (voix du Mac), `npm run start:mock` (sans robot),
   `npm test`. Page sur `http://localhost:4321`.
 - Le robot est un vrai objet posé sur un bureau, devant des enfants : volume
   et mouvements raisonnables, ne jamais toucher à ses réglages wifi, mises à

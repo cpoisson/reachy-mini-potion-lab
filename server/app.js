@@ -45,12 +45,20 @@ export function createApp({ bridge, tts, webDir, contentDir, log = console }) {
   }
 
   async function api(req, res, pathname) {
-    if (req.method === "GET" && pathname === "/api/config") return { robot: bridge.robotState };
+    if (req.method === "GET" && pathname === "/api/config") {
+      return { robot: bridge.robotState, voice: bridge.voice ?? "tts" };
+    }
     if (req.method !== "POST") throw new HttpError(404, "not found");
     const body = await readJson(req);
     switch (pathname) {
       case "/api/say":
-        return bridge.say(cleanText(body.text));
+        return bridge.say(cleanText(body.text), {
+          category: typeof body.category === "string" ? body.category.slice(0, 40) : undefined,
+          detail: typeof body.detail === "string" ? body.detail.slice(0, 300) : undefined,
+        });
+      case "/api/mic":
+        // Push-to-talk, only with the Docteur voice.
+        return bridge.mic ? bridge.mic(body.on === true) : { ok: false, muted: true };
       case "/api/emote": {
         if (typeof body.move !== "string" || !(await validMoves()).has(body.move)) {
           throw new HttpError(400, `unknown move: ${String(body.move).slice(0, 40)}`);

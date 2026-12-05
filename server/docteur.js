@@ -1,0 +1,303 @@
+// The Docteur: the game's voice through Pollen's conversation app running on
+// the robot. The game never sends words to be read aloud; it tells the app what
+// just happened in the lab (`conversation.say`), and the persona answers in its
+// own voice. The microphone is muted while the game runs.
+//
+// Verified on the real robot (conversation app 1.3.0, 2026-12-05):
+//  - JSON-RPC over WebSocket at ws://<robot>:7860/rpc.
+//  - `conversation.say {text}` interrupts the current speech, then the model
+//    answers the text as a turn: first sound about 0.7 s later.
+//  - While he speaks the app broadcasts `conversation.level {role:"assistant"}`
+//    about every 80 ms, and `conversation.transcript {final:true}` once the
+//    sentence is generated (sound may still be playing).
+//  - Asking for a gesture in the same message makes him call the tool and say
+//    nothing: gestures are never requested through `say`.
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What each kind of line means, told to the persona. `info: true` lines carry
+// something the children must hear exactly (colours, order, numbers, keys).
+const SITUATIONS = {
+  welcome: { what: "Les cinq assistants viennent d'arriver dans ton laboratoire." },
+  menu: { what: "Le menu du jeu est affiché : quatre jeux, numérotés de un à quatre.", info: true },
+  mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },
+  mode_piege: { what: "Les enfants ont choisi le jeu du piège.", info: true },
+  mode_memoire: { what: "Les enfants ont choisi le jeu de mémoire.", info: true },
+  mode_libre: { what: "Les enfants ont choisi le jeu libre.", info: true },
+  intro: { what: "Nouvelle recette à dicter.", info: true },
+  turn: { what: "C'est au tour d'un autre assistant de verser une potion.", info: true },
+  good_pour: { what: "Un assistant vient de verser la bonne potion." },
+  wrong_pour: { what: "Un assistant a versé une potion qui n'est pas dans la recette. Ce n'est pas grave, il va réessayer." },
+  ask_shake: { what: "Toutes les potions sont dans la fiole. Il faut la secouer avec la grande barre du clavier.", info: true },
+  forbidden_hit: { what: "Un assistant a versé la potion interdite : la fiole vient d'exploser, sans danger." },
+  memory_watch: { what: "Jeu de mémoire : tu vas montrer une suite de potions à l'écran.", info: true },
+  memory_your_turn: { what: "La suite a été montrée. Aux enfants de la refaire dans le même ordre.", info: true },
+  memory_fail: { what: "Les enfants se sont trompés dans la suite : petite explosion, sans danger." },
+  memory_record: { what: "Les enfants viennent de battre leur record de mémoire.", info: true },
+  libre_invite: { what: "Jeu libre : les enfants choisissent deux ou trois potions, puis secouent.", info: true },
+  libre_new: { what: "Cette réaction est nouvelle : elle entre dans ton grimoire." },
+  libre_known: { what: "Cette réaction est déjà dans ton grimoire." },
+  idle: { what: "Personne n'a touché au clavier depuis un moment." },
+  next_team: { what: "La manche est finie. Pour continuer, il faut appuyer sur la touche Entrée.", info: true },
+  goodbye: { what: "Le jeu est fini, les enfants s'en vont." },
+  reaction: { what: "La fiole a été secouée." },
+};
+
+/** Categories the Docteur stays silent on: the screen shows them better and faster. */
+export const isSilent = (category) => typeof category === "string" && category.startsWith("color_");
+
+/** The message sent to the persona for one line of the game. */
+export function composeEvent({ text, category, detail }) {
+  const situation = SITUATIONS[category];
+  const parts = ["[LABO]"];
+  if (situation) parts.push(situation.what);
+  if (detail) parts.push(`${String(detail).trim().replace(/[.\s]+$/, "")}.`);
+  parts.push(`${!situation || situation.info ? "À annoncer" : "Idée"} : ${text.trim()}`);
+  return parts.join(" ");
+}
+
+/** JSON-RPC over WebSocket with reconnection. Never throws from `on`; `call` rejects on failure. */
+export function createRpc({ url, log = console, WebSocketImpl = globalThis.WebSocket, retryMs = 1500 }) {
+  let ws = null;
+  let opening = null;
+  let closed = false;
+  let counter = 0;
+  const pending = new Map();
+  const listeners = new Map();
+
+  function open() {
+    if (ws && ws.readyState === 1) return Promise.resolve();
+    if (opening) return opening;
+    opening = new Promise((resolve, reject) => {
+      const socket = new WebSocketImpl(url);
+      let opened = false;
+      socket.onopen = () => {
+        opened = true;
+        ws = socket;
+        opening = null;
+        resolve();
+      };
+      socket.onmessage = (ev) => {
+        let msg;
+        try {
+          msg = JSON.parse(ev.data);
+        } catch {
+          return;
+        }
+        if (msg.id != null && pending.has(msg.id)) {
+          const p = pending.get(msg.id);
+          pending.delete(msg.id);
+          clearTimeout(p.timer);
+          if (msg.error) p.reject(Object.assign(new Error(msg.error.message ?? "rpc error"), { reason: msg.error.data?.reason }));
+          else p.resolve(msg.result);
+        } else if (typeof msg.method === "string") {
+          for (const cb of listeners.get(msg.method) ?? []) {
+            try {
+              cb(msg.params ?? {});
+            } catch (err) {
+              log.warn?.(`[docteur] listener for ${msg.method} failed: ${err.message}`);
+            }
+          }
+        }
+      };
+      socket.onerror = () => {};
+      socket.onclose = () => {
+        if (ws === socket) ws = null;
+        opening = null;
+        for (const p of pending.values()) {
+          clearTimeout(p.timer);
+          p.reject(new Error("rpc connection closed"));
+        }
+        pending.clear();
+        if (!opened) reject(new Error(`cannot reach ${url}`));
+        // Notifications must keep flowing: come back on our own.
+        if (!closed) setTimeout(() => open().catch(() => {}), retryMs).unref?.();
+      };
+    });
+    return opening;
+  }
+
+  return {
+    get connected() {
+      return Boolean(ws && ws.readyState === 1);
+    },
+    open,
+    async call(method, params = {}, timeoutMs = 8000) {
+      await open();
+      const id = `game-${++counter}`;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error(`rpc timeout: ${method}`));
+        }, timeoutMs);
+        pending.set(id, { resolve, reject, timer });
+        ws.send(JSON.stringify({ jsonrpc: "2.0", id, method, params }));
+      });
+    },
+    on(method, cb) {
+      if (!listeners.has(method)) listeners.set(method, new Set());
+      listeners.get(method).add(cb);
+      return () => listeners.get(method)?.delete(cb);
+    },
+    close() {
+      closed = true;
+      ws?.close();
+    },
+  };
+}
+
+/**
+ * Same interface as the TTS bridge (bridge.js), plus `mic`.
+ * `persona`: { name, instructions, tools, voice, greeting }.
+ */
+export function createDocteurBridge({
+  rpc,
+  robot,
+  persona,
+  appName = "reachy_mini_conversation_app",
+  log = console,
+  now = () => Date.now(),
+  timings = {},
+}) {
+  const t = { startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, ...timings };
+  let ready = false;
+  let lastLevelAt = 0;
+  let speaking = false;
+  let transcript = null; // last final assistant transcript since the current say
+  let generation = 0; // each say bumps it; an older say stops waiting
+
+  rpc.on("conversation.level", (p) => {
+    if (p.role !== "assistant") return;
+    lastLevelAt = now();
+    speaking = true;
+  });
+  rpc.on("conversation.transcript", (p) => {
+    if (p.role === "assistant" && p.final) transcript = String(p.text ?? "");
+  });
+
+  async function waitForApp(deadlineMs) {
+    const until = now() + deadlineMs;
+    for (;;) {
+      try {
+        const status = await rpc.call("conversation.status", {}, 4000);
+        if (status?.backend_connected) return status;
+      } catch {
+        /* the app is still starting */
+      }
+      if (now() > until) throw new Error("the conversation app did not become ready");
+      await sleep(1500);
+    }
+  }
+
+  const bridge = {
+    voice: "docteur",
+    get robotState() {
+      return ready ? "live" : "mock";
+    },
+
+    // Makes sure the conversation app runs on the robot with the game persona, mic muted. Never throws.
+    async start() {
+      try {
+        const app = await robot.currentApp();
+        const running = app?.info?.name === appName && app?.state === "running";
+        if (!running) {
+          if (app?.info?.name && app.info.name !== appName) {
+            log.warn?.(`[docteur] replacing the app running on the robot: ${app.info.name}`);
+          }
+          await robot.startApp(appName);
+          log.info?.("[docteur] starting the conversation app on the robot...");
+        }
+        await waitForApp(90000);
+        await rpc.call("personalities.save", {
+          name: persona.name,
+          instructions: persona.instructions,
+          tools_text: persona.tools,
+          voice: persona.voice,
+          greeting: persona.greeting,
+        });
+        await rpc.call("personalities.apply", { name: `user_personalities/${persona.name}`, persist: false }, 20000);
+        await waitForApp(30000);
+        await rpc.call("conversation.mic", { muted: true });
+        ready = true;
+        log.info?.(`[docteur] ready: persona ${persona.name}, microphone muted`);
+      } catch (err) {
+        ready = false;
+        log.warn?.(`[docteur] not available, the game runs silent: ${err.message}`);
+      }
+    },
+
+    // Leaves the app running, with its microphone back on.
+    async shutdown() {
+      try {
+        if (rpc.connected) await rpc.call("conversation.mic", { muted: false }, 3000);
+      } catch {
+        /* nothing more to do */
+      }
+      rpc.close();
+    },
+
+    // Tells the Docteur what happened and resolves once he has finished speaking.
+    async say(text, meta = {}) {
+      const mine = ++generation;
+      const answer = { durationMs: 0, audioUrl: null, robot: bridge.robotState, voice: "docteur" };
+      if (isSilent(meta.category)) {
+        await sleep(t.silentLineMs);
+        return answer;
+      }
+      if (!ready) return { ...answer, durationMs: Math.min(6000, 400 + text.length * 55) };
+      speaking = false;
+      transcript = null;
+      const startedAt = now();
+      try {
+        await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }) });
+      } catch (err) {
+        log.warn?.(`[docteur] say failed: ${err.message}`);
+        return { ...answer, robot: "mock", durationMs: Math.min(6000, 400 + text.length * 55) };
+      }
+      for (;;) {
+        await sleep(t.tickMs);
+        if (mine !== generation) break; // a newer line took over
+        const elapsed = now() - startedAt;
+        if (elapsed > t.maxMs) break;
+        if (!speaking) {
+          if (elapsed > t.startWithinMs) break; // he chose to stay silent
+          continue;
+        }
+        const quietFor = now() - lastLevelAt;
+        if (quietFor > t.silenceMs && (transcript !== null || quietFor > 3 * t.silenceMs)) break;
+      }
+      return { ...answer, transcript };
+    },
+
+    // Gestures come from the app itself (its gesture model follows what he says).
+    emote() {
+      return { ok: true, robot: bridge.robotState };
+    },
+
+    async stop() {
+      generation++;
+      try {
+        if (ready) await rpc.call("conversation.interrupt", {}, 3000);
+      } catch {
+        /* nothing to stop */
+      }
+      return { ok: true };
+    },
+
+    async prewarm() {
+      return { ok: true, count: 0 };
+    },
+
+    // Push-to-talk: the microphone is open only while `on` is true.
+    async mic(on) {
+      try {
+        const out = await rpc.call("conversation.mic", { muted: !on }, 3000);
+        return { ok: true, muted: Boolean(out?.muted) };
+      } catch (err) {
+        log.warn?.(`[docteur] mic failed: ${err.message}`);
+        return { ok: false, muted: true };
+      }
+    },
+  };
+  return bridge;
+}

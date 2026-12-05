@@ -563,7 +563,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
       return;
     }
     const title = el("h1", "menu-title");
-    title.append(el("span", "menu-title-small", "Le labo du"), " ", el("span", "menu-title-big", "Professeur Reachy"));
+    title.append(el("span", "menu-title-small", "Le labo du"), " ", el("span", "menu-title-big", "Docteur Zinzibus"));
     const cards = el("div", "menu-cards");
     cards.style.setProperty("--count", String(items.length));
     items.forEach((m, i) => {

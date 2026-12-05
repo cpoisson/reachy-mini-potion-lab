@@ -46,10 +46,40 @@ function knownTexts(content) {
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
 }
 
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Finds what a line of the game is about, so the Docteur voice can be told the
+// situation instead of being handed words to read (see server/docteur.js).
+function createDescriber(content) {
+  const exact = new Map();
+  const patterns = [];
+  const spoken = new Map(content.potions.map((p) => [p.id, p.spoken]));
+  for (const [category, entry] of Object.entries(content.lines)) {
+    for (const variant of entry.variants ?? []) {
+      if (!variant.includes('{')) exact.set(variant, { category });
+      else patterns.push([new RegExp(`^${variant.split(/\{\w+\}/).map(escapeRe).join('.+')}$`), { category }]);
+    }
+  }
+  for (const recipe of content.recipes) {
+    const steps = recipe.steps.map((id) => spoken.get(id) ?? id).join(', puis ');
+    const forbidden = (recipe.forbidden ?? []).map((id) => spoken.get(id) ?? id).join(', ');
+    exact.set(recipe.intro, {
+      category: 'intro',
+      detail: `Potions à verser, dans cet ordre : ${steps}${forbidden ? `. Potion interdite : ${forbidden}` : ''}`,
+    });
+  }
+  for (const reaction of content.reactions) {
+    for (const line of reaction.lines ?? []) {
+      exact.set(line, { category: 'reaction', detail: `Résultat à l'écran : « ${reaction.name} »` });
+    }
+  }
+  return (text) => exact.get(text) ?? patterns.find(([re]) => re.test(text))?.[1] ?? {};
+}
+
 // Keyboard → engine inputs. A key pressed while nobody is waiting is dropped,
 // not queued: children mash keys during speech and animations. Escape is the
 // exception: it is kept and it cuts the current speech.
-function createInputs(potions) {
+function createInputs(potions, { talkKey = null } = {}) {
   const byKey = new Map(potions.map((p) => [p.key, p.id]));
   let waiter = null;
   let pendingMenu = false;
@@ -63,8 +93,26 @@ function createInputs(potions) {
     return potionId ? { type: 'potion', potionId } : null;
   }
 
+  // Push-to-talk: the robot's microphone is open only while the key is held.
+  if (talkKey) {
+    let talking = false;
+    const setTalking = (on) => {
+      if (talking === on) return;
+      talking = on;
+      robot.mic(on);
+    };
+    window.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() === talkKey) setTalking(true);
+    });
+    window.addEventListener('keyup', (event) => {
+      if (event.key.toLowerCase() === talkKey) setTalking(false);
+    });
+    window.addEventListener('blur', () => setTalking(false));
+  }
+
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (talkKey && event.key.toLowerCase() === talkKey) return event.preventDefault();
     const input = toInput(event);
     if (!input) return;
     event.preventDefault();
@@ -137,7 +185,10 @@ async function main() {
     reactions: content.reactions,
   });
   lab.setRobotStatus(config.robot);
-  robot.prewarm(knownTexts(content)).catch(() => {});
+  // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
+  const docteur = config.voice === 'docteur';
+  const describe = createDescriber(content);
+  if (!docteur) robot.prewarm(knownTexts(content)).catch(() => {});
 
   // Browsers refuse to play sound before a key is pressed (needed when the
   // page itself plays the voice, without the robot).
@@ -149,9 +200,9 @@ async function main() {
   const io = {
     lab,
     async say(text) {
-      lab.setSubtitle(text);
+      if (!docteur) lab.setSubtitle(text);
       try {
-        await robot.say(text);
+        await robot.say(text, describe(text));
       } catch (error) {
         console.warn('say failed', error);
       } finally {
@@ -161,7 +212,7 @@ async function main() {
     async emote(move) {
       robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
-    nextInput: createInputs(content.potions),
+    nextInput: createInputs(content.potions, { talkKey: docteur ? 'p' : null }),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     random: Math.random,
     signal: abort.signal,

@@ -17,7 +17,7 @@ dans le rapport final plutôt que de la changer seul.
 
 Un jeu pour enfants de 4 à 10 ans, en groupe, sur un grand écran large (16:9 ou
 plus), sans souris. Reachy Mini, le robot posé à côté de l'écran, joue un savant
-fou : il parle, demande des potions, réagit. Les enfants choisissent les potions
+fou, le Docteur Zinzibus : il parle, demande des potions, réagit. Les enfants choisissent les potions
 au clavier. Tout le texte et toutes les voix sont en français.
 
 Touches (clavier AZERTY, lettres seulement) :
@@ -29,6 +29,7 @@ Touches (clavier AZERTY, lettres seulement) :
 | Entrée | continuer, équipe suivante |
 | `1` `2` `3` `4` | choisir un mode dans le menu |
 | Échap | retour au menu |
+| `p` maintenue | ouvre le micro du Docteur |
 
 ## Pile technique
 
@@ -117,6 +118,26 @@ export async function prewarm(texts)
 
 `say` attend `durationMs` (et joue `audioUrl` dans la page en mode sans robot).
 `stop()` doit aussi faire résoudre un `say` en cours.
+
+### Les trois voix
+
+| Lancement | Voix | Micro |
+|---|---|---|
+| `npm start` | **Le Docteur** : l'application de conversation de Pollen tourne sur le robot avec la personnalité `docteur_zinzibus_labo` (`docteur/instructions.txt`). Le jeu ne lui donne pas un texte à lire : il lui dit ce qui vient de se passer (`conversation.say` sur `ws://<robot>:7860/rpc`) et il répond avec ses mots. | Coupé pendant le jeu ; ouvert tant que la touche `p` est maintenue. |
+| `npm run start:tts` | Phrases synthétisées par le Mac, jouées par le haut-parleur du robot (aucune application sur le robot). | Jamais ouvert. |
+| `npm run start:mock` | Les mêmes phrases, jouées par la page. Aucun appel au robot. | Jamais ouvert. |
+
+Avec le Docteur :
+
+- `POST /api/say` accepte en plus `category` (catégorie de `lines.json`, `intro` pour une recette,
+  `reaction` pour une réaction) et `detail` ; la page les retrouve à partir du texte. La réponse
+  arrive quand il a fini de parler, avec `durationMs: 0` et `transcript` (ce qu'il a dit).
+- Les lignes d'information (recette, tour, touches) lui sont données « à annoncer » ; les autres
+  sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
+- `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
+- `POST /api/emote` ne fait rien : ses gestes viennent de l'application. Ne jamais lui demander
+  un geste dans le message : il fait le geste et se tait.
+- À l'arrêt du serveur, l'application reste lancée sur le robot, micro rouvert.
 
 ## Route B : le labo à l'écran
 
@@ -275,7 +296,7 @@ dangereuse.
 
 L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
 
-- le titre « Le labo du Professeur Reachy » (menu seulement) ;
+- le titre « Le labo du Docteur Zinzibus » (menu seulement) ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;
