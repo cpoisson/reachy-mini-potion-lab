@@ -2,7 +2,7 @@
 // content/<lang>/*.json (see docs/specs/traduction.md). Each pack file is keyed by the ids of the
 // data file of the same name.
 
-/** The JSON files of a language pack (the persona's instructions.txt and greeting.txt stay on the server). */
+/** The JSON files of a language pack (the persona's instructions.txt and greeting.txt: server/lang.js, or web/robot-rpc.js inside the app). */
 export const PACK_JSON = ["pack", "potions", "reactions", "recipes", "lines", "docteur"];
 const DATA_JSON = ["potions", "reactions", "recipes", "lines", "settings", "emotions"];
 

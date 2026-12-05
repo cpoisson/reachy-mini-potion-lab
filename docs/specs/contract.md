@@ -51,8 +51,13 @@ content/recipes.json      route D : niveau, étapes, potion interdite, réaction
 content/lines.json        route D : l'émotion de chaque catégorie de répliques
 content/fr/               paquet de langue français : tous les textes (voir traduction.md)
 content/<langue>/         un paquet par langue, mêmes fichiers
+content/langs.json        les paquets de langue complets, pour la page sans serveur (écrit et vérifié par scripts/check-content.mjs)
 server/                   route A
-web/robot-client.js       route A
+web/robot-client.js       route A : la page avec le serveur Node
+web/robot-rpc.js          route A : la page dans l'application Reachy Mini
+web/robot-mode.js         route A : choisit l'un ou l'autre au chargement de la page
+web/docteur-core.js       route A : la voix du Docteur, partagée par le serveur et la page
+web/persona.js            route A : la personnalité (prénoms), partagée par le serveur et la page
 web/index.html            route B
 web/styles/               route B
 web/ui/                   route B
@@ -74,6 +79,45 @@ ensuite dans le navigateur (`localStorage`, clé `savant-fou:lang`), ou depuis l
 quand il y a plusieurs langues. Elle l'annonce au serveur (`POST /api/lang`), qui change pour tout le
 jeu : situations du Docteur, personnalité réappliquée, voix du Mac (`macVoice` du paquet, sauf
 `TTS_VOICE`).
+
+## Deux façons de tourner
+
+Le même jeu (`web/` et `content/`) tourne de deux façons. La page choisit au chargement, à un seul
+endroit (`web/robot-mode.js`) : si `GET /api/config` répond, c'est le serveur Node ; sinon elle ouvre
+`ws://<même hôte>/rpc` et demande `game.config` ; si la réponse dit `app: "zinzibus"`, elle pilote le
+robot elle-même (`web/robot-rpc.js`) ; sinon elle reste sur `/api` (sans robot). Avec le serveur Node,
+aucune WebSocket n'est ouverte et rien ne change.
+
+| | Avec le serveur Node | Dans l'application Reachy Mini |
+|---|---|---|
+| Lancement | `npm start` sur le Mac, page sur `http://localhost:4321` | l'application `reachy_mini_zinzibus` (une copie de l'application de conversation de Pollen) tourne sur le robot et sert la page sur `http://reachy-mini.local:7860/` |
+| La page parle à | le serveur (`/api/*`, route A ci-dessous), qui parle à l'application de conversation sur `ws://<robot>:7860/rpc` | l'application, directement, sur `/rpc` (même origine) ; tous les `/api/*` répondent 404 |
+| Gestes et tête | messages silencieux au modèle, qui appelle ses outils | `game.emote` et `game.look` : le robot bouge tout de suite, sans tour du modèle |
+| Personnalité | `personalities.save` et `personalities.apply`, prénoms de `local/enfants.txt` | `game.persona`, gardée en mémoire par l'application, prénoms du panneau des joueurs |
+| Langues proposées | dossiers de `content/` qui ont un `pack.json` | `content/langs.json` (les mêmes, vérifié par `check-content`), parmi celles que l'application parle (`game.config`) |
+| Côté de l'écran | `SCREEN_SIDE` | `?screen=left` ou `?screen=right` dans l'adresse, gardé dans le navigateur (`savant-fou:screen`) |
+
+Ce qui est partagé, sans dépendre ni de Node ni du DOM : `web/docteur-core.js` (ce qu'on dit au
+Docteur, `composeEvent` et les textes du paquet, le client JSON-RPC `createRpc`, l'attente de la fin de
+sa parole, l'écoute d'un enfant) et `web/persona.js` (la règle des prénoms). Le serveur les importe ;
+`scripts/sync_game.sh` de l'application ne copie que `web/` et `content/`, jamais `local/`.
+
+**Dans l'application.** Méthodes JSON-RPC utilisées : `game.config` (→ `{ app, version, languages,
+language, persona }`), `conversation.status` (`backend_connected`), `game.persona { instructions,
+greeting, restart: false }`, `language.set { language, scope: "profile" }`, `conversation.mic { muted }`,
+`conversation.say { text }`, `conversation.interrupt`, `game.emote { move }` (nom exact de
+`emotions.json`), `game.look { where, screen_side }`, `game.stop` (vide la file des mouvements) ;
+notifications `conversation.level`, `conversation.transcript`, `conversation.activity`.
+
+Au chargement, dans l'ordre : `GET /api/config` (404), `game.config`, puis la page charge son paquet de
+langue et attend que l'application soit prête (`conversation.status` toutes les 1,5 s, la pastille du
+robot reste sur « sans robot » et le jeu commence en silence) ; elle envoie `game.persona` (les
+instructions du paquet, `instructions.txt` avec la règle des prénoms de `docteur.json`, et
+`greeting.txt`) sans reconnexion, puis `language.set` (une seule reconnexion, qui prend la nouvelle
+personnalité), attend de nouveau `backend_connected`, coupe le micro (`conversation.mic`), et la pastille
+passe à « robot ». Elle le refait à chaque chargement (donc à chaque changement de langue ou de
+joueurs, qui rechargent la page) et quand la connexion revient après un redémarrage de l'application.
+Les prénoms ne partent que si chaque joueur en a un ; ils ne sont écrits dans aucun fichier.
 
 ## Route A : serveur et pont robot
 
@@ -133,6 +177,11 @@ export async function prewarm(texts)
 
 `say` attend `durationMs` (et joue `audioUrl` dans la page en mode sans robot).
 `stop()` doit aussi faire résoudre un `say` en cours.
+
+`web/robot-rpc.js` (dans l'application Reachy Mini) a les mêmes fonctions (`getConfig`, `setLang`, `say`,
+`emote`, `look`, `listen`, `mic`, `stop`, `prewarm`), plus `start({ lang, players, texts })` (personnalité,
+langue, micro coupé ; ne lève jamais d'erreur, réessaie tant que l'application n'est pas prête) et
+`onStatus(cb)` (`"live"` ou `"mock"` pour la pastille du robot). `web/robot-mode.js` rend l'un ou l'autre.
 
 ### Les trois voix
 
@@ -302,7 +351,8 @@ vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome
 **Joueurs.** Sur l'écran d'accueil, la touche `j` ouvre un panneau (`web/players.js`) : nombre de
 joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »), et la langue quand
 le serveur en a plusieurs. La liste est gardée
-dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur ni à GitHub ;
+dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur Node ni à GitHub
+(dans l'application Reachy Mini, voir « Prénoms ») ;
 elle passe avant le fichier local de prénoms. À la validation la page redémarre sur l'écran d'accueil.
 
 **Fin de manche.** Aucune touche n'est demandée pour continuer : après la réaction, le moteur
@@ -323,7 +373,9 @@ enfant a joué une recette : il reste à 1 pendant les N premières manches
 (N enfants), passe à 2, puis à 3 et ne monte plus ; une explosion compte comme
 une manche jouée, les erreurs ne retiennent plus le niveau.
 
-**Prénoms.** Si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
+**Prénoms.** Dans l'application Reachy Mini, les noms du panneau des joueurs partent dans la
+personnalité du Docteur (`game.persona`, gardée en mémoire par l'application, jamais dans un fichier)
+quand chaque joueur en a un. Avec le serveur Node, si le fichier `local/enfants.txt` existe (un prénom par ligne, dossier ignoré par
 git, jamais commité), `GET /api/config` renvoie `players` ; le nombre de joueurs suit, le tour
 est annoncé et affiché avec le prénom (`lab.setTurn(n, prénom)`), et la personnalité du Docteur
 reçoit la liste. Avec le Docteur, ces prénoms partent donc vers le service de voix de

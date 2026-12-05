@@ -6,7 +6,12 @@ import { numberWords } from './engine/words.js';
 import { loadContent } from './content.js';
 import { nextTitleEvent, pickExperiment, playExperiment } from './title.js';
 import { loadPlayers, savePlayers, openPlayersPanel, playersPanelOpen } from './players.js';
-import * as robot from './robot-client.js';
+import * as apiRobot from './robot-client.js';
+import { chooseRobot } from './robot-mode.js';
+
+// The robot client: web/robot-client.js with the Node server, web/robot-rpc.js inside the Reachy
+// Mini app (web/robot-mode.js decides, at page start).
+let robot = apiRobot;
 
 const STORE_PREFIX = 'savant-fou:';
 const LANG_KEY = `${STORE_PREFIX}lang`;
@@ -326,6 +331,7 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
 }
 
 async function main() {
+  robot = await chooseRobot().catch(() => apiRobot);
   const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
   const lang = chooseLanguage(config);
   // The server follows the page: the Docteur's situations and persona, the Mac voice.
@@ -343,12 +349,16 @@ async function main() {
     texts: content.screen,
   });
   lab.setRobotStatus(config.robot);
+  robot.onStatus?.((state) => lab.setRobotStatus(state));
   // With the Docteur voice nothing is synthesised ahead, and he chooses his own words.
   const docteur = config.voice === 'docteur';
   // Names come from the players panel of this browser (web/players.js), else from a local file
   // on the server; the number of players follows them. An empty name is « Assistant n ».
   const names = loadPlayers() ?? (Array.isArray(config.players) ? config.players : []);
   if (names.length) content.settings = { ...content.settings, players: names.length };
+  // Inside the Reachy Mini app the page sets up the Docteur itself: his persona in this language,
+  // with these names, the app's language, the microphone off. Not waited for: he joins when ready.
+  robot.start?.({ lang, players: names, texts: content.docteur });
   let currentTurn = null;
   const labForEngine = Object.create(lab);
   labForEngine.setTurn = (n) => {

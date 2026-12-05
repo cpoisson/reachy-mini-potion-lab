@@ -24,16 +24,6 @@ export function loadLanguage(contentDir, lang) {
   };
 }
 
-/**
- * The persona's instructions. With first names, the pack's rule about numbered assistants (the line
- * starting with `numberedRule`) is replaced by `namesRule`, filled with the names.
- */
-export function personaInstructions({ instructions, texts }, players = []) {
-  if (!players.length) return instructions;
-  const rule = String(texts.namesRule).replace("{prenoms}", () => players.join(", "));
-  const start = `\n${texts.numberedRule}`;
-  const at = `\n${instructions}`.indexOf(start);
-  if (at === -1) return `${instructions.trimEnd()}\n${rule}\n`;
-  const end = instructions.indexOf("\n", at);
-  return instructions.slice(0, at) + rule + (end === -1 ? "" : instructions.slice(end));
-}
+// The persona's instructions (first names or not) are built the same way by the page inside the
+// Reachy Mini app: the function lives in web/persona.js.
+export { personaInstructions } from "../web/persona.js";

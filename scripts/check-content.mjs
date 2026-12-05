@@ -1,14 +1,15 @@
 // Checks the game content against the contract: the language-free data of content/*.json once,
 // then every language directory found (content/fr, content/en...), or only the ones named.
 // Usage: node scripts/check-content.mjs [langue...]
+//        node scripts/check-content.mjs --write-langs   (writes content/langs.json, then checks)
 // Exits 1 with one line per problem, or prints OK and exits 0.
 // The translators' guide: docs/specs/traduction.md.
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { MODE_IDS } from '../web/engine/validate.js';
-import { EXTRA_SITUATIONS } from '../server/docteur.js';
+import { EXTRA_SITUATIONS } from '../web/docteur-core.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = join(root, 'content');
@@ -92,6 +93,30 @@ export function loadData(contentDir = CONTENT_DIR, problem = () => {}) {
 /** The language directories of content/: every directory, complete or not. */
 export function listLanguageDirs(contentDir = CONTENT_DIR) {
   return readdirSync(contentDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+}
+
+// The list of languages ------------------------------------------------------------
+/** The complete packs: two-letter directories with a pack.json, as the server lists them (server/lang.js). */
+export function packLanguages(contentDir = CONTENT_DIR) {
+  return listLanguageDirs(contentDir).filter((name) => /^[a-z]{2}$/.test(name) && existsSync(join(contentDir, name, 'pack.json')));
+}
+
+/** content/langs.json, the packs as the page sees them without a server (inside the Reachy Mini app). */
+export function checkLangsList(contentDir = CONTENT_DIR) {
+  const expected = JSON.stringify(packLanguages(contentDir));
+  let found = null;
+  try {
+    found = JSON.stringify(JSON.parse(readFileSync(join(contentDir, 'langs.json'), 'utf8')));
+  } catch {
+    // missing or not JSON: reported below
+  }
+  return found === expected
+    ? []
+    : [`content/langs.json doit valoir ${expected} (node scripts/check-content.mjs --write-langs)`];
+}
+
+export function writeLangsList(contentDir = CONTENT_DIR) {
+  writeFileSync(join(contentDir, 'langs.json'), `${JSON.stringify(packLanguages(contentDir))}\n`);
 }
 
 // Data ------------------------------------------------------------------------------
@@ -440,7 +465,9 @@ export function loadReference(contentDir = CONTENT_DIR) {
 }
 
 // Command line ----------------------------------------------------------------------
-function main(asked) {
+function main(args) {
+  const write = args.includes('--write-langs');
+  const asked = args.filter((arg) => !arg.startsWith('--'));
   let failed = 0;
   const report = (title, problems) => {
     if (!problems.length) return console.log(`${title} : OK`);
@@ -455,6 +482,8 @@ function main(asked) {
       `${Object.keys(data.lines ?? {}).length} catégories de répliques`,
     [...loadProblems, ...checkData(data)],
   );
+  if (write) writeLangsList();
+  report('content/langs.json', checkLangsList());
   const reference = loadReference();
   for (const lang of asked.length ? asked : listLanguageDirs()) {
     const dir = join(CONTENT_DIR, lang);

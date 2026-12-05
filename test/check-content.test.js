@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkData, checkLanguage, loadData, loadReference, CONTENT_DIR, PACK_FILES } from "../scripts/check-content.mjs";
+import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, CONTENT_DIR, PACK_FILES } from "../scripts/check-content.mjs";
 
 const data = loadData();
 const reference = loadReference();
@@ -34,4 +34,10 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   has(/catégorie « turn » manquante/);
   has(/catégorie « welcome » variante 3: question interdite/);
   has(/catégorie « welcome » variante 4: chiffre dans le texte/);
+});
+
+test("content/langs.json lists the complete packs, for the page without a server", () => {
+  assert.deepEqual(checkLangsList(), []);
+  assert.ok(packLanguages().includes("fr"));
+  assert.equal(packLanguages().includes("lang-incomplete"), false);
 });

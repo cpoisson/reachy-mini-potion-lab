@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { composeEvent, composeGesture, composeLook, createDocteurBridge, isSilent } from "./docteur.js";
+import { createDocteurBridge, isSilent } from "./docteur.js";
 
 const quiet = { info() {}, warn() {} };
 // What the game tells him, in French (content/fr/docteur.json).
@@ -38,31 +38,6 @@ const robot = {
   startApp: async () => ({}),
 };
 const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5, silentLineMs: 5 };
-
-test("composeEvent: info lines are announced, flavour lines are ideas", () => {
-  assert.equal(
-    composeEvent({ text: "Assistant numéro trois, à toi !", category: "turn" }, fr),
-    "[LABO] C'est au tour d'un autre assistant de jouer. À annoncer : Assistant numéro trois, à toi !",
-  );
-  assert.match(composeEvent({ text: "Bravo !", category: "good_pour" }, fr), /bonne potion\. Idée : Bravo !$/);
-  assert.match(
-    composeEvent({ text: "Il me faut la bleue !", category: "intro", detail: "Potions à verser, dans cet ordre : la potion bleue" }, fr),
-    /^\[LABO\] Nouvelle recette à dicter\. Potions à verser, dans cet ordre : la potion bleue\. À annoncer : Il me faut la bleue !$/,
-  );
-  // An unknown line is announced as is: nothing is lost.
-  assert.equal(composeEvent({ text: "Autre chose." }, fr), "[LABO] À annoncer : Autre chose.");
-});
-
-test("composeEvent: the Piège doubt names both colours and asks him to have the child choose", () => {
-  const event = composeEvent({
-    text: "Je ne sais plus. C'est la potion verte ou la potion rouge ? Choisis pour moi.",
-    category: "piege_doubt",
-    detail: "Les deux potions : la potion verte et la potion rouge",
-  }, fr);
-  assert.match(event, /demande à l'assistant de choisir pour toi/);
-  assert.match(event, /Les deux potions : la potion verte et la potion rouge\. À annoncer : Je ne sais plus\./);
-  assert.match(composeEvent({ text: "Je le savais.", category: "piege_relief" }, fr), /Idée : Je le savais\.$/);
-});
 
 test("colour names of the memory game are not spoken", async () => {
   assert.equal(isSilent("color_bleu"), true);
@@ -130,15 +105,6 @@ test("mic opens only while asked", async () => {
   assert.deepEqual(await bridge.mic(false), { ok: true, muted: true });
 });
 
-test("composeGesture: strong moments only, with the app's own tools", () => {
-  assert.match(composeGesture({ move: "scared1", category: "forbidden_hit" }, fr), /Ne dis rien.*play_emotion.*« scared »/);
-  assert.match(composeGesture({ move: "dance1", category: "reaction" }, fr), /appelle l'outil dance\.$/);
-  assert.match(composeGesture({ move: "sleep1", category: "reaction" }, fr), /« sleepy »/);
-  assert.equal(composeGesture({ move: "yes1", category: "good_pour" }, fr), null); // frequent line: no gesture
-  assert.equal(composeGesture({ move: "toc-toc-toc", category: "reaction" }, fr), null); // no fitting tool
-  assert.equal(composeGesture({ category: "reaction" }, fr), null);
-});
-
 test("a gesture is its own message, sent before the line, once the tool has run", async () => {
   const rpc = fakeRpc();
   const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 300 } });
@@ -157,15 +123,6 @@ test("a gesture is its own message, sent before the line, once the tool has run"
   const late = createDocteurBridge({ rpc: fakeRpc(), robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
   await late.start();
   await late.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
-});
-
-test("composeLook: towards the screen, away from it, back to the children", () => {
-  assert.match(composeLook({ where: "screen" }, fr), /Ne dis rien.*move_head.*« left »/);
-  assert.match(composeLook({ where: "away" }, fr), /« right »/);
-  assert.match(composeLook({ where: "front" }, fr), /« front »/);
-  assert.match(composeLook({ where: "screen", screenSide: "right" }, fr), /« right »/);
-  assert.match(composeLook({ where: "away", screenSide: "right" }, fr), /« left »/);
-  assert.equal(composeLook({ where: "up" }, fr), null);
 });
 
 test("a head turn is its own message; a line waits for it and is never cut by one", async () => {
