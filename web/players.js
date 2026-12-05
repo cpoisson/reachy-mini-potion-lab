@@ -39,10 +39,11 @@ export function savePlayers(list, storage = globalThis.localStorage) {
 export const playersPanelOpen = () => Boolean(document.querySelector('.players-panel'));
 
 /**
- * Opens the panel over the page. Resolves with the new list when validated (Entrée or the
- * button), or null when cancelled (Échap or the button).
+ * Opens the panel over the page. Resolves with `{ players, lang }` when validated (Entrée or the
+ * button), or null when cancelled (Échap or the button). `texts`: the pack's screen texts;
+ * with more than one language in `langs`, the panel also offers the language (`lang`: the current one).
  */
-export function openPlayersPanel(current) {
+export function openPlayersPanel(current, { texts = {}, langs = [], lang = null } = {}) {
   let names = resizePlayers(normalizePlayers(current) ?? [], current?.length || 5);
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -58,18 +59,29 @@ export function openPlayersPanel(current) {
   const plus = el('button', 'players-step', '+');
   minus.type = plus.type = 'button';
   const row = el('div', 'players-row');
-  row.append(el('span', 'players-label', 'Combien de joueurs ?'), minus, count, plus);
+  row.append(el('span', 'players-label', texts.playersCount), minus, count, plus);
+  // The language, only when there is a choice: the page starts again in it.
+  const language = el('select', 'players-lang');
+  for (const code of langs) {
+    const option = el('option', null, code.toUpperCase());
+    option.value = code;
+    option.selected = code === lang;
+    language.append(option);
+  }
+  const languageRow = el('label', 'players-row');
+  languageRow.append(el('span', 'players-label', texts.language), language);
   const actions = el('div', 'players-actions');
-  const cancel = el('button', 'players-btn', 'Annuler (Échap)');
+  const cancel = el('button', 'players-btn', texts.cancel);
   cancel.type = 'button';
-  const ok = el('button', 'players-btn players-btn--ok', 'Valider (Entrée)');
+  const ok = el('button', 'players-btn players-btn--ok', texts.ok);
   ok.type = 'submit';
   actions.append(cancel, ok);
   box.append(
-    el('h2', 'players-title', 'Les joueurs'),
+    el('h2', 'players-title', texts.playersTitle),
     row,
     list,
-    el('p', 'players-note', 'Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur.'),
+    el('p', 'players-note', texts.playersNote),
+    ...(langs.length > 1 ? [languageRow] : []),
     actions,
   );
   panel.append(box);
@@ -82,7 +94,7 @@ export function openPlayersPanel(current) {
       input.type = 'text';
       input.maxLength = MAX_NAME;
       input.value = name;
-      input.placeholder = `Assistant ${i + 1}`;
+      input.placeholder = `${texts.assistant ?? ''} ${i + 1}`.trim();
       input.autocomplete = 'off';
       input.spellcheck = false;
       return input;
@@ -103,7 +115,7 @@ export function openPlayersPanel(current) {
     };
     box.addEventListener('submit', (event) => {
       event.preventDefault();
-      close(normalizePlayers(read()));
+      close({ players: normalizePlayers(read()), lang: language.value || lang });
     });
     cancel.addEventListener('click', () => close(null));
     panel.addEventListener('keydown', (event) => {

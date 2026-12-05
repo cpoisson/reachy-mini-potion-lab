@@ -15,6 +15,9 @@ export const REQUIRED_CATEGORIES = [
 
 const PLACEHOLDERS = new Set(["numero", "record", "premiere", "seconde"]);
 
+/** The games of the menu, on keys 1 to 5 (web/engine/game.js, MODES). */
+export const MODE_IDS = ["recette", "piege", "memoire", "libre", "invention"];
+
 const pick = (value, key) =>
   Array.isArray(value) ? value : value && Array.isArray(value[key]) ? value[key] : null;
 
@@ -35,6 +38,9 @@ export function normalizeContent(content) {
     lines: rawLines && typeof rawLines === "object" ? rawLines : null,
     settings: { players: 5, idleMs: 20000, ...(c.settings ?? {}) },
     emotions: Array.isArray(rawEmotions) ? rawEmotions : null,
+    // From the language pack (content/<lang>/pack.json).
+    numbers: Array.isArray(c.numbers) ? c.numbers : null,
+    modes: c.modes && typeof c.modes === "object" ? c.modes : null,
   };
 }
 
@@ -52,6 +58,10 @@ export function validateContent(content, emotions) {
   if (!n.reactions) add("reactions: missing list");
   if (!n.recipes) add("recipes: missing list");
   if (!n.lines) add("lines: missing object");
+  if (!n.numbers || n.numbers.length < 21) add("numbers: the words for 0 to 20 at least are missing");
+  for (const id of MODE_IDS) {
+    if (typeof n.modes?.[id]?.label !== "string") add(`modes.${id}: missing label`);
+  }
   const players = n.settings.players;
   if (!Number.isInteger(players) || players < 1) add(`settings.players: must be a positive integer, got ${JSON.stringify(players)}`);
   const idleMs = n.settings.idleMs;

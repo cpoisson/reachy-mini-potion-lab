@@ -28,7 +28,7 @@ export const FLASK = {
   bottomY: 517, topY: 206, hiddenY: 545,
 };
 
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 let uid = 0;
 
@@ -208,7 +208,8 @@ const SPIDER = `
     </g>
   </svg>`;
 
-export function buildScene(potions) {
+// `t`: the screen texts of the language pack (see lab.js).
+export function buildScene(potions, t = {}) {
   uid++;
   const half = Math.ceil(potions.length / 2);
   const left = potions.slice(0, half).map((p, i) => bottle(p, i)).join("");
@@ -233,12 +234,12 @@ export function buildScene(potions) {
   <div class="lab-hud">
     <div class="hud-left">
       <div class="hud-mode" hidden></div>
-      <div class="hud-record" hidden>Record <b></b></div>
+      <div class="hud-record" hidden>${esc(t.record)} <b></b></div>
     </div>
     <div class="hud-objective" hidden></div>
-    <div class="hud-turn" hidden><span class="hud-turn-word">Assistant </span><b></b></div>
+    <div class="hud-turn" hidden><span class="hud-turn-word">${esc(t.assistant)} </span><b></b></div>
     <div class="hud-grimoire" hidden>
-      <div class="grim-title">Grimoire <b></b></div>
+      <div class="grim-title">${esc(t.grimoire)} <b></b></div>
       <ul class="grim-list"></ul>
     </div>
     <div class="hud-prompt" hidden><span class="keycap"></span><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>

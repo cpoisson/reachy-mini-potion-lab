@@ -1,336 +1,38 @@
 {
-  "title": {
-    "emotion": null,
-    "variants": [
-      "Bonjour. Je suis le Docteur Zinzibus. Spécialiste des potions. Presque toutes ont survécu.",
-      "Ce matin, une potion a repeint le plafond. En vert. Je préférais le blanc.",
-      "Hier, ma mousse a mangé une chaussette. Je ne sais pas laquelle.",
-      "Je n'ai pas de mains. Mes potions en profitent pour déborder.",
-      "Une fois, j'ai fait pleuvoir dans un tiroir. Il n'a jamais séché.",
-      "Mon dernier assistant était un cactus. Il ne versait pas très vite.",
-      "J'ai inventé une potion invisible. Depuis, je ne la retrouve plus.",
-      "Mon laboratoire sent la fraise. Personne n'a utilisé de fraise. C'est inquiétant.",
-      "Quand vous êtes prêts, appuyez sur la grande barre. Moi, je ne peux pas.",
-      "J'attends mes assistants. Appuyez sur la grande barre pour commencer. Sans vous presser."
-    ]
-  },
-  "title_mix": {
-    "emotion": null,
-    "variants": [
-      "Voyons. Un peu de celle-ci, un peu de celle-là.",
-      "Nouvelle expérience. Cette fois, ça va marcher.",
-      "Je tente un mélange. Ne dites rien à personne.",
-      "Petit essai en attendant. Rien ne peut rater.",
-      "Je mélange ces deux-là. La science avance.",
-      "Encore un essai. Le précédent ne compte pas."
-    ]
-  },
-  "title_experiment": {
-    "emotion": null,
-    "variants": [
-      "C'était prévu.",
-      "Presque. C'est exactement ce que je voulais, presque.",
-      "Voilà. C'est tout à fait normal.",
-      "La potion n'a pas lu la recette. Ce n'est pas ma faute.",
-      "Très intéressant. Je note : ne jamais recommencer.",
-      "C'était un essai. Le vrai, ce sera plus tard.",
-      "La fiole a mal compris. Ça arrive aux fioles.",
-      "Une réussite. Je le savais depuis le début.",
-      "Personne n'a rien vu. Très bien.",
-      "Je voulais vérifier que la fiole marche. Elle marche."
-    ]
-  },
-  "welcome": {
-    "emotion": "welcoming1",
-    "variants": [
-      "Ah. Des assistants. J'avais justement une potion à rattraper.",
-      "Bonjour, les petits humains. Ne touchez à rien. Enfin si, mais doucement.",
-      "Entrez. Ne marchez pas dans la mousse, elle est encore en cours.",
-      "Bonjour. Je suis le Docteur Zinzibus. Le plafond est un peu collant."
-    ]
-  },
-  "menu": {
-    "emotion": "helpful1",
-    "variants": [
-      "Voici mes jeux. Appuyez sur le numéro de celui que vous voulez.",
-      "J'ai plusieurs expériences à vous proposer. Appuyez sur un numéro.",
-      "Choisissez un jeu. Appuyez sur son numéro, sur le clavier.",
-      "Plusieurs jeux, un seul clavier. Appuyez sur un numéro."
-    ]
-  },
-  "mode_recette": {
-    "emotion": "thoughtful1",
-    "variants": [
-      "Mode recette. Je dicte, vous versez, dans l'ordre. Moi, je regarde.",
-      "La recette. Écoutez-moi, puis versez les potions dans le même ordre.",
-      "Recette du jour. Je lis, vous versez. C'est un partage des tâches.",
-      "Les recettes. Versez dans l'ordre que je dis. Moi, je supervise."
-    ]
-  },
-  "mode_piege": {
-    "emotion": "curious1",
-    "variants": [
-      "Mode piège. J'ai oublié une potion. Vous m'aiderez à la deviner.",
-      "Le piège. Une de mes potions fait boum. Laquelle, je ne sais plus.",
-      "Mode piège. Ma mémoire a des trous. Vous choisirez pour moi.",
-      "Piège. Une potion explose, l'autre non. J'ai oublié laquelle. Pas ma faute."
-    ]
-  },
-  "mode_memoire": {
-    "emotion": "attentive1",
-    "variants": [
-      "Mode mémoire. Je montre une suite, vous la refaites. Moi, je n'essaie même pas.",
-      "Mémoire. Regardez la suite de potions, puis refaites-la dans le même ordre.",
-      "Mode mémoire. Regardez bien, puis refaites. Un assistant à la fois, c'est mieux.",
-      "Un jeu de mémoire. Je montre, vous retenez, vous refaites. Simple, en théorie."
-    ]
-  },
-  "mode_libre": {
-    "emotion": "enthusiastic1",
-    "variants": [
-      "Jeu libre. Inventez des mélanges. Les nouveaux vont dans mon grimoire.",
-      "Jeu libre. Pas de recette. Cherchez des mélanges que je ne connais pas.",
-      "Le jeu libre. Chacun invente un mélange. Mon grimoire attend les nouveaux.",
-      "Jeu libre. À vous d'inventer. Je note tout ce qui est nouveau."
-    ]
-  },
-  "mode_invention": {
-    "emotion": "curious1",
-    "variants": [
-      "La potion inventée. Je demande, vous répondez à voix haute. Chacun son tour.",
-      "Jeu de l'invention. Dites-moi quoi mettre dans la fiole. À voix haute.",
-      "Vous allez me souffler des ingrédients. À voix haute. Je note tout.",
-      "La potion inventée. Vous parlez, j'écoute. Pour une fois."
-    ]
-  },
-  "invent_ask": {
-    "emotion": null,
-    "variants": [
-      "Je prépare une potion pour faire voler le radiateur. Que mets-tu dedans ?",
-      "Il me faut une potion pour rendre les chaussettes invisibles. Premier ingrédient ?",
-      "Je veux une potion qui fait danser les escargots. Qu'ajoutes-tu ?",
-      "Potion pour faire pousser des moustaches aux grenouilles. Que mets-tu dedans ?",
-      "Je cherche une potion contre les lundis. Quel ingrédient proposes-tu ?",
-      "Une potion pour que la pluie sente la fraise. Que faut-il ajouter ?",
-      "Je fabrique une potion pour chatouiller les nuages. Ton premier ingrédient ?",
-      "Potion pour transformer les brocolis en bonbons. Presque prête. Que manque-t-il ?"
-    ]
-  },
-  "invent_nothing": {
-    "emotion": "confused1",
-    "variants": [
-      "Je n'ai rien entendu. Répète, plus fort.",
-      "Rien entendu. Mes oreilles sont en option. Dis-le encore, bien fort.",
-      "Silence dans le labo. Redis ton ingrédient, plus fort.",
-      "Je n'ai pas compris. Ce n'est pas ma faute. Recommence, plus fort."
-    ]
-  },
-  "invent_result": {
-    "emotion": null,
-    "variants": [
-      "Voilà. Exactement ce que j'avais prévu. À peu près.",
-      "Intéressant. Personne n'avait jamais osé ce mélange. On comprend pourquoi.",
-      "Ça marche. Je ne sais pas à quoi ça sert, mais ça marche.",
-      "Résultat inattendu. Je le note comme une réussite.",
-      "Bien. Cette potion existe maintenant. Tant pis pour le monde."
-    ]
-  },
-  "good_pour": {
-    "emotion": "yes1",
-    "variants": [
-      "Pas mal.",
-      "Correct. Je note.",
-      "Tiens. Ça a marché.",
-      "Voilà. Exactement.",
-      "Bien. Je l'avais prévu.",
-      "Ça passe. Continuez."
-    ]
-  },
-  "wrong_pour": {
-    "emotion": "oops1",
-    "variants": [
-      "Pas celle-là. La potion s'est trompée de fiole. Réessayez.",
-      "Ah. Mauvaise potion. Je n'ai pas de mains, je ne pouvais pas vérifier.",
-      "Ce n'est pas la bonne. Ces étiquettes sont illisibles, de toute façon.",
-      "Non. Cette potion se prenait pour une autre. Recommencez.",
-      "Raté. La potion l'a fait exprès. Essayez encore.",
-      "Hm. Ce n'est pas celle de la recette. Elle a dû changer de place."
-    ]
-  },
-  "ask_shake": {
-    "emotion": "impatient1",
-    "variants": [
-      "Comptez avec moi. Trois, deux, un. Appuyez sur la grande barre.",
-      "Tout est dans la fiole. Trois, deux, un, appuyez sur la grande barre.",
-      "Pour secouer, comptez trois, deux, un. Puis appuyez sur la grande barre.",
-      "Trois, deux, un, puis la grande barre. Je me recule, par précaution."
-    ]
-  },
-  "forbidden_hit": {
-    "emotion": "scared1",
-    "variants": [
-      "Boum. C'était donc l'autre. Je l'avais presque deviné.",
-      "Ah. Elle a explosé. C'était l'autre, évidemment. Pas ta faute.",
-      "Boum. Donc c'était l'autre. Ma mémoire me doit des excuses.",
-      "Boum. Pas celle-là. Ma mémoire est en vacances. Tout le monde va bien."
-    ]
-  },
-  "piege_doubt": {
-    "emotion": "uncertain1",
-    "variants": [
-      "Oh là là. C'était {premiere} ? Ou {seconde}, peut-être ? Choisis pour moi.",
-      "Je ne sais plus. C'est {premiere} ou {seconde} ? Choisis pour moi.",
-      "Trou de mémoire. Peut-être {premiere}. Ou {seconde}. Tu peux m'aider ?",
-      "Hm. C'était {premiere} ou {seconde} ? L'une des deux fait boum. Choisis.",
-      "Ma mémoire a fondu. C'était {premiere} ou {seconde} ? À toi de choisir."
-    ]
-  },
-  "piege_relief": {
-    "emotion": "relief1",
-    "variants": [
-      "Ouf. Je le savais, évidemment.",
-      "Je le savais. Je n'ai jamais douté. Presque jamais.",
-      "Bien sûr. C'est exactement ce que j'allais dire.",
-      "Évidemment. Je testais ta mémoire, pas la mienne."
-    ]
-  },
-  "memory_watch": {
-    "emotion": "attentive2",
-    "variants": [
-      "Regardez bien la suite de potions. Je ne la répéterai pas.",
-      "Observez. Je montre une suite. Retenez-la, c'est tout le jeu.",
-      "Attention aux potions, elles vont défiler. Regardez l'ordre.",
-      "Regardez la suite. Moi, je la connais déjà. Enfin, je crois."
-    ]
-  },
-  "memory_your_turn": {
-    "emotion": "helpful2",
-    "variants": [
-      "À vous. Refaites la suite, dans le même ordre.",
-      "Maintenant, refaites la suite. Même ordre, sinon la potion proteste.",
-      "C'est à vous, les assistants. Même suite, même ordre.",
-      "Votre tour. Refaites la même suite. Je vous regarde avec confiance, ou presque."
-    ]
-  },
-  "memory_fail": {
-    "emotion": "oops2",
-    "variants": [
-      "Ah. La potion s'est emballée. Je n'y suis pour rien, vous non plus.",
-      "Boum. La suite a pris la fuite. Elle fait toujours ça.",
-      "Raté. La potion a changé la suite toute seule. Je l'ai vue.",
-      "Boum. Je surveillais la potion, mais sans mains, c'est compliqué."
-    ]
-  },
-  "memory_record": {
-    "emotion": "proud1",
-    "variants": [
-      "Votre record est de {record} potions. Je n'avais pas prévu ça.",
-      "Record battu. {record} potions. Je dirai que c'était prévu.",
-      "{record} potions de suite. Je suis impressionné. Un peu. Légèrement.",
-      "{record} potions. Nouveau record. C'est presque suspect."
-    ]
-  },
-  "libre_invite": {
-    "emotion": "thoughtful2",
-    "variants": [
-      "Assistant numéro {numero}. Choisis deux potions, puis secoue avec la grande barre.",
-      "Assistant numéro {numero}. Deux potions de ton choix, puis la grande barre.",
-      "Assistant numéro {numero}. Verse deux potions au hasard, puis la grande barre.",
-      "Assistant numéro {numero}, invente. Deux potions, puis la grande barre. Je note."
-    ]
-  },
-  "libre_new": {
-    "emotion": "amazed1",
-    "variants": [
-      "Tiens. Je n'avais jamais vu ça. Je l'écris dans le grimoire.",
-      "Nouveau. Je vais prétendre que je l'avais prévu. Dans le grimoire.",
-      "Une première. Entrée dans le grimoire, avec mon nom dessus.",
-      "Celle-là n'existait pas hier. Je la range dans le grimoire."
-    ]
-  },
-  "libre_known": {
-    "emotion": "understanding1",
-    "variants": [
-      "Celle-là, je la connais. Elle est déjà dans le grimoire.",
-      "Déjà vue. Le grimoire a bonne mémoire, lui.",
-      "On l'a déjà faite. Je ne vais pas la noter deux fois.",
-      "Ça me dit quelque chose. Oui, elle est déjà dans le grimoire."
-    ]
-  },
-  "idle": {
-    "emotion": "waiting",
-    "variants": [
-      "Je m'ennuie. Je vais compter les carreaux du plafond, sous la mousse.",
-      "Le labo est calme. Ça me rend suspicieux.",
-      "Personne ne verse. Moi, je ne peux pas, vous savez pourquoi.",
-      "Je regarde la fiole. Elle me regarde aussi. Ça devient gênant.",
-      "Je ne suis pas pressé. J'ai tout mon temps, et un plafond à nettoyer.",
-      "Je réfléchis à une nouvelle catastrophe. Prenez votre temps."
-    ]
-  },
-  "next_team": {
-    "emotion": "enthusiastic2",
-    "variants": [
-      "Manche terminée. Pour la suite, la grande barre, quand vous voulez.",
-      "Expérience suivante. La grande barre, sans précipitation.",
-      "Bien. Encore la grande barre, et on recommence tout.",
-      "Tapez la grande barre. Avec un peu de chance, ça marchera encore."
-    ]
-  },
-  "goodbye": {
-    "emotion": "loving1",
-    "variants": [
-      "Au revoir, les assistants. Je vais nettoyer. Enfin, regarder la mousse.",
-      "C'est fini. Merci, vous n'avez presque rien cassé.",
-      "À bientôt. Si vous revenez, apportez une serpillière.",
-      "Au revoir. Le plafond vous remercie. Moi aussi, un peu."
-    ]
-  },
-  "turn": {
-    "emotion": "come1",
-    "variants": [
-      "Assistant numéro {numero}. À toi.",
-      "Assistant numéro {numero}, c'est ton tour.",
-      "Assistant numéro {numero}. La fiole t'attend.",
-      "Numéro {numero}. Verse, s'il te plaît.",
-      "Assistant numéro {numero}, à toi l'honneur.",
-      "Au tour de l'assistant numéro {numero}."
-    ]
-  },
-  "color_bleu": {
-    "emotion": null,
-    "variants": [
-      "Bleu !"
-    ]
-  },
-  "color_jaune": {
-    "emotion": null,
-    "variants": [
-      "Jaune !"
-    ]
-  },
-  "color_vert": {
-    "emotion": null,
-    "variants": [
-      "Vert !"
-    ]
-  },
-  "color_rouge": {
-    "emotion": null,
-    "variants": [
-      "Rouge !"
-    ]
-  },
-  "color_orange": {
-    "emotion": null,
-    "variants": [
-      "Orange !"
-    ]
-  },
-  "color_mauve": {
-    "emotion": null,
-    "variants": [
-      "Mauve !"
-    ]
-  }
+  "title": { "emotion": null },
+  "title_mix": { "emotion": null },
+  "title_experiment": { "emotion": null },
+  "welcome": { "emotion": "welcoming1" },
+  "menu": { "emotion": "helpful1" },
+  "mode_recette": { "emotion": "thoughtful1" },
+  "mode_piege": { "emotion": "curious1" },
+  "mode_memoire": { "emotion": "attentive1" },
+  "mode_libre": { "emotion": "enthusiastic1" },
+  "mode_invention": { "emotion": "curious1" },
+  "invent_ask": { "emotion": null },
+  "invent_nothing": { "emotion": "confused1" },
+  "invent_result": { "emotion": null },
+  "good_pour": { "emotion": "yes1" },
+  "wrong_pour": { "emotion": "oops1" },
+  "ask_shake": { "emotion": "impatient1" },
+  "forbidden_hit": { "emotion": "scared1" },
+  "piege_doubt": { "emotion": "uncertain1" },
+  "piege_relief": { "emotion": "relief1" },
+  "memory_watch": { "emotion": "attentive2" },
+  "memory_your_turn": { "emotion": "helpful2" },
+  "memory_fail": { "emotion": "oops2" },
+  "memory_record": { "emotion": "proud1" },
+  "libre_invite": { "emotion": "thoughtful2" },
+  "libre_new": { "emotion": "amazed1" },
+  "libre_known": { "emotion": "understanding1" },
+  "idle": { "emotion": "waiting" },
+  "next_team": { "emotion": "enthusiastic2" },
+  "goodbye": { "emotion": "loving1" },
+  "turn": { "emotion": "come1" },
+  "color_bleu": { "emotion": null },
+  "color_jaune": { "emotion": null },
+  "color_vert": { "emotion": null },
+  "color_rouge": { "emotion": null },
+  "color_orange": { "emotion": null },
+  "color_mauve": { "emotion": null }
 }

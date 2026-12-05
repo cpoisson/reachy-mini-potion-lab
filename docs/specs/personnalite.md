@@ -52,7 +52,8 @@ Texte du propriétaire, source de tout le reste :
 Le jeu ne lui envoie jamais de texte à lire : il lui décrit ce qui vient de se
 passer, avec « À annoncer » (information à dire exactement : couleurs, ordre,
 numéros, touches) ou « Idée » (réplique à suivre ou à améliorer). Les règles
-sont dans `docteur/instructions.txt`, les situations dans `server/docteur.js`.
+sont dans `content/fr/instructions.txt`, les situations dans `content/fr/docteur.json` (une copie
+traduite par langue, voir [traduction.md](traduction.md)).
 
 ## Exemples
 

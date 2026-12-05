@@ -21,12 +21,12 @@ before(async () => {
 });
 
 // Boots the whole server against a fake robot (or none) and returns a tiny client.
-async function boot({ robotUrl, mode = "live", fake } = {}) {
+async function boot({ robotUrl, mode = "live", fake, language } = {}) {
   const robot = createRobot({ baseUrl: robotUrl ?? "http://127.0.0.1:1", timeoutMs: 300 });
   const synthCalls = [];
   const tts = createTts({ cacheDir: join(dir, `cache-${Math.random()}`), synth: fakeSynth(synthCalls) });
   const bridge = createBridge({ robot, tts, mode, log: silent, probeEveryMs: 60_000 });
-  const server = createApp({ bridge, tts, webDir: join(dir, "web"), contentDir: join(dir, "content"), log: silent });
+  const server = createApp({ bridge, tts, webDir: join(dir, "web"), contentDir: join(dir, "content"), language, log: silent });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   return {
@@ -235,5 +235,20 @@ test("shutdown puts the robot to sleep", async () => {
   } finally {
     await app.close();
     await fake.close();
+  }
+});
+
+test("language: config reports it, POST /api/lang switches to a pack found, refuses another", async () => {
+  const switched = [];
+  const language = { current: "fr", available: ["en", "fr"], async set(lang) { switched.push(lang); this.current = lang; } };
+  const app = await boot({ mode: "mock", language });
+  try {
+    assert.deepEqual(await (await app.get("/api/config")).json(), { robot: "mock", voice: "tts", lang: "fr", langs: ["en", "fr"] });
+    assert.deepEqual(await app.post("/api/lang", { lang: "en" }), { status: 200, json: { lang: "en" } });
+    assert.equal((await app.post("/api/lang", { lang: "xx" })).status, 400);
+    assert.equal((await app.post("/api/lang", {})).status, 400);
+    assert.deepEqual(switched, ["en"]);
+  } finally {
+    await app.close();
   }
 });

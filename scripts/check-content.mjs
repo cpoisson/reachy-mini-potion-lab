@@ -1,14 +1,17 @@
-// Checks the French content of route D against the contract.
-// Usage: node scripts/check-content.mjs
+// Checks the game content against the contract: the language-free data of content/*.json once,
+// then every language directory found (content/fr, content/en...), or only the ones named.
+// Usage: node scripts/check-content.mjs [langue...]
 // Exits 1 with one line per problem, or prints OK and exits 0.
+// The translators' guide: docs/specs/traduction.md.
 
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MODE_IDS } from '../web/engine/validate.js';
+import { EXTRA_SITUATIONS } from '../server/docteur.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const problems = [];
-const problem = (message) => problems.push(message);
+export const CONTENT_DIR = join(root, 'content');
 
 const EFFECTS = [
   'explosion', 'mousse', 'arcenciel', 'neige', 'feu_artifice', 'slime', 'bulles',
@@ -23,20 +26,22 @@ const FIXED_LINE_CATEGORIES = [
 ];
 const SIX_VARIANTS = ['good_pour', 'wrong_pour', 'idle', 'turn'];
 const PLACEHOLDERS = { turn: '{numero}', libre_invite: '{numero}', memory_record: '{record}', piege_doubt: ['{premiere}', '{seconde}'] };
+const KNOWN_PLACEHOLDERS = ['{numero}', '{record}', '{premiere}', '{seconde}'];
 const QUESTIONS_ALLOWED = ['invent_ask', 'piege_doubt'];
 const MAX_WORDS = 14;
+const STEPS_BY_LEVEL = { 1: 2, 2: 3, 3: 4 };
 
-function load(name) {
-  try {
-    return JSON.parse(readFileSync(join(root, 'content', name), 'utf8'));
-  } catch (error) {
-    problem(`content/${name}: fichier illisible (${error.message})`);
-    return null;
-  }
-}
+/** Every file of a language pack, in content/<langue>/. */
+export const PACK_FILES = [
+  'pack.json', 'potions.json', 'reactions.json', 'recipes.json', 'lines.json', 'docteur.json',
+  'instructions.txt', 'greeting.txt',
+];
+// A potion key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
+// never `p`, held down to open the Docteur's microphone.
+const RESERVED_KEYS = ['p'];
 
-// Rules for any sentence Reachy says aloud. `where` names the place in the report.
-function checkSpeech(text, where, { maxWords = null, question = false } = {}) {
+// Rules for any sentence Reachy says aloud, in every language. `where` names the place in the report.
+function checkSpeech(problem, text, where, { maxWords = null, question = false } = {}) {
   if (typeof text !== 'string' || text.trim() === '') {
     problem(`${where}: texte vide ou non textuel`);
     return;
@@ -49,7 +54,7 @@ function checkSpeech(text, where, { maxWords = null, question = false } = {}) {
   if (/[()]/.test(text)) problem(`${where}: parenthèse interdite (« ${text} »)`);
   if (/…|\.\.\./.test(text)) problem(`${where}: points de suspension interdits (« ${text} »)`);
   if (/\p{Extended_Pictographic}/u.test(text)) problem(`${where}: émoji interdit (« ${text} »)`);
-  if (!question && /\?/.test(text)) problem(`${where}: question interdite, Reachy n'entend pas de réponse (« ${text} »)`);
+  if (!question && /[?¿]/.test(text)) problem(`${where}: question interdite, Reachy n'entend pas de réponse (« ${text} »)`);
   for (const word of words) {
     const letters = word.replace(/[^\p{L}]/gu, '');
     if (letters.length >= 2 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) {
@@ -58,216 +63,408 @@ function checkSpeech(text, where, { maxWords = null, question = false } = {}) {
   }
 }
 
-const potionsFile = load('potions.json');
-const emotionsFile = load('emotions.json');
-const reactionsFile = load('reactions.json');
-const recipesFile = load('recipes.json');
-const linesFile = load('lines.json');
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+const placeholdersOf = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[0]).sort().join(' ');
+const plain = (text) => String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const potions = potionsFile?.potions ?? [];
-const potionIds = potions.map((p) => p.id);
-const emotions = new Set(emotionsFile?.moves ?? []);
-
-function checkEmotion(emotion, where) {
-  if (emotion === null) return;
-  if (typeof emotion !== 'string' || !emotions.has(emotion)) {
-    problem(`${where}: émotion « ${emotion} » absente de content/emotions.json`);
+function readJson(path, problem, label) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    problem(`${label}: fichier illisible (${error.message})`);
+    return null;
   }
 }
 
-// Reactions ---------------------------------------------------------------
-const reactions = reactionsFile?.reactions ?? [];
-if (reactionsFile && !Array.isArray(reactionsFile.reactions)) problem('reactions.json: « reactions » doit être un tableau');
-if (reactions.length !== 15) problem(`reactions.json: ${reactions.length} réactions, il en faut 15`);
-
-const reactionIds = new Set();
-const usedEffects = new Set();
-const comboKeys = new Set();
-const comboSizes = { 2: 0, 3: 0 };
-let nullCombos = 0;
-
-for (const reaction of reactions) {
-  const where = `reaction « ${reaction.id} »`;
-  if (reactionIds.has(reaction.id)) problem(`${where}: id en double`);
-  reactionIds.add(reaction.id);
-
-  if (!EFFECTS.includes(reaction.effect)) {
-    problem(`${where}: effet « ${reaction.effect} » inconnu`);
-  } else {
-    usedEffects.add(reaction.effect);
-  }
-  checkEmotion(reaction.emotion, where);
-
-  if (typeof reaction.name !== 'string' || reaction.name.trim() === '') problem(`${where}: nom manquant`);
-  else checkSpeech(reaction.name, `${where} (nom)`);
-
-  if (reaction.effect === 'pschitt') {
-    if (reaction.combo !== null) problem(`${where}: le pschitt doit avoir "combo": null (il sert de repli)`);
-  }
-  if (reaction.combo === null) {
-    nullCombos += 1;
-    if (reaction.effect !== 'pschitt') problem(`${where}: combo null réservé au pschitt`);
-  } else if (Array.isArray(reaction.combo)) {
-    const sorted = [...reaction.combo].sort();
-    if (reaction.combo.length < 2 || reaction.combo.length > 3) {
-      problem(`${where}: combo de ${reaction.combo.length} potions, il en faut 2 ou 3`);
-    }
-    if (JSON.stringify(sorted) !== JSON.stringify(reaction.combo)) {
-      problem(`${where}: combo non trié par ordre alphabétique (${reaction.combo.join(', ')})`);
-    }
-    if (new Set(reaction.combo).size !== reaction.combo.length) problem(`${where}: potion en double dans le combo`);
-    for (const id of reaction.combo) {
-      if (!potionIds.includes(id)) problem(`${where}: potion « ${id} » inconnue dans le combo`);
-    }
-    const key = sorted.join('+');
-    if (comboKeys.has(key)) problem(`${where}: combo « ${key} » déjà utilisé`);
-    comboKeys.add(key);
-    if (reaction.combo.length in comboSizes) comboSizes[reaction.combo.length] += 1;
-  } else {
-    problem(`${where}: combo doit être un tableau ou null`);
-  }
-
-  if (!Array.isArray(reaction.lines) || reaction.lines.length !== 3) {
-    problem(`${where}: ${Array.isArray(reaction.lines) ? reaction.lines.length : 0} variantes, il en faut 3`);
-  } else {
-    reaction.lines.forEach((line, i) => checkSpeech(line, `${where} variante ${i + 1}`, { maxWords: MAX_WORDS }));
-  }
+/** The data files of content/, the same for every language. */
+export function loadData(contentDir = CONTENT_DIR, problem = () => {}) {
+  const load = (name) => readJson(join(contentDir, name), problem, `content/${name}`);
+  return {
+    potions: load('potions.json'),
+    emotions: load('emotions.json'),
+    reactions: load('reactions.json'),
+    recipes: load('recipes.json'),
+    lines: load('lines.json'),
+  };
 }
 
-for (const effect of EFFECTS) {
-  if (!usedEffects.has(effect)) problem(`effet « ${effect} » jamais utilisé par une réaction`);
+/** The language directories of content/: every directory, complete or not. */
+export function listLanguageDirs(contentDir = CONTENT_DIR) {
+  return readdirSync(contentDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
-if (nullCombos !== 1) problem(`${nullCombos} réactions sans combo, il en faut exactement 1 (le pschitt)`);
-if (comboSizes[2] < 8 || comboSizes[2] > 9) problem(`${comboSizes[2]} combos de 2 potions, il en faut environ 9 (8 à 9)`);
-if (comboSizes[3] < 5 || comboSizes[3] > 6) problem(`${comboSizes[3]} combos de 3 potions, il en faut environ 6 (5 à 6)`);
 
-// Recipes -----------------------------------------------------------------
-const recipes = recipesFile?.recipes ?? [];
-if (recipes.length !== 18) problem(`recipes.json: ${recipes.length} recettes, il en faut 18`);
-
-const expectedIds = [
-  ...Array.from({ length: 12 }, (_, i) => `r${String(i + 1).padStart(2, '0')}`),
-  ...Array.from({ length: 6 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`),
-];
-const recipeIds = recipes.map((r) => r.id);
-for (const id of expectedIds) {
-  if (!recipeIds.includes(id)) problem(`recette « ${id} » manquante`);
-}
-if (new Set(recipeIds).size !== recipeIds.length) problem('recipes.json: id de recette en double');
-
-const STEPS_BY_LEVEL = { 1: 2, 2: 3, 3: 4 };
-const COLOUR_WORD = Object.fromEntries(potionIds.map((id) => [id, id]));
-
-for (const recipe of recipes) {
-  const where = `recette « ${recipe.id} »`;
-  const isTrap = recipe.id.startsWith('p');
-  if (!(recipe.level in STEPS_BY_LEVEL)) {
-    problem(`${where}: niveau « ${recipe.level} » invalide (1 à 3)`);
-    continue;
-  }
-  if (!Array.isArray(recipe.steps) || recipe.steps.length !== STEPS_BY_LEVEL[recipe.level]) {
-    problem(`${where}: ${recipe.steps?.length} étapes, il en faut ${STEPS_BY_LEVEL[recipe.level]} au niveau ${recipe.level}`);
-  }
-  const steps = Array.isArray(recipe.steps) ? recipe.steps : [];
-  for (const id of steps) {
-    if (!potionIds.includes(id)) problem(`${where}: potion « ${id} » inconnue`);
-  }
-  if (recipe.level < 3 && new Set(steps).size !== steps.length) {
-    problem(`${where}: potion répétée, seul le niveau 3 le permet`);
-  }
-
-  const forbidden = recipe.forbidden;
-  if (!Array.isArray(forbidden)) {
-    problem(`${where}: forbidden doit être un tableau`);
-  } else {
-    if (isTrap && forbidden.length !== 1) problem(`${where}: piège sans exactement une potion interdite`);
-    if (!isTrap && forbidden.length !== 0) problem(`${where}: recette sans piège avec une potion interdite`);
-    for (const id of forbidden) {
-      if (!potionIds.includes(id)) problem(`${where}: potion interdite « ${id} » inconnue`);
-      if (steps.includes(id)) problem(`${where}: la potion interdite « ${id} » est dans les étapes`);
+// Data ------------------------------------------------------------------------------
+/** Problems of the language-free data: potions, reactions, recipes, emotions of the lines. */
+export function checkData(data) {
+  const problems = [];
+  const problem = (message) => problems.push(message);
+  const potionIds = (data.potions?.potions ?? []).map((p) => p.id);
+  const emotions = new Set(data.emotions?.moves ?? []);
+  const checkEmotion = (emotion, where) => {
+    if (emotion === null) return;
+    if (typeof emotion !== 'string' || !emotions.has(emotion)) {
+      problem(`${where}: émotion « ${emotion} » absente de content/emotions.json`);
     }
+  };
+
+  for (const potion of data.potions?.potions ?? []) {
+    if (typeof potion.color !== 'string') problem(`potion « ${potion.id} »: couleur manquante`);
   }
 
-  checkSpeech(recipe.intro, `${where} (intro)`);
-  if (typeof recipe.intro === 'string') {
-    // The potions must be named in order, using their colour names. A trap names only the potions
-    // the Docteur is sure of: the last one is a doubt between it and the forbidden one.
-    let cursor = 0;
-    const lower = recipe.intro.toLowerCase();
-    const sure = isTrap ? steps.slice(0, -1) : steps;
-    for (const id of sure) {
-      const at = lower.indexOf(COLOUR_WORD[id] ?? id, cursor);
-      if (at === -1) {
-        problem(`${where}: l'intro ne nomme pas « ${id} » dans l'ordre des étapes`);
-        break;
+  // Reactions
+  const reactions = data.reactions?.reactions ?? [];
+  if (data.reactions && !Array.isArray(data.reactions.reactions)) problem('reactions.json: « reactions » doit être un tableau');
+  if (reactions.length !== 15) problem(`reactions.json: ${reactions.length} réactions, il en faut 15`);
+  const reactionIds = new Set();
+  const usedEffects = new Set();
+  const comboKeys = new Set();
+  const comboSizes = { 2: 0, 3: 0 };
+  let nullCombos = 0;
+  for (const reaction of reactions) {
+    const where = `reaction « ${reaction.id} »`;
+    if (reactionIds.has(reaction.id)) problem(`${where}: id en double`);
+    reactionIds.add(reaction.id);
+    if (!EFFECTS.includes(reaction.effect)) problem(`${where}: effet « ${reaction.effect} » inconnu`);
+    else usedEffects.add(reaction.effect);
+    checkEmotion(reaction.emotion, where);
+    if (reaction.effect === 'pschitt' && reaction.combo !== null) problem(`${where}: le pschitt doit avoir "combo": null (il sert de repli)`);
+    if (reaction.combo === null) {
+      nullCombos += 1;
+      if (reaction.effect !== 'pschitt') problem(`${where}: combo null réservé au pschitt`);
+    } else if (Array.isArray(reaction.combo)) {
+      const sorted = [...reaction.combo].sort();
+      if (reaction.combo.length < 2 || reaction.combo.length > 3) {
+        problem(`${where}: combo de ${reaction.combo.length} potions, il en faut 2 ou 3`);
       }
-      cursor = at + (COLOUR_WORD[id] ?? id).length;
+      if (JSON.stringify(sorted) !== JSON.stringify(reaction.combo)) {
+        problem(`${where}: combo non trié par ordre alphabétique (${reaction.combo.join(', ')})`);
+      }
+      if (new Set(reaction.combo).size !== reaction.combo.length) problem(`${where}: potion en double dans le combo`);
+      for (const id of reaction.combo) {
+        if (!potionIds.includes(id)) problem(`${where}: potion « ${id} » inconnue dans le combo`);
+      }
+      const key = sorted.join('+');
+      if (comboKeys.has(key)) problem(`${where}: combo « ${key} » déjà utilisé`);
+      comboKeys.add(key);
+      if (reaction.combo.length in comboSizes) comboSizes[reaction.combo.length] += 1;
+    } else {
+      problem(`${where}: combo doit être un tableau ou null`);
     }
-    if (isTrap) {
-      const names = (id) => new RegExp(`(?<!\\p{L})${COLOUR_WORD[id] ?? id}`, 'u').test(lower);
-      for (const id of [steps[steps.length - 1], ...(Array.isArray(forbidden) ? forbidden : [])]) {
-        if (id && !sure.includes(id) && names(id)) {
-          problem(`${where}: l'intro ne doit pas nommer « ${id} », la potion du doute`);
+  }
+  for (const effect of EFFECTS) {
+    if (!usedEffects.has(effect)) problem(`effet « ${effect} » jamais utilisé par une réaction`);
+  }
+  if (nullCombos !== 1) problem(`${nullCombos} réactions sans combo, il en faut exactement 1 (le pschitt)`);
+  if (comboSizes[2] < 8 || comboSizes[2] > 9) problem(`${comboSizes[2]} combos de 2 potions, il en faut environ 9 (8 à 9)`);
+  if (comboSizes[3] < 5 || comboSizes[3] > 6) problem(`${comboSizes[3]} combos de 3 potions, il en faut environ 6 (5 à 6)`);
+
+  // Recipes
+  const recipes = data.recipes?.recipes ?? [];
+  if (recipes.length !== 18) problem(`recipes.json: ${recipes.length} recettes, il en faut 18`);
+  const expectedIds = [
+    ...Array.from({ length: 12 }, (_, i) => `r${String(i + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 6 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`),
+  ];
+  const recipeIds = recipes.map((r) => r.id);
+  for (const id of expectedIds) {
+    if (!recipeIds.includes(id)) problem(`recette « ${id} » manquante`);
+  }
+  if (new Set(recipeIds).size !== recipeIds.length) problem('recipes.json: id de recette en double');
+  for (const recipe of recipes) {
+    const where = `recette « ${recipe.id} »`;
+    const isTrap = recipe.id.startsWith('p');
+    if (!(recipe.level in STEPS_BY_LEVEL)) {
+      problem(`${where}: niveau « ${recipe.level} » invalide (1 à 3)`);
+      continue;
+    }
+    if (!Array.isArray(recipe.steps) || recipe.steps.length !== STEPS_BY_LEVEL[recipe.level]) {
+      problem(`${where}: ${recipe.steps?.length} étapes, il en faut ${STEPS_BY_LEVEL[recipe.level]} au niveau ${recipe.level}`);
+    }
+    const steps = Array.isArray(recipe.steps) ? recipe.steps : [];
+    for (const id of steps) {
+      if (!potionIds.includes(id)) problem(`${where}: potion « ${id} » inconnue`);
+    }
+    if (recipe.level < 3 && new Set(steps).size !== steps.length) {
+      problem(`${where}: potion répétée, seul le niveau 3 le permet`);
+    }
+    const forbidden = recipe.forbidden;
+    if (!Array.isArray(forbidden)) {
+      problem(`${where}: forbidden doit être un tableau`);
+    } else {
+      if (isTrap && forbidden.length !== 1) problem(`${where}: piège sans exactement une potion interdite`);
+      if (!isTrap && forbidden.length !== 0) problem(`${where}: recette sans piège avec une potion interdite`);
+      for (const id of forbidden) {
+        if (!potionIds.includes(id)) problem(`${where}: potion interdite « ${id} » inconnue`);
+        if (steps.includes(id)) problem(`${where}: la potion interdite « ${id} » est dans les étapes`);
+      }
+    }
+    if (!reactionIds.has(recipe.reaction)) problem(`${where}: réaction « ${recipe.reaction} » inconnue`);
+  }
+
+  // Lines: every category, with the emotion that goes with it
+  const lines = data.lines ?? {};
+  for (const category of [...FIXED_LINE_CATEGORIES, ...potionIds.map((id) => `color_${id}`)]) {
+    if (!lines[category]) problem(`catégorie « ${category} »: absente de content/lines.json`);
+  }
+  for (const [category, entry] of Object.entries(lines)) checkEmotion(entry?.emotion ?? null, `catégorie « ${category} »`);
+  return problems;
+}
+
+// One language ---------------------------------------------------------------------
+/**
+ * Problems of one language directory, `dir` (content/<langue>/). `reference`: the French
+ * pack.json and docteur.json, whose keys and placeholders every other pack must keep.
+ */
+export function checkLanguage(dir, data, reference = null) {
+  const problems = [];
+  const label = relative(root, dir) || dir;
+  const problem = (message) => problems.push(message);
+  const missing = PACK_FILES.filter((name) => !existsSync(join(dir, name)));
+  for (const name of missing) problem(`fichier manquant : ${label}/${name} (à copier depuis content/fr/${name}, puis à traduire)`);
+  const load = (name) => (missing.includes(name) ? null : readJson(join(dir, name), problem, `${label}/${name}`));
+  const text = (name) => (missing.includes(name) ? null : readFileSync(join(dir, name), 'utf8'));
+  const potionIds = (data.potions?.potions ?? []).map((p) => p.id);
+
+  // Ids of a pack file against the data file of the same name: what is missing, what is unknown.
+  function sameIds(file, entries, ids, noun) {
+    for (const id of ids) if (!(id in entries)) problem(`${file}: ${noun} « ${id} » manquante`);
+    for (const id of Object.keys(entries)) if (!ids.includes(id)) problem(`${file}: ${noun} « ${id} » inconnue (l'id ne doit pas changer)`);
+  }
+  // Keys and placeholders of a pack object against the French one.
+  function sameShape(file, value, ref, path = '') {
+    for (const [key, refValue] of Object.entries(ref ?? {})) {
+      const where = `${file}: « ${path}${key} »`;
+      if (!value || !(key in value)) problem(`${where} manquant`);
+      else if (typeof refValue === 'string') {
+        if (!isText(value[key])) problem(`${where}: texte vide`);
+        else if (placeholdersOf(value[key]) !== placeholdersOf(refValue)) {
+          problem(`${where}: il faut garder les placeholders du français (${placeholdersOf(refValue) || 'aucun'})`);
+        }
+      } else if (refValue && typeof refValue === 'object' && !Array.isArray(refValue)) {
+        sameShape(file, value[key], refValue, `${path}${key}.`);
+      }
+    }
+    for (const key of Object.keys(value ?? {})) if (ref && !(key in ref)) problem(`${file}: « ${path}${key} » inconnu`);
+  }
+
+  // pack.json: name of the language, screen texts, games, number words
+  const pack = load('pack.json');
+  if (pack) {
+    const file = `${label}/pack.json`;
+    if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue) manquant`);
+    if (pack.macVoice != null && !isText(pack.macVoice)) problem(`${file}: « macVoice » doit être le nom d'une voix du Mac`);
+    if (!pack.screen || typeof pack.screen !== 'object') problem(`${file}: « screen » (textes à l'écran) manquant`);
+    else {
+      if (reference?.pack) sameShape(file, pack.screen, reference.pack.screen, 'screen.');
+      for (const [key, value] of Object.entries(pack.screen)) if (!isText(value)) problem(`${file}: « screen.${key} » vide`);
+      const panelKey = String(pack.screen.playersKey ?? '');
+      if (!/^\p{Ll}$/u.test(panelKey) || RESERVED_KEYS.includes(panelKey)) {
+        problem(`${file}: « screen.playersKey » doit être une lettre minuscule, pas ${RESERVED_KEYS.join(', ')} (« ${panelKey} »)`);
+      }
+    }
+    for (const id of MODE_IDS) {
+      const mode = pack.modes?.[id];
+      if (!isText(mode?.label) || !isText(mode?.hint)) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
+    }
+    for (const id of Object.keys(pack.modes ?? {})) if (!MODE_IDS.includes(id)) problem(`${file}: jeu « modes.${id} » inconnu`);
+    if (!Array.isArray(pack.numbers) || pack.numbers.length < 21) {
+      problem(`${file}: « numbers » doit donner les nombres en lettres, de zéro à vingt au moins`);
+    } else {
+      pack.numbers.forEach((word, n) => {
+        if (!isText(word) || /\d/.test(word)) problem(`${file}: le nombre ${n} doit être écrit en lettres (« ${word} »)`);
+      });
+    }
+  }
+
+  // potions.json: key, label and spoken name of each colour
+  const potions = load('potions.json');
+  const colourWord = {};
+  if (potions) {
+    const file = `${label}/potions.json`;
+    sameIds(file, potions, potionIds, 'potion');
+    const keys = new Map();
+    for (const id of potionIds) {
+      const p = potions[id];
+      if (!p) continue;
+      const where = `${file}: potion « ${id} »`;
+      if (!isText(p.label)) problem(`${where}: « label » (nom sur la bouteille) manquant`);
+      checkSpeech(problem, p.spoken, `${where} (spoken)`);
+      colourWord[id] = String(p.stem ?? p.label ?? id).toLowerCase();
+      const key = String(p.key ?? '');
+      if (!/^\p{Ll}$/u.test(key)) problem(`${where}: la touche doit être une seule lettre minuscule (« ${key} »)`);
+      else if (RESERVED_KEYS.includes(key)) problem(`${where}: la touche « ${key} » est réservée (micro du Docteur)`);
+      else if (keys.has(key)) problem(`${where}: la touche « ${key} » est déjà celle de « ${keys.get(key)} »`);
+      else if (isText(p.label) && !plain(p.label).includes(plain(key))) problem(`${where}: la touche « ${key} » n'est pas une lettre de « ${p.label} »`);
+      if (/^\p{Ll}$/u.test(key) && !keys.has(key)) keys.set(key, id);
+    }
+  }
+
+  // reactions.json: name and three lines of each reaction
+  const reactions = load('reactions.json');
+  if (reactions) {
+    const file = `${label}/reactions.json`;
+    const ids = (data.reactions?.reactions ?? []).map((r) => r.id);
+    sameIds(file, reactions, ids, 'réaction');
+    for (const id of ids) {
+      const r = reactions[id];
+      if (!r) continue;
+      const where = `${file}: réaction « ${id} »`;
+      if (!isText(r.name)) problem(`${where}: nom manquant`);
+      else checkSpeech(problem, r.name, `${where} (nom)`);
+      if (!Array.isArray(r.lines) || r.lines.length !== 3) {
+        problem(`${where}: ${Array.isArray(r.lines) ? r.lines.length : 0} variantes, il en faut 3`);
+      } else {
+        r.lines.forEach((line, i) => checkSpeech(problem, line, `${where} variante ${i + 1}`, { maxWords: MAX_WORDS }));
+      }
+    }
+  }
+
+  // recipes.json: the intro of each recipe names its potions in order
+  const recipes = load('recipes.json');
+  if (recipes) {
+    const file = `${label}/recipes.json`;
+    const list = data.recipes?.recipes ?? [];
+    sameIds(file, recipes, list.map((r) => r.id), 'recette');
+    for (const recipe of list) {
+      if (!recipes[recipe.id]) continue;
+      const intro = recipes[recipe.id].intro;
+      const where = `${file}: recette « ${recipe.id} » (intro)`;
+      checkSpeech(problem, intro, where);
+      if (typeof intro !== 'string') continue;
+      // The potions are named in order, by their colour name (the potion's `stem`, else its label).
+      // A trap names only the potions the Docteur is sure of: the last one is a doubt between it
+      // and the forbidden one.
+      const isTrap = recipe.id.startsWith('p');
+      const steps = Array.isArray(recipe.steps) ? recipe.steps : [];
+      const sure = isTrap ? steps.slice(0, -1) : steps;
+      const word = (id) => colourWord[id] ?? id;
+      const lower = intro.toLowerCase();
+      let cursor = 0;
+      for (const id of sure) {
+        const at = lower.indexOf(word(id), cursor);
+        if (at === -1) {
+          problem(`${where}: ne nomme pas « ${word(id)} » dans l'ordre des étapes`);
+          break;
+        }
+        cursor = at + word(id).length;
+      }
+      if (isTrap) {
+        for (const id of [steps.at(-1), ...(Array.isArray(recipe.forbidden) ? recipe.forbidden : [])]) {
+          if (id && !sure.includes(id) && new RegExp(`(?<!\\p{L})${escapeRe(word(id))}`, 'u').test(lower)) {
+            problem(`${where}: ne doit pas nommer « ${word(id)} », la potion du doute`);
+          }
         }
       }
     }
   }
 
-  if (!reactionIds.has(recipe.reaction)) problem(`${where}: réaction « ${recipe.reaction} » inconnue`);
-}
-
-// Lines -------------------------------------------------------------------
-const lines = linesFile ?? {};
-const colourCategories = potionIds.map((id) => `color_${id}`);
-const allCategories = [...FIXED_LINE_CATEGORIES, ...colourCategories];
-
-for (const category of allCategories) {
-  const where = `catégorie « ${category} »`;
-  const entry = lines[category];
-  if (!entry) {
-    problem(`${where}: absente de lines.json`);
-    continue;
-  }
-  checkEmotion(entry.emotion ?? null, where);
-  if (!Array.isArray(entry.variants)) {
-    problem(`${where}: variants doit être un tableau`);
-    continue;
-  }
-
-  let minimum = SIX_VARIANTS.includes(category) ? 6 : 4;
-  let exact = null;
-  if (category.startsWith('color_')) {
-    minimum = 1;
-    exact = 1;
-  }
-  if (entry.variants.length < minimum) problem(`${where}: ${entry.variants.length} variantes, il en faut ${minimum}`);
-  if (exact !== null && entry.variants.length !== exact) problem(`${where}: ${entry.variants.length} variante(s), il en faut ${exact}`);
-
-  const placeholders = [PLACEHOLDERS[category] ?? []].flat();
-  entry.variants.forEach((text, i) => {
-    const itemWhere = `${where} variante ${i + 1}`;
-    if (category.startsWith('color_')) {
-      checkSpeech(text, itemWhere, { maxWords: MAX_WORDS });
-      return;
+  // lines.json: the variants of each category
+  const lines = load('lines.json');
+  if (lines) {
+    const file = `${label}/lines.json`;
+    const categories = Object.keys(data.lines ?? {});
+    for (const category of categories) {
+      const where = `${file}: catégorie « ${category} »`;
+      const variants = lines[category];
+      if (!(category in lines)) {
+        problem(`${where} manquante`);
+        continue;
+      }
+      if (!Array.isArray(variants)) {
+        problem(`${where}: doit être une liste de variantes`);
+        continue;
+      }
+      const colour = category.startsWith('color_');
+      const minimum = colour ? 1 : SIX_VARIANTS.includes(category) ? 6 : 4;
+      if (variants.length < minimum) problem(`${where}: ${variants.length} variantes, il en faut ${minimum}`);
+      if (colour && variants.length !== 1) problem(`${where}: ${variants.length} variante(s), il en faut 1`);
+      const placeholders = [PLACEHOLDERS[category] ?? []].flat();
+      variants.forEach((variant, i) => {
+        const itemWhere = `${where} variante ${i + 1}`;
+        // Only two lines may ask a question: the Invention one (the microphone opens for the answer)
+        // and the Piège doubt (the child answers with one of the two potions).
+        checkSpeech(problem, variant, itemWhere, { maxWords: MAX_WORDS, question: QUESTIONS_ALLOWED.includes(category) });
+        if (category === 'invent_ask' && !/\?\s*$/.test(String(variant))) problem(`${itemWhere}: la réplique doit finir par une question`);
+        for (const placeholder of placeholders) {
+          if (!String(variant).includes(placeholder)) problem(`${itemWhere}: placeholder « ${placeholder} » manquant`);
+        }
+        for (const [found] of String(variant).matchAll(/\{\w+\}/g)) {
+          if (!KNOWN_PLACEHOLDERS.includes(found)) problem(`${itemWhere}: placeholder « ${found} » inconnu`);
+        }
+      });
     }
-    // Only two lines may ask a question: the Invention one (the microphone opens for the answer)
-    // and the Piège doubt (the child answers with one of the two potions).
-    checkSpeech(text, itemWhere, { maxWords: MAX_WORDS, question: QUESTIONS_ALLOWED.includes(category) });
-    if (category === 'invent_ask' && !/\?\s*$/.test(String(text))) problem(`${itemWhere}: la réplique doit finir par une question`);
-    for (const placeholder of placeholders) {
-      if (!String(text).includes(placeholder)) problem(`${itemWhere}: placeholder « ${placeholder} » manquant`);
+    for (const category of Object.keys(lines)) if (!categories.includes(category)) problem(`${file}: catégorie « ${category} » inconnue`);
+  }
+
+  // docteur.json: what the game tells the Docteur voice
+  const docteur = load('docteur.json');
+  if (docteur) {
+    const file = `${label}/docteur.json`;
+    const { situations, ...rest } = docteur;
+    if (reference?.docteur) {
+      const { situations: _, ...refRest } = reference.docteur;
+      sameShape(file, rest, refRest);
     }
-  });
+    const needed = [...Object.keys(data.lines ?? {}).filter((c) => !c.startsWith('color_')), ...EXTRA_SITUATIONS];
+    if (!situations || typeof situations !== 'object') problem(`${file}: « situations » manquant`);
+    else {
+      for (const category of needed) if (!isText(situations[category])) problem(`${file}: situation « ${category} » manquante`);
+      for (const category of Object.keys(situations)) if (!needed.includes(category)) problem(`${file}: situation « ${category} » inconnue`);
+    }
+  }
+
+  // The persona keeps the [LABO] marker, the words of « À annoncer » and « Idée » as docteur.json
+  // writes them, and its rule about numbered assistants (replaced when first names are known).
+  const instructions = text('instructions.txt');
+  if (instructions !== null) {
+    const file = `${label}/instructions.txt`;
+    if (!instructions.includes('[LABO]')) problem(`${file}: le marqueur [LABO] doit rester tel quel`);
+    for (const key of ['announce', 'idea']) {
+      const word = String(docteur?.[key] ?? '').split('{')[0].replace(/[\s:]+$/, '');
+      if (word && !instructions.includes(word)) problem(`${file}: ne cite pas « ${word} » (docteur.json, « ${key} »)`);
+    }
+    if (isText(docteur?.numberedRule) && !`\n${instructions}`.includes(`\n${docteur.numberedRule}`)) {
+      problem(`${file}: aucune ligne ne commence par « ${docteur.numberedRule} » (docteur.json, « numberedRule »)`);
+    }
+  }
+  const greeting = text('greeting.txt');
+  if (greeting !== null && !greeting.trim()) problem(`${label}/greeting.txt: vide`);
+  return problems;
 }
 
-// Result ------------------------------------------------------------------
-if (problems.length > 0) {
-  for (const message of problems) console.error(`- ${message}`);
-  console.error(`${problems.length} problème(s).`);
-  process.exit(1);
+/** The French pack.json and docteur.json, the reference of every other language. */
+export function loadReference(contentDir = CONTENT_DIR) {
+  const fr = join(contentDir, 'fr');
+  return { pack: readJson(join(fr, 'pack.json'), () => {}, ''), docteur: readJson(join(fr, 'docteur.json'), () => {}, '') };
 }
 
-console.log(
-  `OK : ${reactions.length} réactions (${comboSizes[2]} combos de 2, ${comboSizes[3]} de 3, 1 repli), ` +
-    `${recipes.length} recettes, ${allCategories.length} catégories de répliques.`,
-);
+// Command line ----------------------------------------------------------------------
+function main(asked) {
+  let failed = 0;
+  const report = (title, problems) => {
+    if (!problems.length) return console.log(`${title} : OK`);
+    failed += problems.length;
+    console.error(`${title} : ${problems.length} problème(s)`);
+    for (const message of problems) console.error(`- ${message}`);
+  };
+  const loadProblems = [];
+  const data = loadData(CONTENT_DIR, (message) => loadProblems.push(message));
+  report(
+    `content/, données : ${data.reactions?.reactions?.length ?? 0} réactions, ${data.recipes?.recipes?.length ?? 0} recettes, ` +
+      `${Object.keys(data.lines ?? {}).length} catégories de répliques`,
+    [...loadProblems, ...checkData(data)],
+  );
+  const reference = loadReference();
+  for (const lang of asked.length ? asked : listLanguageDirs()) {
+    const dir = join(CONTENT_DIR, lang);
+    if (!existsSync(dir)) report(`content/${lang}`, [`dossier absent : content/${lang}`]);
+    else report(`content/${lang}`, checkLanguage(dir, data, lang === 'fr' ? null : reference));
+  }
+  if (failed) {
+    console.error(`${failed} problème(s).`);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

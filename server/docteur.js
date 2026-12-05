@@ -19,75 +19,21 @@
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// What each kind of line means, told to the persona. `info: true` lines carry
-// something the children must hear exactly (colours, order, numbers, keys).
-const SITUATIONS = {
-  title: {
-    what:
-      "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. " +
-      "Dis une seule phrase courte : présente-toi, ou raconte une bêtise de ton laboratoire, " +
-      "différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur la grande barre pour commencer.",
-  },
-  title_mix: {
-    what:
-      "L'écran d'accueil est affiché, le jeu n'a pas commencé. Tout seul, tu commences une expérience : " +
-      "dis en une phrase courte quelles potions tu verses dans la fiole, comme si tu le faisais toi-même, sûr de toi.",
-  },
-  title_experiment: {
-    what:
-      "L'écran d'accueil est affiché, le jeu n'a pas commencé. Tout seul, tu viens de faire une expérience : " +
-      "des potions dans la fiole, une secousse, et voici le résultat. Commente-le en une phrase très courte, " +
-      "de mauvaise foi : c'était prévu, ce n'est jamais ta faute.",
-  },
-  welcome: { what: "Les assistants viennent d'arriver dans ton laboratoire." },
-  menu: { what: "Le menu du jeu est affiché : chaque jeu a un numéro, à choisir au clavier.", info: true },
-  mode_recette: { what: "Les enfants ont choisi le jeu de la recette.", info: true },
-  mode_piege: {
-    what: "Les enfants ont choisi le jeu du piège : tu as oublié la dernière potion de chaque recette, ils t'aideront à choisir.",
-    info: true,
-  },
-  mode_memoire: { what: "Les enfants ont choisi le jeu de mémoire.", info: true },
-  mode_invention: { what: "Les enfants ont choisi le jeu de la potion inventée : ils vont te parler, un à la fois.", info: true },
-  invent_ask: {
-    what: "Jeu de la potion inventée, avec deux ingrédients. Demande à cet assistant son premier ingrédient pour ta potion. Le micro s'ouvre tout seul juste après ta question et tu entends sa réponse. Quand tu entends le premier ingrédient : commente-le en une phrase, puis demande-lui un deuxième ingrédient. Quand tu entends le deuxième : commente-le en une phrase, sans autre question, puis dis-lui de secouer avec la grande barre. N'annonce pas encore le résultat.",
-  },
-  invent_result: {
-    what: "La fiole de la potion inventée vient d'être secouée. Invente toi-même le résultat, bizarre et drôle, à partir des deux ingrédients que l'assistant t'a dits : dis ce que la potion fait maintenant, en deux phrases courtes au plus, avec ton sérieux habituel. Cite les deux ingrédients.",
-  },
-  invent_nothing: { what: "Le micro était ouvert mais tu n'as rien entendu. Le micro s'ouvre de nouveau juste après ta phrase : demande-lui de répéter, plus fort.", info: true },
-  mode_libre: { what: "Les enfants ont choisi le jeu libre : chacun invente un mélange, et les réactions nouvelles entrent dans ton grimoire.", info: true },
-  intro: { what: "Nouvelle recette à dicter.", info: true },
-  piege_doubt: {
-    what:
-      "Jeu du piège : il reste la dernière potion, et tu l'as oubliée. Tu hésites entre deux potions ; " +
-      "l'une des deux fait exploser la fiole, sans danger. Nomme les deux couleurs, puis demande à l'assistant " +
-      "de choisir pour toi en appuyant sur la touche de l'une des deux.",
-    info: true,
-  },
-  piege_relief: {
-    what: "L'assistant a choisi pour toi la bonne potion : rien n'a explosé. Tu es soulagé, mais de mauvaise foi : tu le savais depuis le début.",
-  },
-  turn: { what: "C'est au tour d'un autre assistant de jouer.", info: true },
-  good_pour: { what: "Un assistant vient de verser la bonne potion." },
-  wrong_pour: { what: "Un assistant a versé une potion qui n'est pas dans la recette. Ce n'est pas grave, il va réessayer." },
-  ask_shake: { what: "Toutes les potions sont dans la fiole. Il faut la secouer avec la grande barre du clavier.", info: true },
-  forbidden_hit: {
-    what:
-      "Jeu du piège : l'assistant a choisi pour toi une des deux potions, c'était la mauvaise. " +
-      "La fiole vient d'exploser, sans danger. C'était donc l'autre ; ce n'est pas sa faute, c'est toi qui avais oublié.",
-  },
-  memory_watch: { what: "Jeu de mémoire : tu vas montrer une suite de potions à l'écran.", info: true },
-  memory_your_turn: { what: "La suite a été montrée. À l'assistant de la refaire dans le même ordre.", info: true },
-  memory_fail: { what: "Les enfants se sont trompés dans la suite : petite explosion, sans danger." },
-  memory_record: { what: "Les enfants viennent de battre leur record de mémoire.", info: true },
-  libre_invite: { what: "Jeu libre : c'est au tour d'un assistant. Appelle-le, dis-lui de choisir deux potions, celles qu'il veut, puis de secouer avec la grande barre.", info: true },
-  libre_new: { what: "Cette réaction est nouvelle : elle entre dans ton grimoire." },
-  libre_known: { what: "Cette réaction est déjà dans ton grimoire." },
-  idle: { what: "Personne n'a touché au clavier depuis un moment." },
-  next_team: { what: "La manche est finie. Pour continuer, il faut appuyer sur la grande barre du clavier.", info: true },
-  goodbye: { what: "Le jeu est fini, les enfants s'en vont." },
-  reaction: { what: "La fiole a été secouée." },
-};
+// What each kind of line means is told to the persona in the language pack
+// (content/<lang>/docteur.json, `situations`). These categories carry something the children
+// must hear exactly (colours, order, numbers, keys): they are announced, the others are ideas.
+const INFO = new Set([
+  "menu", "mode_recette", "mode_piege", "mode_memoire", "mode_invention", "invent_nothing", "mode_libre",
+  "intro", "piege_doubt", "turn", "ask_shake", "memory_watch", "memory_your_turn", "memory_record",
+  "libre_invite", "next_team",
+]);
+
+/** Every category the pack must describe in `situations`: the lines of the game (but colour names), plus these two. */
+export const EXTRA_SITUATIONS = ["intro", "reaction"];
+
+/** Replaces `{name}` placeholders; an unknown one stays as it is. */
+export const fillText = (template, vars) =>
+  String(template).replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 
 // The moments worth a gesture. Frequent lines (a pour, a turn) get none: each
 // gesture costs a model turn, and the app already moves him while he talks.
@@ -106,34 +52,37 @@ const EMOTION_INTENTS = {
   helpful: "helpful", yes: "yes", no: "no", sad: "sad", relief: "relief",
 };
 
-/** The gesture-only message for a move of the game, or null when there is no fitting tool. */
-export function composeGesture({ move, category, alone = false }) {
+/**
+ * The gesture-only message for a move of the game, or null when there is no fitting tool.
+ * `texts`: the docteur.json of the language pack, here and below.
+ */
+export function composeGesture({ move, category, alone = false }, texts) {
   if (!move || (!alone && !GESTURE_CATEGORIES.has(category))) return null;
   const base = String(move).replace(/[0-9]+$/, "");
   const order = base === "dance"
-    ? "appelle l'outil dance"
-    : EMOTION_INTENTS[base] && `appelle l'outil play_emotion avec l'émotion « ${EMOTION_INTENTS[base]} »`;
-  return order ? `[LABO] Silence. Ne dis rien. Fais seulement un geste : ${order}.` : null;
+    ? texts.gestureDance
+    : EMOTION_INTENTS[base] && fillText(texts.gestureEmotion, { emotion: EMOTION_INTENTS[base] });
+  return order ? `[LABO] ${fillText(texts.gesture, { ordre: order })}` : null;
 }
 
 /** The head-turn message. `where`: "screen", "away" or "front"; `screenSide`: the robot's "left" or "right". */
-export function composeLook({ where, screenSide = "left" }) {
+export function composeLook({ where, screenSide = "left" }, texts) {
   const other = screenSide === "right" ? "left" : "right";
   const direction = { screen: screenSide === "right" ? "right" : "left", away: other, front: "front" }[where];
   if (!direction) return null;
-  return `[LABO] Silence. Ne dis rien. Tourne seulement la tête : appelle l'outil move_head avec la direction « ${direction} ».`;
+  return `[LABO] ${fillText(texts.look, { direction })}`;
 }
 
 /** Categories the Docteur stays silent on: the screen shows them better and faster. */
 export const isSilent = (category) => typeof category === "string" && category.startsWith("color_");
 
 /** The message sent to the persona for one line of the game. */
-export function composeEvent({ text, category, detail }) {
-  const situation = SITUATIONS[category];
+export function composeEvent({ text, category, detail }, texts) {
+  const situation = Object.hasOwn(texts.situations ?? {}, category) ? texts.situations[category] : null;
   const parts = ["[LABO]"];
-  if (situation) parts.push(situation.what);
+  if (situation) parts.push(situation);
   if (detail) parts.push(`${String(detail).trim().replace(/[.\s]+$/, "")}.`);
-  parts.push(`${!situation || situation.info ? "À annoncer" : "Idée"} : ${text.trim()}`);
+  parts.push(fillText(!situation || INFO.has(category) ? texts.announce : texts.idea, { texte: text.trim() }));
   return parts.join(" ");
 }
 
@@ -228,8 +177,9 @@ export function createRpc({ url, log = console, WebSocketImpl = globalThis.WebSo
 }
 
 /**
- * Same interface as the TTS bridge (bridge.js), plus `mic`.
- * `persona`: { name, instructions, tools, voice, greeting }.
+ * Same interface as the TTS bridge (bridge.js), plus `mic` and `setPersona`.
+ * `persona`: { name, instructions, tools, voice, greeting, language, texts }: `language` is the
+ * two-letter code of the language pack, `texts` its docteur.json (what the game tells him).
  */
 export function createDocteurBridge({
   rpc,
@@ -256,6 +206,7 @@ export function createDocteurBridge({
   let looking = Promise.resolve(); // head turns in flight; a line waits for them
   let childSpeaking = false; // the app hears someone right now (microphone open)
   let childSpoke = false; // someone has finished a sentence since the microphone opened
+  let personaVersion = 0; // bumped by setPersona, so an apply in progress applies the newer one
 
   rpc.on("conversation.level", (p) => {
     if (p.role !== "assistant") return;
@@ -291,7 +242,7 @@ export function createDocteurBridge({
   // Says one line: an optional gesture message first, then the line, then waits for the end of his speech.
   async function sayNow(text, meta, mine, answer) {
     // A gesture first, as its own message, then the line once the tool has run.
-    const gesture = composeGesture({ move: meta.gesture, category: meta.category });
+    const gesture = composeGesture({ move: meta.gesture, category: meta.category }, persona.texts);
     if (gesture) {
       const before = toolRuns;
       const askedAt = now();
@@ -307,7 +258,7 @@ export function createDocteurBridge({
     transcript = null;
     const startedAt = now();
     try {
-      await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }) });
+      await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }, persona.texts) });
     } catch (err) {
       log.warn?.(`[docteur] say failed: ${err.message}`);
       return { ...answer, robot: "mock", durationMs: Math.min(6000, 400 + text.length * 55) };
@@ -332,6 +283,42 @@ export function createDocteurBridge({
     }
   }
 
+  // Best effort: the app speaks and transcribes in its own language setting (`language.get` and
+  // `language.set`, seen in the conversation app 1.3.0, not tried on the robot). An app without
+  // them, or any failure, leaves its language as it is: the persona still says which one to speak.
+  async function setAppLanguage(language) {
+    if (!language) return;
+    try {
+      const current = await rpc.call("language.get", {}, 4000);
+      if (current?.language === language) return;
+      await rpc.call("language.set", { language, scope: "profile" }, 20000);
+      await waitForApp(30000);
+      log.info?.(`[docteur] conversation app language: ${language}`);
+    } catch (err) {
+      log.warn?.(`[docteur] could not set the conversation app language to ${language}: ${err.message}`);
+    }
+  }
+
+  // Saves and applies the persona and its language, then mutes the microphone. A persona changed
+  // meanwhile (setPersona) is applied again before going on.
+  async function applyPersona() {
+    for (;;) {
+      const version = personaVersion;
+      await rpc.call("personalities.save", {
+        name: persona.name,
+        instructions: persona.instructions,
+        tools_text: persona.tools,
+        voice: persona.voice,
+        greeting: persona.greeting,
+      });
+      await rpc.call("personalities.apply", { name: `user_personalities/${persona.name}`, persist: false }, 20000);
+      await waitForApp(30000);
+      await setAppLanguage(persona.language);
+      if (version === personaVersion) break;
+    }
+    await rpc.call("conversation.mic", { muted: true });
+  }
+
   const bridge = {
     voice: "docteur",
     get robotState() {
@@ -351,16 +338,7 @@ export function createDocteurBridge({
           log.info?.("[docteur] starting the conversation app on the robot...");
         }
         await waitForApp(90000);
-        await rpc.call("personalities.save", {
-          name: persona.name,
-          instructions: persona.instructions,
-          tools_text: persona.tools,
-          voice: persona.voice,
-          greeting: persona.greeting,
-        });
-        await rpc.call("personalities.apply", { name: `user_personalities/${persona.name}`, persist: false }, 20000);
-        await waitForApp(30000);
-        await rpc.call("conversation.mic", { muted: true });
+        await applyPersona();
         ready = true;
         log.info?.(`[docteur] ready: persona ${persona.name}, microphone muted`);
       } catch (err) {
@@ -369,6 +347,23 @@ export function createDocteurBridge({
         // A slow or rebooting robot must not leave the whole session silent: try again.
         log.warn?.(`[docteur] not available yet, the game is silent meanwhile, retrying: ${err.message}`);
         setTimeout(() => bridge.start(), t.retryStartMs).unref?.();
+      }
+    },
+
+    // Another language: its persona is applied now, or by the start in progress. Never throws.
+    async setPersona(next) {
+      persona = next;
+      personaVersion++;
+      if (!ready) return { ok: true };
+      ready = false; // silent while the app switches
+      try {
+        await applyPersona();
+        ready = true;
+        return { ok: true };
+      } catch (err) {
+        log.warn?.(`[docteur] new persona not applied yet, retrying: ${err.message}`);
+        bridge.start();
+        return { ok: false };
       }
     },
 
@@ -445,7 +440,7 @@ export function createDocteurBridge({
 
     // A head turn is its own message too. It never interrupts a line: asked while he speaks, it is dropped.
     look(where) {
-      const message = composeLook({ where, screenSide });
+      const message = composeLook({ where, screenSide }, persona.texts);
       if (!ready || !message || saying > 0) return { ok: false };
       looking = looking.then(async () => {
         const before = toolRuns;
@@ -463,7 +458,7 @@ export function createDocteurBridge({
     // A silent gesture, on its own (the title screen uses it between two lines). During the game a
     // gesture travels with its line (`meta.gesture` of `say`). Asked while he speaks, it is dropped.
     emote(move) {
-      const message = composeGesture({ move, alone: true });
+      const message = composeGesture({ move, alone: true }, persona.texts);
       if (!ready || !message || saying > 0) return { ok: false, robot: bridge.robotState };
       looking = looking.then(async () => {
         const before = toolRuns;

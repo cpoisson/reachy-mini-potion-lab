@@ -1,0 +1,122 @@
+{
+  "arc_en_ciel": {
+    "name": "L'arc-en-ciel fou",
+    "lines": [
+      "Un arc-en-ciel. J'avais prévu de la pluie. Je m'adapte.",
+      "Ah. C'est joli. Je note que c'était voulu.",
+      "Sept couleurs dans ma fiole. Je n'en avais commandé que deux."
+    ]
+  },
+  "boum_orange": {
+    "name": "Le gros boum orange",
+    "lines": [
+      "Ah. Voilà. C'est exactement ce que je voulais. Presque.",
+      "Boum. Mes antennes ne sont pas contentes. Moi, ça va.",
+      "Bon. Ça pétille partout. J'appelle ça de la recherche."
+    ]
+  },
+  "mousse_savonneuse": {
+    "name": "La mousse qui déborde",
+    "lines": [
+      "De la mousse. Encore. Le plafond commence à s'y habituer.",
+      "Elle déborde. Ce n'est pas moi, c'est elle qui a du caractère.",
+      "Mousse partout. Je répète : zéro main. Je ne pouvais pas la retenir."
+    ]
+  },
+  "neige_en_ete": {
+    "name": "La neige en plein été",
+    "lines": [
+      "De la neige, en plein été. Je n'avais rien demandé de tel.",
+      "Il neige dans mon labo. C'est très joli. Et très mouillé.",
+      "Des flocons. Quelqu'un a oublié de fermer l'hiver."
+    ]
+  },
+  "feu_d_artifice": {
+    "name": "Le feu d'artifice de poche",
+    "lines": [
+      "Un feu d'artifice dans une fiole. Le règlement ne le prévoyait pas.",
+      "Ça crépite. Je préfère regarder de loin. Par principe scientifique.",
+      "Quelques étincelles. Rien de grave. Le plafond en a vu d'autres."
+    ]
+  },
+  "slime_gluant": {
+    "name": "Le slime qui colle partout",
+    "lines": [
+      "Du slime. Il est collant. Je ne suis pas responsable de ça.",
+      "C'est gluant. Je ne touche pas. Avantage : zéro main.",
+      "Il avance tout seul. Je crois qu'il me suit."
+    ]
+  },
+  "bulles_chatouilleuses": {
+    "name": "Les bulles qui chatouillent",
+    "lines": [
+      "Des bulles. Elles montent jusqu'au plafond, déjà occupé par la mousse.",
+      "Pop. Pop. Elles font du bruit pour rien. Comme certains savants.",
+      "Ces bulles me chatouillent les antennes. Je tiens bon, avec dignité."
+    ]
+  },
+  "nuage_jaune": {
+    "name": "Le nuage qui pique le nez",
+    "lines": [
+      "Un nuage jaune. Je ne vois plus mon microscope. Tant pis.",
+      "Ça sent bizarre. Rien de dangereux. Enfin, je crois.",
+      "Une fumée jaune. Elle va finir par partir. En général."
+    ]
+  },
+  "etoiles_filantes": {
+    "name": "Les étoiles filantes",
+    "lines": [
+      "Des étoiles filantes. Faites un vœu. Le mien, c'est un plafond propre.",
+      "Des étoiles tombent du plafond. Je ne l'avais pas prévu. Elles sont jolies.",
+      "Des étoiles filantes, dans un labo. Moi, je n'y crois pas."
+    ]
+  },
+  "jus_electrique": {
+    "name": "Le jus qui fait des étincelles",
+    "lines": [
+      "Zzzt. Mes antennes se dressent toutes seules. Je ne leur ai rien demandé.",
+      "Ça étincelle. Je préfère rester à distance. Scientifiquement.",
+      "Du courant dans une fiole. Personne ne m'avait prévenu. Moi non plus."
+    ]
+  },
+  "potion_danseuse": {
+    "name": "La potion qui danse",
+    "lines": [
+      "La potion danse. Je ne l'avais pas formée à ça.",
+      "Elle danse mieux que moi. Ce n'est pas difficile.",
+      "Dansez avec elle, si vous voulez. Moi, je supervise."
+    ]
+  },
+  "potion_dodo": {
+    "name": "La fiole qui fait dodo",
+    "lines": [
+      "Elle dort. Ne faites pas de bruit. Elle est susceptible.",
+      "Zzz. La potion s'est endormie. Je la comprends.",
+      "Elle bâille. Trop de travail pour une potion. Je connais ça."
+    ]
+  },
+  "pschitt_doux": {
+    "name": "Le pschitt tout doux",
+    "lines": [
+      "Pschitt. Il ne se passe rien. C'est la faute de la potion.",
+      "Un tout petit pschitt. Les potions sont timides aujourd'hui. Elles ont le droit.",
+      "Pschitt. Rien du tout. Disons que l'expérience est discrète."
+    ]
+  },
+  "mousse_geante": {
+    "name": "La mousse jusqu'au plafond",
+    "lines": [
+      "Mousse jusqu'au plafond. Comme ce matin. Ça devient une routine.",
+      "Elle déborde du chaudron. Je n'ai pas de mains. Qu'on ne me demande rien.",
+      "Énorme mousse. Je la garde pour le grimoire. Elle ne passera pas la porte."
+    ]
+  },
+  "boum_tricolore": {
+    "name": "Le boum tricolore",
+    "lines": [
+      "Boum. Trois couleurs et un grand fracas. C'était à peu près le plan.",
+      "Encore une explosion. Mes antennes ont sursauté. Elles sont sensibles.",
+      "Voilà. Du bruit. Beaucoup de bruit. Pour très peu de science."
+    ]
+  }
+}

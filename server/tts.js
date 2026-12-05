@@ -32,11 +32,12 @@ export function wavDurationMs(buf) {
 }
 
 // Default synthesis: macOS `say` then `afconvert` to mono 16 kHz 16-bit WAV.
+// `voice`: a voice name, or a function giving it (it follows the language of the game).
 export function macSynth({ voice = "Thomas", rate } = {}) {
   return async (text, outWav) => {
     const aiff = join(tmpdir(), `savant-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.aiff`);
     try {
-      const args = ["-v", voice];
+      const args = ["-v", typeof voice === "function" ? voice() : voice];
       if (rate) args.push("-r", String(rate));
       args.push("-o", aiff, "--", text);
       await run("say", args);

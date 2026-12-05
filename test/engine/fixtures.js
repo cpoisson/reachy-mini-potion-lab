@@ -1,7 +1,11 @@
 // A small but complete content set following the shapes of the contract
 // (route D), plus a scripted fake `io` that runs on virtual time.
 
+import { readFileSync } from "node:fs";
 import { REQUIRED_CATEGORIES } from "../../web/engine/validate.js";
+
+// Number words and game names come from the French language pack.
+const FR = JSON.parse(readFileSync(new URL("../../content/fr/pack.json", import.meta.url), "utf8"));
 
 const POTIONS = [
   ["bleu", "b", "Bleu"], ["jaune", "j", "Jaune"], ["vert", "v", "Vert"],
@@ -46,6 +50,8 @@ export function makeContent() {
     recipes,
     lines,
     settings: { players: 5, idleMs: 20000 },
+    numbers: FR.numbers,
+    modes: FR.modes,
   };
 }
 

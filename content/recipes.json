@@ -1,148 +1,22 @@
 {
   "recipes": [
-    {
-      "id": "r01",
-      "level": 1,
-      "steps": ["bleu", "jaune"],
-      "forbidden": [],
-      "intro": "Projet du jour : apprendre à chanter aux chaussettes. Rien d'anormal. La bleue, puis la jaune.",
-      "reaction": "mousse_savonneuse"
-    },
-    {
-      "id": "r02",
-      "level": 1,
-      "steps": ["rouge", "mauve"],
-      "forbidden": [],
-      "intro": "J'enseigne le vélo aux poissons. C'est très sérieux. La rouge, puis la mauve.",
-      "reaction": "bulles_chatouilleuses"
-    },
-    {
-      "id": "r03",
-      "level": 1,
-      "steps": ["vert", "orange"],
-      "forbidden": [],
-      "intro": "Un chapeau pour mon radiateur. Il a l'air d'avoir froid. La verte, puis l'orange.",
-      "reaction": "potion_danseuse"
-    },
-    {
-      "id": "r04",
-      "level": 1,
-      "steps": ["jaune", "rouge"],
-      "forbidden": [],
-      "intro": "J'apprends à mon chat à compter. Il hésite encore. La jaune, puis la rouge.",
-      "reaction": "nuage_jaune"
-    },
-    {
-      "id": "r05",
-      "level": 2,
-      "steps": ["bleu", "vert", "mauve"],
-      "forbidden": [],
-      "intro": "Mes chaussures de sport vont danser. Elles ont accepté. La bleue, la verte, puis la mauve.",
-      "reaction": "neige_en_ete"
-    },
-    {
-      "id": "r06",
-      "level": 2,
-      "steps": ["mauve", "jaune", "rouge"],
-      "forbidden": [],
-      "intro": "Je réveille mon parapluie. Il dort depuis mars. La mauve, la jaune, puis la rouge.",
-      "reaction": "feu_d_artifice"
-    },
-    {
-      "id": "r07",
-      "level": 2,
-      "steps": ["orange", "bleu", "vert"],
-      "forbidden": [],
-      "intro": "Mon tableau doit apprendre à parler. Il sera sûrement bavard. L'orange, la bleue, puis la verte.",
-      "reaction": "etoiles_filantes"
-    },
-    {
-      "id": "r08",
-      "level": 2,
-      "steps": ["rouge", "vert", "jaune"],
-      "forbidden": [],
-      "intro": "Mes lunettes vont chanter. Je suis sûr que c'est possible. La rouge, la verte, puis la jaune.",
-      "reaction": "slime_gluant"
-    },
-    {
-      "id": "r09",
-      "level": 3,
-      "steps": ["bleu", "jaune", "bleu", "vert"],
-      "forbidden": [],
-      "intro": "Les fourchettes vont jouer du piano. Je n'ai rien contre. La bleue, la jaune, encore la bleue, puis la verte.",
-      "reaction": "potion_dodo"
-    },
-    {
-      "id": "r10",
-      "level": 3,
-      "steps": ["orange", "rouge", "mauve", "vert"],
-      "forbidden": [],
-      "intro": "Mon bureau va faire la vague. Il est d'accord. L'orange, la rouge, la mauve, puis la verte.",
-      "reaction": "jus_electrique"
-    },
-    {
-      "id": "r11",
-      "level": 3,
-      "steps": ["vert", "vert", "jaune", "mauve"],
-      "forbidden": [],
-      "intro": "Ma chaise doit chanter en espagnol. C'est un détail. La verte, encore la verte, la jaune, puis la mauve.",
-      "reaction": "boum_tricolore"
-    },
-    {
-      "id": "r12",
-      "level": 3,
-      "steps": ["rouge", "bleu", "orange", "jaune"],
-      "forbidden": [],
-      "intro": "Mon pull va sentir la pizza. C'est de la recherche. La rouge, la bleue, l'orange, puis la jaune.",
-      "reaction": "mousse_geante"
-    },
-    {
-      "id": "p01",
-      "level": 1,
-      "steps": ["jaune", "vert"],
-      "forbidden": ["rouge"],
-      "intro": "Mon pot de fleurs va rire. Il a de l'humour. D'abord, la jaune. Ensuite, je ne sais plus.",
-      "reaction": "jus_electrique"
-    },
-    {
-      "id": "p02",
-      "level": 1,
-      "steps": ["mauve", "bleu"],
-      "forbidden": ["orange"],
-      "intro": "Mon escargot veut des lunettes. D'abord, la mauve. La suivante, je l'ai oubliée.",
-      "reaction": "bulles_chatouilleuses"
-    },
-    {
-      "id": "p03",
-      "level": 2,
-      "steps": ["bleu", "jaune", "vert"],
-      "forbidden": ["mauve"],
-      "intro": "Je réveille mon hamster en pyjama. La bleue, puis la jaune. La dernière m'échappe.",
-      "reaction": "etoiles_filantes"
-    },
-    {
-      "id": "p04",
-      "level": 2,
-      "steps": ["rouge", "orange", "vert"],
-      "forbidden": ["jaune"],
-      "intro": "Ma bouilloire doit chanter faux. Elle est déjà douée. La rouge, puis l'orange. Après, trou de mémoire.",
-      "reaction": "neige_en_ete"
-    },
-    {
-      "id": "p05",
-      "level": 3,
-      "steps": ["bleu", "rouge", "bleu", "mauve"],
-      "forbidden": ["vert"],
-      "intro": "Des pommes de terre vont pousser au plafond. Il y a de la place. La bleue, la rouge, encore la bleue. La dernière, je l'ai perdue.",
-      "reaction": "mousse_geante"
-    },
-    {
-      "id": "p06",
-      "level": 3,
-      "steps": ["jaune", "orange", "mauve", "jaune"],
-      "forbidden": ["bleu"],
-      "intro": "Mon aspirateur va apprendre à conduire. Je serai passager. La jaune, l'orange, puis la mauve. La dernière, aucune idée.",
-      "reaction": "potion_dodo"
-    }
+    { "id": "r01", "level": 1, "steps": ["bleu", "jaune"], "forbidden": [], "reaction": "mousse_savonneuse" },
+    { "id": "r02", "level": 1, "steps": ["rouge", "mauve"], "forbidden": [], "reaction": "bulles_chatouilleuses" },
+    { "id": "r03", "level": 1, "steps": ["vert", "orange"], "forbidden": [], "reaction": "potion_danseuse" },
+    { "id": "r04", "level": 1, "steps": ["jaune", "rouge"], "forbidden": [], "reaction": "nuage_jaune" },
+    { "id": "r05", "level": 2, "steps": ["bleu", "vert", "mauve"], "forbidden": [], "reaction": "neige_en_ete" },
+    { "id": "r06", "level": 2, "steps": ["mauve", "jaune", "rouge"], "forbidden": [], "reaction": "feu_d_artifice" },
+    { "id": "r07", "level": 2, "steps": ["orange", "bleu", "vert"], "forbidden": [], "reaction": "etoiles_filantes" },
+    { "id": "r08", "level": 2, "steps": ["rouge", "vert", "jaune"], "forbidden": [], "reaction": "slime_gluant" },
+    { "id": "r09", "level": 3, "steps": ["bleu", "jaune", "bleu", "vert"], "forbidden": [], "reaction": "potion_dodo" },
+    { "id": "r10", "level": 3, "steps": ["orange", "rouge", "mauve", "vert"], "forbidden": [], "reaction": "jus_electrique" },
+    { "id": "r11", "level": 3, "steps": ["vert", "vert", "jaune", "mauve"], "forbidden": [], "reaction": "boum_tricolore" },
+    { "id": "r12", "level": 3, "steps": ["rouge", "bleu", "orange", "jaune"], "forbidden": [], "reaction": "mousse_geante" },
+    { "id": "p01", "level": 1, "steps": ["jaune", "vert"], "forbidden": ["rouge"], "reaction": "jus_electrique" },
+    { "id": "p02", "level": 1, "steps": ["mauve", "bleu"], "forbidden": ["orange"], "reaction": "bulles_chatouilleuses" },
+    { "id": "p03", "level": 2, "steps": ["bleu", "jaune", "vert"], "forbidden": ["mauve"], "reaction": "etoiles_filantes" },
+    { "id": "p04", "level": 2, "steps": ["rouge", "orange", "vert"], "forbidden": ["jaune"], "reaction": "neige_en_ete" },
+    { "id": "p05", "level": 3, "steps": ["bleu", "rouge", "bleu", "mauve"], "forbidden": ["vert"], "reaction": "mousse_geante" },
+    { "id": "p06", "level": 3, "steps": ["jaune", "orange", "mauve", "jaune"], "forbidden": ["bleu"], "reaction": "potion_dodo" }
   ]
 }

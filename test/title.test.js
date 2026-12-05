@@ -97,8 +97,8 @@ test("an experiment stops starting things once the title screen is gone", async 
 });
 
 test("the Docteur hears what his own experiment gave, as an idea", () => {
-  const text = load("lines.json").title_experiment.variants[0];
-  const message = composeEvent({ text, category: "title_experiment", detail: "Résultat à l'écran : « Le gros boum orange »" });
+  const text = load("fr/lines.json").title_experiment[0];
+  const message = composeEvent({ text, category: "title_experiment", detail: "Résultat à l'écran : « Le gros boum orange »" }, load("fr/docteur.json"));
   assert.match(message, /expérience/);
   assert.match(message, /Le gros boum orange/);
   assert.match(message, /Idée : /);

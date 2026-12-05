@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { STORE_KEYS } from "../../web/engine/game.js";
+import { readFileSync } from "node:fs";
 import { numberWords } from "../../web/engine/words.js";
 import { makeContent, play, createFakeIo, P, SHAKE, NEXT, MENU, MODE, WAIT, ABORT } from "./fixtures.js";
 import { runGame } from "../../web/engine/game.js";
@@ -509,7 +510,8 @@ test("content files can be handed over as they are on disk (wrapped)", T, async 
 });
 
 test("numbers are spoken as French words", () => {
-  const w = [0, 1, 5, 11, 16, 17, 20, 21, 22, 30, 31, 45, 70, 71, 77, 80, 81, 90, 99].map(numberWords);
+  const fr = JSON.parse(readFileSync(new URL("../../content/fr/pack.json", import.meta.url), "utf8")).numbers;
+  const w = [0, 1, 5, 11, 16, 17, 20, 21, 22, 30, 31, 45, 70, 71, 77, 80, 81, 90, 99].map((n) => numberWords(n, fr));
   assert.deepEqual(w, ["zéro", "un", "cinq", "onze", "seize", "dix-sept", "vingt", "vingt et un", "vingt-deux", "trente",
     "trente et un", "quarante-cinq", "soixante-dix", "soixante et onze", "soixante-dix-sept", "quatre-vingts",
     "quatre-vingt-un", "quatre-vingt-dix", "quatre-vingt-dix-neuf"]);

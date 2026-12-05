@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { composeEvent, composeGesture, composeLook, createDocteurBridge, isSilent } from "./docteur.js";
 
 const quiet = { info() {}, warn() {} };
-const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g" };
+// What the game tells him, in French (content/fr/docteur.json).
+const fr = JSON.parse(readFileSync(new URL("../content/fr/docteur.json", import.meta.url), "utf8"));
+const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g", texts: fr };
 
 // A fake of the app's RPC: records calls, lets the test emit notifications.
 function fakeRpc({ failSay = false } = {}) {
@@ -38,16 +41,16 @@ const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5, silent
 
 test("composeEvent: info lines are announced, flavour lines are ideas", () => {
   assert.equal(
-    composeEvent({ text: "Assistant numéro trois, à toi !", category: "turn" }),
+    composeEvent({ text: "Assistant numéro trois, à toi !", category: "turn" }, fr),
     "[LABO] C'est au tour d'un autre assistant de jouer. À annoncer : Assistant numéro trois, à toi !",
   );
-  assert.match(composeEvent({ text: "Bravo !", category: "good_pour" }), /bonne potion\. Idée : Bravo !$/);
+  assert.match(composeEvent({ text: "Bravo !", category: "good_pour" }, fr), /bonne potion\. Idée : Bravo !$/);
   assert.match(
-    composeEvent({ text: "Il me faut la bleue !", category: "intro", detail: "Potions à verser, dans cet ordre : la potion bleue" }),
+    composeEvent({ text: "Il me faut la bleue !", category: "intro", detail: "Potions à verser, dans cet ordre : la potion bleue" }, fr),
     /^\[LABO\] Nouvelle recette à dicter\. Potions à verser, dans cet ordre : la potion bleue\. À annoncer : Il me faut la bleue !$/,
   );
   // An unknown line is announced as is: nothing is lost.
-  assert.equal(composeEvent({ text: "Autre chose." }), "[LABO] À annoncer : Autre chose.");
+  assert.equal(composeEvent({ text: "Autre chose." }, fr), "[LABO] À annoncer : Autre chose.");
 });
 
 test("composeEvent: the Piège doubt names both colours and asks him to have the child choose", () => {
@@ -55,10 +58,10 @@ test("composeEvent: the Piège doubt names both colours and asks him to have the
     text: "Je ne sais plus. C'est la potion verte ou la potion rouge ? Choisis pour moi.",
     category: "piege_doubt",
     detail: "Les deux potions : la potion verte et la potion rouge",
-  });
+  }, fr);
   assert.match(event, /demande à l'assistant de choisir pour toi/);
   assert.match(event, /Les deux potions : la potion verte et la potion rouge\. À annoncer : Je ne sais plus\./);
-  assert.match(composeEvent({ text: "Je le savais.", category: "piege_relief" }), /Idée : Je le savais\.$/);
+  assert.match(composeEvent({ text: "Je le savais.", category: "piege_relief" }, fr), /Idée : Je le savais\.$/);
 });
 
 test("colour names of the memory game are not spoken", async () => {
@@ -128,12 +131,12 @@ test("mic opens only while asked", async () => {
 });
 
 test("composeGesture: strong moments only, with the app's own tools", () => {
-  assert.match(composeGesture({ move: "scared1", category: "forbidden_hit" }), /Ne dis rien.*play_emotion.*« scared »/);
-  assert.match(composeGesture({ move: "dance1", category: "reaction" }), /appelle l'outil dance\.$/);
-  assert.match(composeGesture({ move: "sleep1", category: "reaction" }), /« sleepy »/);
-  assert.equal(composeGesture({ move: "yes1", category: "good_pour" }), null); // frequent line: no gesture
-  assert.equal(composeGesture({ move: "toc-toc-toc", category: "reaction" }), null); // no fitting tool
-  assert.equal(composeGesture({ category: "reaction" }), null);
+  assert.match(composeGesture({ move: "scared1", category: "forbidden_hit" }, fr), /Ne dis rien.*play_emotion.*« scared »/);
+  assert.match(composeGesture({ move: "dance1", category: "reaction" }, fr), /appelle l'outil dance\.$/);
+  assert.match(composeGesture({ move: "sleep1", category: "reaction" }, fr), /« sleepy »/);
+  assert.equal(composeGesture({ move: "yes1", category: "good_pour" }, fr), null); // frequent line: no gesture
+  assert.equal(composeGesture({ move: "toc-toc-toc", category: "reaction" }, fr), null); // no fitting tool
+  assert.equal(composeGesture({ category: "reaction" }, fr), null);
 });
 
 test("a gesture is its own message, sent before the line, once the tool has run", async () => {
@@ -157,12 +160,12 @@ test("a gesture is its own message, sent before the line, once the tool has run"
 });
 
 test("composeLook: towards the screen, away from it, back to the children", () => {
-  assert.match(composeLook({ where: "screen" }), /Ne dis rien.*move_head.*« left »/);
-  assert.match(composeLook({ where: "away" }), /« right »/);
-  assert.match(composeLook({ where: "front" }), /« front »/);
-  assert.match(composeLook({ where: "screen", screenSide: "right" }), /« right »/);
-  assert.match(composeLook({ where: "away", screenSide: "right" }), /« left »/);
-  assert.equal(composeLook({ where: "up" }), null);
+  assert.match(composeLook({ where: "screen" }, fr), /Ne dis rien.*move_head.*« left »/);
+  assert.match(composeLook({ where: "away" }, fr), /« right »/);
+  assert.match(composeLook({ where: "front" }, fr), /« front »/);
+  assert.match(composeLook({ where: "screen", screenSide: "right" }, fr), /« right »/);
+  assert.match(composeLook({ where: "away", screenSide: "right" }, fr), /« left »/);
+  assert.equal(composeLook({ where: "up" }, fr), null);
 });
 
 test("a head turn is its own message; a line waits for it and is never cut by one", async () => {
@@ -214,6 +217,48 @@ test("a robot that is slow at start is retried until the Docteur is ready", asyn
   await new Promise((r) => setTimeout(r, 120));
   assert.equal(bridge.robotState, "live");
   await bridge.shutdown();
+});
+
+test("start sets the app's language once the persona is applied, without breaking on an older app", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
+  await bridge.start();
+  const methods = rpc.calls.map(([m]) => m).filter((m) => m !== "conversation.status");
+  assert.deepEqual(methods, ["personalities.save", "personalities.apply", "language.get", "language.set", "conversation.mic"]);
+  assert.deepEqual(rpc.calls.find(([m]) => m === "language.set")[1], { language: "en", scope: "profile" });
+
+  // Already in that language: nothing to set.
+  const same = fakeRpc();
+  same.call = ((call) => async (method, params) => (method === "language.get" ? (same.calls.push([method]), { language: "en" }) : call(method, params)))(same.call);
+  await createDocteurBridge({ rpc: same, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast }).start();
+  assert.equal(same.calls.some(([m]) => m === "language.set"), false);
+
+  // An app without the language methods: the Docteur is ready all the same.
+  const old = fakeRpc();
+  old.call = ((call) => async (method, params) => {
+    if (method.startsWith("language.")) throw new Error("Method not found");
+    return call(method, params);
+  })(old.call);
+  const bridgeOld = createDocteurBridge({ rpc: old, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
+  await bridgeOld.start();
+  assert.equal(bridgeOld.robotState, "live");
+});
+
+test("setPersona applies another language's persona and texts", async () => {
+  const rpc = fakeRpc();
+  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  await bridge.start();
+  const texts = { ...fr, idea: "Idea: {texte}", situations: { ...fr.situations, good_pour: "A good pour." } };
+  assert.deepEqual(await bridge.setPersona({ ...persona, instructions: "other", language: "en", texts }), { ok: true });
+  assert.equal(bridge.robotState, "live");
+  const saves = rpc.calls.filter(([m]) => m === "personalities.save").map(([, p]) => p.instructions);
+  assert.deepEqual(saves, ["i", "other"]);
+  setTimeout(() => {
+    rpc.emit("conversation.level", { role: "assistant" });
+    rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Nice." });
+  }, 20);
+  await bridge.say("Nice.", { category: "good_pour" });
+  assert.equal(rpc.calls.filter(([m]) => m === "conversation.say").at(-1)[1].text, "[LABO] A good pour. Idea: Nice.");
 });
 
 // ---- listening to one child (the Invention game) -----------------------------
