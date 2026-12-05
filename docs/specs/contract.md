@@ -29,6 +29,7 @@ Touches (lettres seulement ; celles des potions viennent du paquet de langue, ic
 | Espace | secouer la fiole (et quitter l'écran d'accueil) |
 | `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
 | Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
+| Souris | un clic sur une bouteille verse, sur la fiole ou sur « Espace » secoue, sur une carte du menu choisit le jeu, sur le « Espace » de l'accueil démarre |
 | Tab sur l'écran d'accueil | ouvre les réglages (la même touche dans toutes les langues, jamais celle d'une potion ; aussi le bouton à engrenage) |
 | `p` maintenue | ouvre le micro du Docteur |
 

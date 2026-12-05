@@ -138,6 +138,20 @@ function createInputs(potions, { talkKey = null, queue, mic }) {
     if (!queue.press(input) && input.type === 'menu') robot.stop().catch(() => {});
   });
 
+  // The mouse does what the keys do: a bottle pours, the flask or the « Espace » prompt shakes, a
+  // menu card chooses its game. (The title's « Espace » is clickable too: see titleScreen.)
+  document.addEventListener('click', (event) => {
+    if (settingsOpen() || !(event.target instanceof Element)) return;
+    const hit = (selector) => event.target.closest(selector);
+    let input = null;
+    const card = hit('.menu-card');
+    const bottle = hit('.bottle[data-potion]');
+    if (card) input = { type: 'mode', key: card.querySelector('.keycap')?.textContent?.trim() };
+    else if (bottle) input = { type: 'potion', potionId: bottle.dataset.potion };
+    else if (hit('.hud-prompt') || hit('.flask-slot')) input = { type: 'shake' };
+    if (input) queue.press(input);
+  });
+
   return queue.nextInput;
 }
 
@@ -240,6 +254,13 @@ async function titleScreen({ lab, lines, reactions, potionIds, spoken, describe,
       resolve();
     };
     window.addEventListener('keydown', onKey);
+    // A click on the title's « Espace » is the space bar.
+    const onClick = (event) => {
+      if (settingsOpen() || !(event.target instanceof Element) || !event.target.closest('.title-key')) return;
+      document.removeEventListener('click', onClick);
+      onKey(new KeyboardEvent('keydown', { key: ' ', code: 'Space' }));
+    };
+    document.addEventListener('click', onClick);
   });
   const until = (promise) => Promise.race([pressed, promise]);
   const wait = (ms) => until(sleep(ms));

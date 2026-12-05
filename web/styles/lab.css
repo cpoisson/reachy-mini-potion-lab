@@ -28,7 +28,6 @@ html, body {
   background: #160c1f;
   color: #fff;
   font-family: var(--font-ui);
-  cursor: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1067,3 +1066,10 @@ html, body {
 .settings-btn { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); }
 .settings-btn--ok { background: linear-gradient(#ffe680, #ffc93c); border-color: #b98a12; box-shadow: 0 calc(var(--u) * 0.6) 0 #b98a12; }
 .settings-btn--forget { font-size: calc(var(--u) * 2.5); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); }
+
+/* ---- mouse: everything a key does can be clicked ---------------------------------- */
+.bottle, .flask-slot, .menu-card, .title-key { cursor: pointer; }
+.hud-prompt, .title-key { pointer-events: auto; }
+.hud-prompt { cursor: pointer; }
+.menu-card:hover { filter: brightness(1.15); }
+.bottle:hover .bottle-glow { opacity: 1; }
