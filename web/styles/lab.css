@@ -466,6 +466,21 @@ html, body {
   font-size: calc(var(--u) * 5);
 }
 
+/* A first name instead of a number: a pill as wide as the name. */
+.hud-turn--name {
+  padding: calc(var(--u) * 0.8);
+  max-width: calc(var(--u) * 60);
+}
+.hud-turn--name b {
+  width: auto;
+  height: auto;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 2.6);
+  border-radius: calc(var(--u) * 4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .hud-grimoire {
   position: absolute;
   right: calc(var(--u) * 5);

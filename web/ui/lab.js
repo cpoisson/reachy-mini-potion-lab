@@ -528,6 +528,7 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [] } =
     const label = typeof name === "string" && name.trim() ? name.trim() : String(v);
     const word = els.turn.querySelector(".hud-turn-word");
     if (word) word.hidden = label !== String(v);
+    els.turn.classList.toggle("hud-turn--name", label !== String(v));
     const changed = b.textContent !== label || els.turn.hidden;
     b.textContent = label;
     els.turn.hidden = false;
