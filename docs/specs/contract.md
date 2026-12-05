@@ -18,17 +18,18 @@ dans le rapport final plutôt que de la changer seul.
 Un jeu pour enfants de 4 à 10 ans, en groupe, sur un grand écran large (16:9 ou
 plus), sans souris. Reachy Mini, le robot posé à côté de l'écran, joue un savant
 fou, le Docteur Zinzibus : il parle, demande des potions, réagit. Les enfants choisissent les potions
-au clavier. Tout le texte et toutes les voix sont en français.
+au clavier. Tout le texte et toutes les voix viennent d'un paquet de langue (`content/<langue>/`, voir
+[traduction.md](traduction.md)) ; le français est le paquet `content/fr`.
 
-Touches (clavier AZERTY, lettres seulement) :
+Touches (lettres seulement ; celles des potions viennent du paquet de langue, ici le français) :
 
 | Touche | Effet |
 |---|---|
-| `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve |
+| `b` `j` `v` `r` `o` `m` | verser la potion bleue, jaune, verte, rouge, orange, mauve (initiale de la couleur, `key` dans `potions.json` du paquet) |
 | Espace | secouer la fiole (et quitter l'écran d'accueil) |
 | `1` `2` `3` `4` `5` | choisir un mode dans le menu (`5`, Invention, seulement avec la voix du Docteur) |
 | Échap | retour au menu ; sur le menu, retour à l'écran d'accueil |
-| `j` sur l'écran d'accueil | ouvre le panneau des joueurs |
+| `j` sur l'écran d'accueil | ouvre le panneau des joueurs (`screen.playersKey` du paquet ; les potions n'y font rien, elle peut donc être celle d'une potion) |
 | `p` maintenue | ouvre le micro du Docteur |
 
 ## Pile technique
@@ -42,12 +43,14 @@ Touches (clavier AZERTY, lettres seulement) :
 ## Arborescence et propriétaires
 
 ```
-content/potions.json      orchestrateur (figé)
+content/potions.json      orchestrateur (figé) : id et couleur des potions, mélanges
 content/emotions.json     orchestrateur (figé) : mouvements valides du robot
 content/settings.json     orchestrateur (figé) : { players: 5 }
-content/reactions.json    route D
-content/recipes.json      route D
-content/lines.json        route D
+content/reactions.json    route D : effet, émotion, combo de chaque réaction
+content/recipes.json      route D : niveau, étapes, potion interdite, réaction de chaque recette
+content/lines.json        route D : l'émotion de chaque catégorie de répliques
+content/fr/               paquet de langue français : tous les textes (voir traduction.md)
+content/<langue>/         un paquet par langue, mêmes fichiers
 server/                   route A
 web/robot-client.js       route A
 web/index.html            route B
@@ -57,10 +60,20 @@ web/demo.html             route B
 web/engine/               route C
 test/engine/              route C
 web/main.js               orchestrateur (assemblage)
+web/content.js            orchestrateur : charge les données et le paquet de langue
 web/title.js              orchestrateur (expériences de l'écran d'accueil)
 ```
 
-Le serveur sert `web/` à la racine (`/`), et `content/` sous `/content/`.
+Le serveur sert `web/` à la racine (`/`), et `content/` sous `/content/`. La page charge les données
+de `content/*.json` et les complète par le paquet de sa langue (`web/content.js`, `mergeContent`) :
+le moteur reçoit le même `content` qu'avant, plus `numbers` et `modes`.
+
+**Langue.** Le serveur joue la langue `GAME_LANG` (`fr` par défaut), parmi les dossiers de `content/`
+qui ont un `pack.json`. La page peut en demander une autre avec `?lang=xx` dans l'adresse, gardée
+ensuite dans le navigateur (`localStorage`, clé `savant-fou:lang`), ou depuis le panneau des joueurs
+quand il y a plusieurs langues. Elle l'annonce au serveur (`POST /api/lang`), qui change pour tout le
+jeu : situations du Docteur, personnalité réappliquée, voix du Mac (`macVoice` du paquet, sauf
+`TTS_VOICE`).
 
 ## Route A : serveur et pont robot
 
@@ -71,7 +84,8 @@ API HTTP du serveur local (JSON) :
 
 | Appel | Corps | Réponse |
 |---|---|---|
-| `GET /api/config` | | `{ robot: "live" \| "mock" }` |
+| `GET /api/config` | | `{ robot: "live" \| "mock", voice, lang, langs }` : langue en cours, langues trouvées |
+| `POST /api/lang` | `{ lang }` | `{ lang }` ; 400 si `content/<lang>/pack.json` n'existe pas |
 | `POST /api/say` | `{ text }` | `{ durationMs, audioUrl, robot: "live" \| "mock" }` |
 | `POST /api/emote` | `{ move }` | `{ ok }` |
 | `POST /api/stop` | | `{ ok }` : coupe la parole et le mouvement en cours |
@@ -124,7 +138,7 @@ export async function prewarm(texts)
 
 | Lancement | Voix | Micro |
 |---|---|---|
-| `npm start` | **Le Docteur** : l'application de conversation de Pollen tourne sur le robot avec la personnalité `docteur_zinzibus_labo` (`docteur/instructions.txt`). Le jeu ne lui donne pas un texte à lire : il lui dit ce qui vient de se passer (`conversation.say` sur `ws://<robot>:7860/rpc`) et il répond avec ses mots. | Coupé pendant le jeu ; ouvert tant que la touche `p` est maintenue. |
+| `npm start` | **Le Docteur** : l'application de conversation de Pollen tourne sur le robot avec la personnalité `docteur_zinzibus_labo` (`content/<langue>/instructions.txt`) ; le serveur règle aussi la langue de l'application (`language.set`, au mieux : sans ces méthodes, rien ne change). Le jeu ne lui donne pas un texte à lire : il lui dit ce qui vient de se passer (`conversation.say` sur `ws://<robot>:7860/rpc`) et il répond avec ses mots. | Coupé pendant le jeu ; ouvert tant que la touche `p` est maintenue. |
 | `npm run start:tts` | Phrases synthétisées par le Mac, jouées par le haut-parleur du robot (aucune application sur le robot). | Jamais ouvert. |
 | `npm run start:mock` | Les mêmes phrases, jouées par la page. Aucun appel au robot. | Jamais ouvert. |
 
@@ -133,6 +147,8 @@ Avec le Docteur :
 - `POST /api/say` accepte en plus `category` (catégorie de `lines.json`, `intro` pour une recette,
   `reaction` pour une réaction) et `detail` ; la page les retrouve à partir du texte. La réponse
   arrive quand il a fini de parler, avec `durationMs: 0` et `transcript` (ce qu'il a dit).
+- Ce qu'on lui dit vient du paquet de langue (`docteur.json` : situations, « À annoncer », « Idée », messages de
+  geste et de tête) ; le marqueur `[LABO]` reste le même dans toutes les langues.
 - Les lignes d'information (recette, tour, touches, les deux couleurs du doute en Piège) lui sont données « à annoncer » ; les autres
   sont une « idée » de réplique. Les noms de couleur du mode Mémoire ne sont pas dits.
 - `POST /api/look` `{ where }` (`screen`, `away`, `front`) lui fait tourner la tête par son outil
@@ -140,7 +156,7 @@ Avec le Docteur :
   fiole est secouée (vers l'écran, une fois sur quatre à l'opposé), à une explosion (à l'opposé),
   puis de face après sa réplique ; de même pendant les expériences de l'écran d'accueil. `SCREEN_SIDE` (`left` par défaut, `right`) dit de quel côté du
   robot se trouve l'écran.
-- `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond `{ robot, voice }`.
+- `POST /api/mic` `{ on }` ouvre ou coupe son micro. `GET /api/config` répond aussi `voice`.
 - `POST /api/listen` `{ timeoutMs }` écoute la réponse d'un enfant (jeu Invention) : le micro s'ouvre,
   se referme dès que l'enfant a fini de parler (pour que personne ne coupe la réponse), et la requête
   répond `{ heard }` quand le Docteur a fini de lui répondre ; `heard: false` si personne n'a parlé
@@ -159,8 +175,10 @@ Avec le Docteur :
 `web/ui/lab.js` :
 
 ```js
-export function createLab(rootEl, { potions, mixes, reactions }) // → lab
+export function createLab(rootEl, { potions, mixes, reactions, texts }) // → lab
 ```
+
+`texts` : les textes d'écran du paquet de langue (`screen` de `pack.json`).
 
 | Méthode | Rôle |
 |---|---|
@@ -202,7 +220,9 @@ tout déclencher au clavier, sans serveur d'API ni moteur de jeu.
 export async function runGame(io, content)   // ne résout qu'à io.signal abort
 ```
 
-`content` = `{ potions, mixes, reactions, recipes, lines, settings }` (les fichiers JSON).
+`content` = `{ potions, mixes, reactions, recipes, lines, settings, numbers, modes }` : les fichiers
+JSON de `content/` complétés par le paquet de langue (`numbers` : les nombres en lettres, `modes` :
+nom et accroche de chaque jeu du menu).
 
 Le moteur est une suite de fonctions `async` qui ne connaît ni le DOM ni le
 réseau. Tout passe par `io` :
@@ -280,7 +300,8 @@ vidée (`lab.reset()`) et le moteur démarre au menu, sans la réplique `welcome
 (`settings.skipWelcome`). Les autres touches ne font rien sur l'écran d'accueil.
 
 **Joueurs.** Sur l'écran d'accueil, la touche `j` ouvre un panneau (`web/players.js`) : nombre de
-joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »). La liste est gardée
+joueurs (1 à 12) et un nom ou un pseudo pour chacun, ou rien (« Assistant 3 »), et la langue quand
+le serveur en a plusieurs. La liste est gardée
 dans le navigateur (`localStorage`, clé `savant-fou:players`), jamais envoyée au serveur ni à GitHub ;
 elle passe avant le fichier local de prénoms. À la validation la page redémarre sur l'écran d'accueil.
 
@@ -314,7 +335,11 @@ une animation sont ignorées, pas mises en file.
 
 ## Route D : le contenu
 
-`content/reactions.json` :
+Chaque fichier existe deux fois, sous le même nom : les données dans `content/`, les textes dans le
+paquet de langue `content/<langue>/`, rangés par `id`. La page les fusionne. Ci-dessous, la forme
+fusionnée ; le guide des traducteurs ([traduction.md](traduction.md)) donne celle des paquets.
+
+`content/reactions.json` (avec `name` et `lines` de `content/fr/reactions.json`) :
 
 ```json
 { "reactions": [
@@ -334,7 +359,7 @@ une animation sont ignorées, pas mises en file.
   joué en mode Libre quand aucun combo ne correspond. Elle ne compte pas dans
   le grimoire et aucune recette ne la désigne.
 
-`content/recipes.json` :
+`content/recipes.json` (avec `intro` de `content/fr/recipes.json`) :
 
 ```json
 { "recipes": [
@@ -361,7 +386,7 @@ chacune. Le moteur en tire une au hasard. Catégories attendues :
 
 Catégorie `turn` en plus : appelle l'assistant suivant, avec `{numero}`
 (« Assistant numéro {numero}, à toi ! »). Le moteur remplace `{numero}` et
-`{record}` par le nombre écrit en lettres (« trois »).
+`{record}` par le nombre écrit en lettres (« trois »), pris dans `numbers` du paquet de langue.
 
 Catégories `piege_doubt` et `piege_relief` en plus, pour le mode Piège : le doute
 sur la dernière potion, avec `{premiere}` et `{seconde}` remplacés par le nom dit
@@ -374,7 +399,8 @@ Catégories de l'écran d'accueil, lues par `web/main.js` et pas par le moteur :
 présente, raconte une bêtise) et `title_experiment` (son commentaire de mauvaise foi après une
 expérience ratée ou non, au moins huit variantes).
 
-Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["..."] }`.
+Chaque catégorie a la forme `{ "emotion": "cheerful1" | null, "variants": ["..."] }` : l'émotion dans
+`content/lines.json`, les variantes dans `content/<langue>/lines.json` (`{ "welcome": ["..."] }`).
 
 ## Ton de Reachy
 
@@ -388,11 +414,13 @@ drôle, pas dangereuse.
 
 ## Texte à l'écran
 
-L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication) :
+L'écran ne montre que ceci, rien d'autre (pas de phrase d'explication). Tous ces textes viennent du
+paquet de langue (`screen` et `modes` de `pack.json`, `label` des potions, `name` des réactions) ;
+voici le français :
 
 - le titre « Le labo du Docteur Zinzibus » (écran d'accueil et menu) ;
 - « Espace » sur l'écran d'accueil, et « J joueurs » en bas à droite ;
-- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur. », « Annuler (Échap) », « Valider (Entrée) » ;
+- dans le panneau des joueurs : « Les joueurs », « Combien de joueurs ? », « − », « + », « Assistant 1 » dans les cases vides, « Un nom ou un pseudo par joueur, ou rien. Ils restent sur cet ordinateur. », « Langue » et les codes des langues (« FR », « EN ») s'il y en a plusieurs, « Annuler (Échap) », « Valider (Entrée) » ;
 - dans le menu, pour chaque mode : sa touche, son nom, une ligne d'accroche
   (« Recette », « Piège », « Mémoire », « Libre ») ;
 - sur chaque potion : sa lettre en grand et son nom de couleur ;

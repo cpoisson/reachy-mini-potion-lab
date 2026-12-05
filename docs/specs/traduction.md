@@ -1,0 +1,88 @@
+---
+type: Specification
+title: Traduire le jeu
+description: "Guide des traducteurs : un dossier par langue dans content/, les fichiers à copier depuis content/fr, ce qui ne doit pas changer, le ton du Docteur, le choix des touches et la vérification."
+tags: [traduction, langue, contenu, docteur-zinzibus]
+spec_status: draft
+generated: { by: claude/opus-5.5, at: 2026-12-05T18:00:00Z }
+---
+
+# Traduire le jeu
+
+Une langue, c'est un dossier `content/<code>/`, avec le code à deux lettres de la langue (`en`,
+`es`, `de`, `pt`). On n'écrit pas de code : on copie les fichiers de `content/fr/` et on traduit les
+textes. Les données du jeu (étapes des recettes, combos, effets, émotions, couleurs, niveaux) sont
+dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
+
+## Les fichiers
+
+| Fichier | Ce qu'il contient |
+|---|---|
+| `pack.json` | nom de la langue, voix du Mac (`macVoice`), textes à l'écran (`screen`), nom et accroche des jeux du menu (`modes`), nombres en lettres (`numbers`, de zéro à vingt au moins) |
+| `potions.json` | pour chaque couleur : la touche (`key`), le nom sur la bouteille (`label`), le nom dit (`spoken`), et au besoin `stem` |
+| `reactions.json` | pour chaque réaction : son nom à l'écran (`name`) et trois répliques (`lines`) |
+| `recipes.json` | pour chaque recette : la réplique qui la dicte (`intro`) |
+| `lines.json` | les répliques du Docteur, par catégorie, plusieurs variantes chacune |
+| `docteur.json` | ce que le jeu dit à la voix du Docteur : la situation de chaque catégorie, « À annoncer », « Idée », les messages de geste et de tête, les précisions envoyées par la page (`page`) |
+| `instructions.txt` | la personnalité du Docteur, donnée à l'application de conversation |
+| `greeting.txt` | sa première phrase |
+
+## Ce qui ne change pas
+
+- Les clés JSON et les `id` (`bleu`, `arc_en_ciel`, `r01`, `turn`...) : seuls les textes se traduisent.
+- Les placeholders entre accolades : `{numero}`, `{record}`, `{premiere}`, `{seconde}` dans les
+  répliques, `{texte}`, `{prenom}`, `{potions}`... dans `docteur.json`. Les mêmes que le français, à
+  la place qui convient dans la phrase.
+- Le marqueur `[LABO]` dans `instructions.txt`, tel quel.
+- Les instructions doivent citer « À annoncer » et « Idée » avec les mots choisis dans `docteur.json`
+  (`announce`, `idea`), et le mot « Silence » des messages de geste.
+- `numberedRule` est le début exact de la ligne des instructions qui parle des assistants numérotés :
+  quand les prénoms des enfants sont connus, cette ligne est remplacée par `namesRule`.
+- `page.assistantNumber` est le début des répliques `libre_invite` (« Assistant numéro ») : il est
+  remplacé par le prénom de l'enfant.
+
+## Le ton
+
+Le Docteur Zinzibus est un savant fou placide, pince-sans-rire, de mauvaise foi mais jamais méchant
+(voir [personnalite.md](personnalite.md)). Des phrases courtes pour des enfants de six ans :
+
+- au plus 14 mots par réplique ;
+- pas de chiffres (écrire les nombres en lettres), pas d'abréviations, pas de parenthèses, pas de
+  points de suspension, pas d'émojis, pas de mots en capitales ;
+- pas de question : il n'entend pas la réponse. Seules exceptions : `invent_ask` (qui doit finir par
+  une question) et `piege_doubt` ;
+- les intros de recettes nomment les potions dans l'ordre des étapes ; une recette piège (`p01` à
+  `p06`) ne nomme ni la dernière étape ni la potion interdite.
+
+## Les touches
+
+La touche d'une potion est l'initiale de sa couleur dans la langue (en français `b j v r o m`). Elle
+doit être une lettre minuscule, différente pour chaque potion, et une lettre du nom sur la bouteille.
+Elle ne peut pas être `p` (maintenue, elle ouvre le micro du Docteur) ; Espace, Entrée, Échap et les
+chiffres du menu ne sont pas des lettres. Si deux couleurs ont la même initiale (`azul`, `amarillo`),
+prenez une autre lettre du nom pour l'une d'elles.
+
+`screen.playersKey` est la touche du panneau des joueurs sur l'écran d'accueil (`j` comme
+« joueurs »). Les potions n'y font rien : elle peut être celle d'une potion, mais jamais `p`.
+
+Si le nom d'une couleur change de forme dans les phrases (`amarillo`, « la amarilla »), donnez sa
+partie commune dans `stem` (`"stem": "amarill"`) : la vérification s'en sert pour retrouver les
+couleurs dans les intros.
+
+## Vérifier et essayer
+
+```
+node scripts/check-content.mjs        # toutes les langues
+node scripts/check-content.mjs en     # une seule
+```
+
+La vérification liste chaque fichier manquant, chaque texte manquant ou en trop, et chaque règle non
+respectée. Puis, pour entendre le jeu avec la voix du Mac :
+
+```
+GAME_LANG=en npm run start:tts
+```
+
+ou, sur un serveur déjà lancé, `http://localhost:4321/?lang=en` (la langue reste choisie dans ce
+navigateur ; elle se change aussi dans le panneau des joueurs). Choisissez une voix du Mac de la
+langue dans `macVoice` (`say -v '?'` en donne la liste).

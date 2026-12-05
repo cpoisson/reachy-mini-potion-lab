@@ -10,3 +10,4 @@ Le labo du Professeur Reachy : jeu de potions pour enfants, sur grand écran, an
 
 * [Contrat commun](specs/contract.md) - Interfaces entre serveur et pont robot, labo à l'écran, moteur de jeu et contenu.
 * [Personnalité du Docteur Zinzibus](specs/personnalite.md) - Savant fou placide et pince-sans-rire, sa façon de parler et de s'adresser à cinq enfants qu'il n'entend pas.
+* [Traduire le jeu](specs/traduction.md) - Paquet de langue : fichiers à copier depuis `content/fr`, ce qui ne change pas, comment vérifier.
