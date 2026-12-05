@@ -89,13 +89,13 @@ jeu : situations du Docteur, personnalité réappliquée, voix du Mac (`macVoice
 
 Le même jeu (`web/` et `content/`) tourne de deux façons. La page choisit au chargement, à un seul
 endroit (`web/robot-mode.js`) : si `GET /api/config` répond, c'est le serveur Node ; sinon elle ouvre
-`ws://<même hôte>/rpc` et demande `game.config` ; si la réponse dit `app: "zinzibus"`, elle pilote le
+`ws://<même hôte>/rpc` et demande `game.config` ; si la réponse dit `app: "potion_lab"`, elle pilote le
 robot elle-même (`web/robot-rpc.js`) ; sinon elle reste sur `/api` (sans robot). Avec le serveur Node,
 aucune WebSocket n'est ouverte et rien ne change.
 
 | | Avec le serveur Node | Dans l'application Reachy Mini |
 |---|---|---|
-| Lancement | `npm start` sur le Mac, page sur `http://localhost:4321` | l'application `reachy_mini_zinzibus` (une copie de l'application de conversation de Pollen) tourne sur le robot et sert la page sur `http://reachy-mini.local:7860/` |
+| Lancement | `npm start` sur le Mac, page sur `http://localhost:4321` | l'application `reachy_mini_potion_lab` (une copie de l'application de conversation de Pollen) tourne sur le robot et sert la page sur `http://reachy-mini.local:7860/` |
 | La page parle à | le serveur (`/api/*`, route A ci-dessous), qui parle à l'application de conversation sur `ws://<robot>:7860/rpc` | l'application, directement, sur `/rpc` (même origine) ; tous les `/api/*` répondent 404 |
 | Gestes et tête | messages silencieux au modèle, qui appelle ses outils | `game.emote` et `game.look` : le robot bouge tout de suite, sans tour du modèle |
 | Personnalité | `personalities.save` et `personalities.apply`, prénoms de `local/enfants.txt` | `game.persona`, gardée en mémoire par l'application, noms des réglages |

@@ -4,12 +4,12 @@
 export function fakeApp({ handlers = {}, reachable = true } = {}) {
   const app = { sockets: [], calls: [], reachable };
   const defaults = {
-    "game.config": () => ({ app: "zinzibus", version: "0.1.0", languages: ["fr", "en", "es", "de", "pt"], language: "fr", persona: "profile" }),
+    "game.config": () => ({ app: "potion_lab", version: "0.1.0", languages: ["fr", "en", "es", "de", "pt"], language: "fr", persona: "profile" }),
     "conversation.status": () => ({ backend_connected: true }),
     "conversation.mic": (p) => ({ muted: Boolean(p.muted) }),
     "conversation.say": () => ({ ok: true }),
     "conversation.interrupt": () => ({ ok: true }),
-    "game.persona": () => ({ app: "zinzibus", persona: "custom", message: "Instructions updated." }),
+    "game.persona": () => ({ app: "potion_lab", persona: "custom", message: "Instructions updated." }),
     "language.set": (p) => ({ language: p.language, message: "Saved. Reconnecting the conversation to apply it." }),
     "game.emote": (p) => ({ ok: true, move: p.move }),
     "game.look": (p) => ({ ok: true, where: p.where }),
