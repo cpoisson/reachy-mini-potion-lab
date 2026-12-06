@@ -317,7 +317,30 @@ export function createLab(rootEl, { potions = [], mixes = {}, reactions = [], te
       const lift = 9 * G.u;
       const side = 3 * G.u * dir;
       const tilt = 58 * dir;
+      fx.sfx.cork();
       fx.sfx.pour();
+      // The cork pops off (0-150 ms, the bottle has barely started to tilt), stays hidden
+      // while the bottle pours and drops back on the neck as it comes upright
+      // (1335-1440 ms; the bottle is level at 1500). Units are the bottle svg's.
+      // Reduced motion: it only disappears and reappears.
+      const cork = b.el.querySelector(".bottle-cork");
+      const still = { transform: "none" };
+      const away = (x, y, r, opacity) => ({ transform: `translate(${x}px, ${y}px) rotate(${r}deg)`, opacity });
+      fx.animate(cork, reduceMotion()
+        ? [
+          { opacity: 1, offset: 0 }, { opacity: 0, offset: 0.1 },
+          { opacity: 0, offset: 0.89 }, { opacity: 1, offset: 0.96 }, { opacity: 1, offset: 1 },
+        ]
+        : [
+          { ...still, opacity: 1, offset: 0 },
+          { ...away(-5 * dir, -28, -22 * dir, 1), offset: 0.1, easing: "ease-in" },
+          { ...away(-10 * dir, -14, -48 * dir, 0), offset: 0.2 },
+          { ...away(-10 * dir, -14, -48 * dir, 0), offset: 0.88 },
+          { ...away(0, -22, 8 * dir, 1), offset: 0.89, easing: "ease-in" },
+          { ...still, opacity: 1, offset: 0.96 },
+          { ...away(0, -3, 0, 1), offset: 0.975 },
+          { ...still, opacity: 1, offset: 1 },
+        ], { duration: 1500 });
       fx.animate(b.move, [
         { transform: "none" },
         { transform: `translate(${side}px, ${-lift}px) rotate(${tilt}deg)`, offset: 0.26 },
