@@ -1,5 +1,7 @@
 # Doctor Zinzibus's Potion Lab
 
+![Six potion bottles on the lab bench: blue, yellow, green, red, orange and violet](docs/img/potions.png)
+
 My spouse asked me to build something with our Reachy Mini for our kid's birthday party. This is what came out:
 a potion game. The lab is on a large screen, the robot is Doctor Zinzibus, a deadpan mad scientist with no
 hands, and the children pour his potions for him while he talks, gestures and reacts. Some potions explode.
@@ -30,6 +32,8 @@ this game, served from the robot by a fork of Pollen Robotics' conversation app.
 | `3` | Memory | He shows a sequence of potions; the child repeats it. It gets longer. |
 | `4` | Free | The child mixes anything. New mixtures go into the spellbook. |
 | `5` | Invention | The child says two ingredients out loud; the Doctor invents the potion. |
+
+![The lab on screen during the Free game: the bottles, the flask and the spellbook](docs/img/lab.png)
 
 One child plays each round, and can say a colour, press its key or click its bottle. The game speaks English,
 French, Spanish, German and Portuguese.
