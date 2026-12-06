@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+* **AGENTS.md pour un dépôt public** : le bloc fish-os ne renvoie plus à un dépôt privé, ne demande plus de fil d'activité ni de labels d'état, et la signature ne porte plus le nom de la machine ; les trois phases sont terminées (#102).
 * **Bouchon** : quand une bouteille est versée, le bouchon saute avant l'inclinaison (petit « pop ») et se remet sur le goulot quand la bouteille revient droite ; sans mouvement, il disparaît et réapparaît (#94).
 * **Nom** : le dépôt s'appelle `reachy-mini-potion-lab`, comme l'application publiée (#91).
 * **Phases** : le projet déclare Build, Deployment et Publication dans `AGENTS.md` ; la phase en cours est Publication (#89).
