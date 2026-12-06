@@ -2,19 +2,14 @@
 
 ![Six potion bottles on the lab bench: blue, yellow, green, red, orange and violet](docs/img/potions.png)
 
-My spouse asked me to build something with our Reachy Mini for our kid's birthday party. This is what came out:
-a potion game. The lab is on a large screen, the robot is Doctor Zinzibus, a deadpan mad scientist with no
-hands, and the children pour his potions for him while he talks, gestures and reacts. Some potions explode.
+Reachy Mini is Doctor Zinzibus, a deadpan mad scientist. He has no hands, so children aged 4 to 10 pour
+his potions on a large screen next to him while he talks, gestures and reacts. Some potions explode.
 Geniuses such as Doctor Zinzibus are not surprised by such trifles.
 
 [![The video: Doctor Zinzibus at work](https://img.youtube.com/vi/yIjAJywIx8U/maxresdefault.jpg)](https://www.youtube.com/watch?v=yIjAJywIx8U)
 
-I knew two things going in. Kids are hard on a robot that listens, so the first version had no voice input at
-all: he talked, they pressed keys. And kids love to interrupt, so now that voice play exists, the microphone
-opens only once he has finished giving his instructions.
-
-What I learned is that a screen, a voice, a keyboard and a mouse around one robot leave a lot to explore. If
-you use it, take it as a lab for experiments.
+The game is free and speaks English, French, Spanish, German and Portuguese. If you like to tinker, it is also
+a lab for experiments with a screen, a voice, a keyboard and a mouse around one robot.
 
 ## Play it on your robot
 
@@ -35,8 +30,7 @@ this game, served from the robot by a fork of Pollen Robotics' conversation app.
 
 ![The lab on screen during the Free game: the bottles, the flask and the spellbook](docs/img/lab.png)
 
-One child plays each round, and can say a colour, press its key or click its bottle. The game speaks English,
-French, Spanish, German and Portuguese.
+One child plays each round, and can say a colour, press its key or click its bottle.
 
 ## Run it from this repository
 
