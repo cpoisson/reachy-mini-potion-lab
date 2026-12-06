@@ -1,4 +1,4 @@
-# reachy-savant-fou
+# reachy-mini-potion-lab
 
 Le labo du Docteur Zinzibus : un jeu de potions pour enfants sur grand écran,
 animé par le robot Reachy Mini. Node sans dépendance, page web en modules ES.

@@ -2,7 +2,7 @@
 okf_version: "0.2"
 ---
 
-# reachy-savant-fou
+# reachy-mini-potion-lab
 
 Le labo du Professeur Reachy : jeu de potions pour enfants, sur grand écran, animé par Reachy Mini.
 
