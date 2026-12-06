@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+* **Phases** : le projet déclare Build, Deployment et Publication dans `AGENTS.md` ; la phase en cours est Publication (#89).
 * **Second audit avant publication** : personne ne joue pendant deux rappels de suite, au clavier comme à la voix : le Docteur le dit (`back_to_title`) et le jeu retourne à l'écran d'accueil, micro coupé ; 40 s de micro ouvert au plus après la dernière entrée ; micro coupé quand la page est cachée ; `p` 30 s au plus ; à la voix, seule la règle des questions est levée, la sécurité d'abord (`voicePlayRules`) ; `soloRule` : jamais demander le prénom ; aides des réglages et `playersNote` corrigées ; une page inactive ne répond plus à `game.action` et éteint le jeu à la voix en partant (#87).
 * **Application** : elle s'appelle désormais `reachy_mini_potion_lab` (« Doctor Zinzibus's Potion Lab ») ; la page la reconnaît à `game.config` → `app: "potion_lab"`, et l'aide « À la voix » des réglages ne dit plus que le Docteur secoue : on secoue toujours avec la grande barre (#85).
 

@@ -15,6 +15,18 @@ animé par le robot Reachy Mini. Node sans dépendance, page web en modules ES.
 - Tout ce que voient et entendent les enfants est en français. Code, commits
   et PR en anglais.
 
+## Phases
+
+Dans l'ordre ; la phase en cours est **Publication**.
+
+1. **Build** (terminée) : le jeu marche chez son propriétaire, avec le robot et le serveur du
+   MacBook.
+2. **Deployment** (terminée) : le jeu tourne sur le robot comme application Reachy Mini
+   (`reachy_mini_potion_lab`), installée depuis Hugging Face, sans le MacBook.
+3. **Publication** (en cours) : l'application est publique sur Hugging Face ; restent l'essai du
+   propriétaire, la demande à la sélection officielle de Pollen, la vidéo et la relecture des
+   traductions.
+
 <!-- fish-os v1 -->
 ## fish-os
 
