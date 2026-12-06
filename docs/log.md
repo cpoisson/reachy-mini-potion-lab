@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+* **Bouchon** : quand une bouteille est versée, le bouchon saute avant l'inclinaison (petit « pop ») et se remet sur le goulot quand la bouteille revient droite ; sans mouvement, il disparaît et réapparaît (#94).
 * **Nom** : le dépôt s'appelle `reachy-mini-potion-lab`, comme l'application publiée (#91).
 * **Phases** : le projet déclare Build, Deployment et Publication dans `AGENTS.md` ; la phase en cours est Publication (#89).
 * **Second audit avant publication** : personne ne joue pendant deux rappels de suite, au clavier comme à la voix : le Docteur le dit (`back_to_title`) et le jeu retourne à l'écran d'accueil, micro coupé ; 40 s de micro ouvert au plus après la dernière entrée ; micro coupé quand la page est cachée ; `p` 30 s au plus ; à la voix, seule la règle des questions est levée, la sécurité d'abord (`voicePlayRules`) ; `soloRule` : jamais demander le prénom ; aides des réglages et `playersNote` corrigées ; une page inactive ne répond plus à `game.action` et éteint le jeu à la voix en partant (#87).

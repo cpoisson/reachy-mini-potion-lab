@@ -56,8 +56,10 @@ function bottleSvg(p, i, id) {
     <path d="${shape.glass}" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="5"/>
     <path d="${shape.shine}" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="8" stroke-linecap="round"/>
     <rect x="70" y="48" width="60" height="14" rx="7" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
-    <path d="M79 52 L76 20 Q100 10 124 20 L121 52 Z" fill="#b57c46" stroke="#6e4422" stroke-width="3"/>
-    <circle cx="92" cy="30" r="3" fill="#7a4d26"/><circle cx="108" cy="40" r="2.5" fill="#7a4d26"/>
+    <g class="bottle-cork">
+      <path d="M79 52 L76 20 Q100 10 124 20 L121 52 Z" fill="#b57c46" stroke="#6e4422" stroke-width="3"/>
+      <circle cx="92" cy="30" r="3" fill="#7a4d26"/><circle cx="108" cy="40" r="2.5" fill="#7a4d26"/>
+    </g>
     <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="14" fill="#f6e8c3" stroke="#b98d4a" stroke-width="4"/>
     <rect x="${lx + 6}" y="${ly + 6}" width="${lw - 12}" height="${lh - 12}" rx="10" fill="none" stroke="${c}" stroke-width="3" opacity="0.7"/>
     <text class="bottle-letter" x="100" y="${ly + 94}" text-anchor="middle">${esc(p.key.toUpperCase())}</text>

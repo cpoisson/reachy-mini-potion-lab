@@ -107,6 +107,10 @@ export const sfx = {
     for (let i = 0; i < 4; i++) tone(300 + i * 80, 0.09, { at: 0.35 + i * 0.1, to: 520 + i * 90, gain: 0.22 });
     noise(0.55, { at: 0.38, type: "bandpass", freq: 1800, q: 2, gain: 0.06 });
   },
+  cork() {
+    tone(520, 0.07, { to: 180, gain: 0.12 });
+    noise(0.05, { type: "bandpass", freq: 1600, q: 2, gain: 0.05 });
+  },
   splash() {
     tone(900, 0.12, { to: 380, gain: 0.16 });
     noise(0.14, { type: "highpass", freq: 3000, gain: 0.05 });
