@@ -2,9 +2,11 @@
 
 ![Six potion bottles on the lab bench: blue, yellow, green, red, orange and violet](docs/img/potions.png)
 
-Reachy Mini is Doctor Zinzibus, a deadpan mad scientist. He has no hands, so children aged 4 to 10 pour
+Reachy Mini is Doctor Zinzibus, a deadpan mad scientist.
+
+He has no hands, so children aged 4 to 10 pour
+
 his potions on a large screen next to him while he talks, gestures and reacts. Some potions explode.
-Geniuses such as Doctor Zinzibus are not surprised by such trifles.
 
 [![The video: Doctor Zinzibus at work](https://img.youtube.com/vi/yIjAJywIx8U/maxresdefault.jpg)](https://www.youtube.com/watch?v=yIjAJywIx8U)
 
