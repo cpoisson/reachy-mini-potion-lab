@@ -4,14 +4,13 @@
 
 Reachy Mini is Doctor Zinzibus, a deadpan mad scientist.
 
-He has no hands, so children aged 4 to 10 pour
+He has no hands, so children aged 4 to 10 pour his potions on a large screen next to him while he talks, gestures and reacts.
 
-his potions on a large screen next to him while he talks, gestures and reacts. Some potions explode.
+Some potions might explode...
 
 [![The video: Doctor Zinzibus at work](https://img.youtube.com/vi/yIjAJywIx8U/maxresdefault.jpg)](https://www.youtube.com/watch?v=yIjAJywIx8U)
 
-The game is free and speaks English, French, Spanish, German and Portuguese. If you like to tinker, it is also
-a lab for experiments with a screen, a voice, a keyboard and a mouse around one robot.
+The game is a lab for experiments with a screen, a voice, a keyboard and a mouse around one robot.
 
 ## Play it on your robot
 
