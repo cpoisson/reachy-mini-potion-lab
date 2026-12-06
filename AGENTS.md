@@ -1,29 +1,28 @@
 # reachy-mini-potion-lab
 
-Le labo du Docteur Zinzibus : un jeu de potions pour enfants sur grand écran,
-animé par le robot Reachy Mini. Node sans dépendance, page web en modules ES.
+Doctor Zinzibus's Potion Lab: a potion game for children on a large screen, hosted by the
+Reachy Mini robot. Node with no dependencies, web page in ES modules.
 
-- Interfaces entre les parties du code : [docs/specs/contract.md](docs/specs/contract.md).
-  Chaque partie a un propriétaire ; ne modifie que les fichiers de ton ticket.
-- Personnalité du robot : [docs/specs/personnalite.md](docs/specs/personnalite.md).
-- Lancer : `npm start` (le Docteur, par l'application de conversation du robot),
-  `npm run start:tts` (voix du Mac), `npm run start:mock` (sans robot),
-  `npm test`. Page sur `http://localhost:4321`.
-- Le robot est un vrai objet posé sur un bureau, devant des enfants : volume
-  et mouvements raisonnables, ne jamais toucher à ses réglages wifi, mises à
-  jour ou applications.
-- Tout ce que voient et entendent les enfants est en français. Code, commits
-  et PR en anglais.
+- Interfaces between the parts of the code: [docs/specs/contract.md](docs/specs/contract.md).
+  Each part has an owner; change only the files of your ticket.
+- The robot's personality: [docs/specs/personnalite.md](docs/specs/personnalite.md).
+- Run: `npm start` (the Doctor, through the robot's conversation app),
+  `npm run start:tts` (the Mac's voice), `npm run start:mock` (no robot),
+  `npm test`. Page at `http://localhost:4321`.
+- The robot is a real object on a desk, in front of children: reasonable volume and
+  movements, and never touch its wifi settings, updates or applications.
+- What children see and hear is written in each language of the game, French first.
+  Code, commits and PRs are in English.
 
 ## Phases
 
-Les trois phases sont terminées depuis le 6 décembre 2026.
+All three phases have been finished since 6 December 2026.
 
-1. **Build** : le jeu marche avec le robot et le serveur d'un ordinateur.
-2. **Deployment** : le jeu tourne sur le robot comme application Reachy Mini
-   (`reachy_mini_potion_lab`), installée depuis Hugging Face, sans ordinateur.
-3. **Publication** : le jeu, l'application et la vidéo sont publics. Reste la relecture des
-   traductions par des natifs.
+1. **Build**: the game works with the robot and a computer's server.
+2. **Deployment**: the game runs on the robot as a Reachy Mini app
+   (`reachy_mini_potion_lab`), installed from Hugging Face, with no computer.
+3. **Publication**: the game, the app and the video are public. What is left is a review of
+   the translations by native speakers.
 
 <!-- fish-os v1 public -->
 ## fish-os
