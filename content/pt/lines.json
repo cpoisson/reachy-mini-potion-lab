@@ -53,7 +53,9 @@
     "Modo armadilha. Esqueci uma poção. Vocês vão me ajudar a adivinhar.",
     "A armadilha. Uma das minhas poções faz bum. Qual, eu esqueci.",
     "Modo armadilha. Perdi uma poção. Vocês escolhem por mim.",
-    "Armadilha. Uma poção explode, a outra não. Esqueci qual. Não é culpa minha."
+    "Armadilha. Uma poção explode, a outra não. Esqueci qual. Não é culpa minha.",
+    "Modo armadilha. A última poção, eu sabia. Ontem. Vocês escolhem.",
+    "A armadilha. Não sei mais qual faz bum. Agora é trabalho de vocês."
   ],
   "mode_memoire": [
     "Modo memória. Eu mostro uma sequência, vocês repetem. Eu nem tento.",
@@ -129,7 +131,9 @@
     "Não lembro mais. É {premiere} ou {seconde}? Escolha por mim.",
     "Essa me escapou. Talvez {premiere}. Ou {seconde}. Você pode me ajudar?",
     "Hm. Era {premiere} ou {seconde}? Uma das duas faz bum. Escolha.",
-    "Minha memória derreteu. Era {premiere} ou {seconde}? Cabe a você escolher."
+    "Eu sabia agora há pouco. Não sei mais. {premiere} ou {seconde}? Escolha.",
+    "Anotei a resposta numa poção. Ela explodiu. {premiere} ou {seconde}?",
+    "Nenhuma ideia. E olha que sou um excelente cientista. {premiere} ou {seconde}?"
   ],
   "piege_relief": [
     "Ufa. Eu sabia, claro.",

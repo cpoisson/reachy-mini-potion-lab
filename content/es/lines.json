@@ -53,7 +53,9 @@
     "Modo trampa. Olvidé una poción. Ayúdenme a adivinarla.",
     "La trampa. Una de mis pociones hace bum. Cuál, ya no lo sé.",
     "Modo trampa. He perdido una poción. Elegirán por mí.",
-    "Trampa. Una poción explota, la otra no. Olvidé cuál. No es culpa mía."
+    "Trampa. Una poción explota, la otra no. Olvidé cuál. No es culpa mía.",
+    "Modo trampa. La última poción me la sabía. Ayer. Elegirán ustedes.",
+    "La trampa. Ya no sé cuál hace bum. Ahora es su trabajo."
   ],
   "mode_memoire": [
     "Modo memoria. Yo muestro una serie, ustedes la repiten. Yo ni lo intento.",
@@ -129,7 +131,9 @@
     "Ya no me acuerdo. ¿Es {premiere} o {seconde}? Elige por mí.",
     "Esa se me escapa. Quizá {premiere}. O {seconde}. ¿Me ayudas?",
     "Mm. ¿Era {premiere} o {seconde}? Una de las dos hace bum. Elige.",
-    "Mi memoria se derritió. ¿Era {premiere} o {seconde}? Te toca elegir."
+    "Lo sabía hace un momento. Ya no. ¿{premiere} o {seconde}? Elige.",
+    "Apunté la respuesta en una poción. Explotó. ¿{premiere} o {seconde}?",
+    "Ni idea. Y eso que soy un científico excelente. ¿{premiere} o {seconde}?"
   ],
   "piege_relief": [
     "Uf. Lo sabía, claro.",

@@ -53,7 +53,9 @@
     "Mode piège. J'ai oublié une potion. Vous m'aiderez à la deviner.",
     "Le piège. Une de mes potions fait boum. Laquelle, je ne sais plus.",
     "Mode piège. J'ai égaré une potion. Vous choisirez pour moi.",
-    "Piège. Une potion explose, l'autre non. J'ai oublié laquelle. Pas ma faute."
+    "Piège. Une potion explose, l'autre non. J'ai oublié laquelle. Pas ma faute.",
+    "Mode piège. La dernière potion, je la connaissais. Hier. Vous choisirez.",
+    "Le piège. Je ne sais plus laquelle fait boum. C'est votre travail, maintenant."
   ],
   "mode_memoire": [
     "Mode mémoire. Je montre une suite, vous la refaites. Moi, je n'essaie même pas.",
@@ -129,7 +131,9 @@
     "Je ne sais plus. C'est {premiere} ou {seconde} ? Choisis pour moi.",
     "Celle-là m'échappe. Peut-être {premiere}. Ou {seconde}. Tu peux m'aider ?",
     "Hm. C'était {premiere} ou {seconde} ? L'une des deux fait boum. Choisis.",
-    "Ma mémoire a fondu. C'était {premiere} ou {seconde} ? À toi de choisir."
+    "Je savais, tout à l'heure. Plus maintenant. {premiere} ou {seconde} ? Choisis.",
+    "J'avais noté la réponse sur une potion. Elle a explosé. {premiere} ou {seconde} ?",
+    "Aucune idée. Pourtant, je suis un excellent scientifique. {premiere} ou {seconde} ?"
   ],
   "piege_relief": [
     "Ouf. Je le savais, évidemment.",

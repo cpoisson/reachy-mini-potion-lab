@@ -53,7 +53,9 @@
     "Falle. Ich habe einen Trank vergessen. Ihr helft mir beim Raten.",
     "Die Falle. Einer meiner Tränke macht Bumm. Welcher, weiß ich nicht mehr.",
     "Falle. Ich habe einen Trank verlegt. Ihr wählt für mich.",
-    "Falle. Ein Trank explodiert, der andere nicht. Welcher, ist mir entfallen. Nicht meine Schuld."
+    "Falle. Ein Trank explodiert, der andere nicht. Welcher, ist mir entfallen. Nicht meine Schuld.",
+    "Falle. Den letzten Trank kannte ich. Gestern. Ihr wählt.",
+    "Die Falle. Welcher Bumm macht, weiß ich nicht mehr. Das ist jetzt eure Arbeit."
   ],
   "mode_memoire": [
     "Memory. Ich zeige eine Reihe, ihr macht sie nach. Ich versuche es gar nicht.",
@@ -129,7 +131,9 @@
     "Ich weiß nicht mehr. Ist es {premiere} oder {seconde}? Such du aus.",
     "Die ist mir entfallen. Vielleicht {premiere}. Oder {seconde}. Kannst du mir helfen?",
     "Hm. War es {premiere} oder {seconde}? Einer macht Bumm. Wähle.",
-    "Mein Gedächtnis ist geschmolzen. War es {premiere} oder {seconde}? Du entscheidest."
+    "Eben wusste ich es noch. Jetzt nicht mehr. {premiere} oder {seconde}? Wähle.",
+    "Ich hatte die Antwort auf einen Trank geschrieben. Er ist explodiert. {premiere} oder {seconde}?",
+    "Keine Ahnung. Dabei bin ich ein ausgezeichneter Wissenschaftler. {premiere} oder {seconde}?"
   ],
   "piege_relief": [
     "Uff. Ich wusste es natürlich.",
