@@ -52,7 +52,7 @@
   "mode_piege": [
     "Modo armadilha. Esqueci uma poção. Vocês vão me ajudar a adivinhar.",
     "A armadilha. Uma das minhas poções faz bum. Qual, eu esqueci.",
-    "Modo armadilha. Minha memória tem buracos. Vocês escolhem por mim.",
+    "Modo armadilha. Perdi uma poção. Vocês escolhem por mim.",
     "Armadilha. Uma poção explode, a outra não. Esqueci qual. Não é culpa minha."
   ],
   "mode_memoire": [
@@ -127,7 +127,7 @@
   "piege_doubt": [
     "Ai, ai. Era {premiere}? Ou {seconde}, talvez? Escolha por mim.",
     "Não lembro mais. É {premiere} ou {seconde}? Escolha por mim.",
-    "Branco na memória. Talvez {premiere}. Ou {seconde}. Você pode me ajudar?",
+    "Essa me escapou. Talvez {premiere}. Ou {seconde}. Você pode me ajudar?",
     "Hm. Era {premiere} ou {seconde}? Uma das duas faz bum. Escolha.",
     "Minha memória derreteu. Era {premiere} ou {seconde}? Cabe a você escolher."
   ],

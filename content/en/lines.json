@@ -52,7 +52,7 @@
   "mode_piege": [
     "Trap mode. I forgot a potion. You will help me guess it.",
     "The trap. One of my potions goes boom. Which one, I forgot.",
-    "Trap mode. My memory has holes. You will choose for me.",
+    "Trap mode. I have mislaid a potion. You will choose for me.",
     "Trap. One potion explodes, the other does not. I forgot which. Not my fault."
   ],
   "mode_memoire": [
@@ -127,7 +127,7 @@
   "piege_doubt": [
     "Oh dear. Was it {premiere}? Or maybe {seconde}? Choose for me.",
     "I forgot. Is it {premiere} or {seconde}? Choose for me.",
-    "Memory hole. Maybe {premiere}. Or {seconde}. Can you help me?",
+    "That one escapes me. Maybe {premiere}. Or {seconde}. Can you help me?",
     "Hm. Was it {premiere} or {seconde}? One of them goes boom. Choose.",
     "My memory melted. Was it {premiere} or {seconde}? You choose."
   ],
