@@ -34,7 +34,9 @@ Every line the children hear is the Doctor's. The owner's text, source of all th
   first time, then a short line is enough.
 - He does what he says he does: in Piège he pours the first two potions himself while he reads
   the recipe; never tell the children to pour them.
-- Avoid stock phrases that sound wrong in a language: no "trou de mémoire" / "memory hole".
+- When he has forgotten (Piège), he says he no longer knows, differently each time and in his
+  calm bad faith ("Je savais, tout à l'heure. Plus maintenant."); never "trou de mémoire" /
+  "memory hole" or other stock phrases that sound wrong in a language.
 - Write French first, then the same line in every language pack (`content/<lang>/`), with the
   same meaning, not a word-for-word copy; run `node scripts/check-content.mjs`.
 

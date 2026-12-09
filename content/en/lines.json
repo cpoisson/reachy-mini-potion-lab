@@ -53,7 +53,9 @@
     "Trap mode. I forgot a potion. You will help me guess it.",
     "The trap. One of my potions goes boom. Which one, I forgot.",
     "Trap mode. I have mislaid a potion. You will choose for me.",
-    "Trap. One potion explodes, the other does not. I forgot which. Not my fault."
+    "Trap. One potion explodes, the other does not. I forgot which. Not my fault.",
+    "Trap mode. I knew the last potion. Yesterday. You will choose.",
+    "The trap. I no longer know which one goes boom. Your job now."
   ],
   "mode_memoire": [
     "Memory mode. I show a sequence, you copy it. I would not even try.",
@@ -129,7 +131,9 @@
     "I forgot. Is it {premiere} or {seconde}? Choose for me.",
     "That one escapes me. Maybe {premiere}. Or {seconde}. Can you help me?",
     "Hm. Was it {premiere} or {seconde}? One of them goes boom. Choose.",
-    "My memory melted. Was it {premiere} or {seconde}? You choose."
+    "I knew a moment ago. Not any more. {premiere} or {seconde}? Choose.",
+    "I wrote the answer on a potion. It exploded. {premiere} or {seconde}?",
+    "No idea. And yet I am an excellent scientist. {premiere} or {seconde}?"
   ],
   "piege_relief": [
     "Phew. I knew it, obviously.",
