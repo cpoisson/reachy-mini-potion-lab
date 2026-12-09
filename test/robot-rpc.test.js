@@ -213,6 +213,17 @@ test("mode: no /api and no /rpc, the page falls back to /api without retrying fo
   assert.equal(app.sockets.length, tries, "the WebSocket is not tried again");
 });
 
+test("mode: the app opens /rpc but is not ready yet: the page keeps asking, it never falls back", async () => {
+  let refusals = 4; // more than `tries`
+  const app = fakeApp({ handlers: { "game.config": () => {
+    if (refusals-- > 0) throw new Error("not ready");
+    return { app: "potion_lab", languages: ["fr"], language: "fr", persona: "profile" };
+  } } });
+  const robot = await chooseRobot({ fetchImpl: contentFetch, WebSocketImpl: app.WebSocket, location, log: quiet, tries: 2, timeoutMs: 100 });
+  assert.notEqual(robot, apiRobot);
+  assert.equal(app.methods().filter((m) => m === "game.config").length, 5);
+});
+
 test("mode: another app on /rpc is not driven", async () => {
   const app = fakeApp({ handlers: { "game.config": () => ({ app: "something_else" }) } });
   assert.equal(await chooseRobot({ fetchImpl: contentFetch, WebSocketImpl: app.WebSocket, location, log: quiet }), apiRobot);

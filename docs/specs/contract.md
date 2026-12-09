@@ -90,7 +90,10 @@ jeu : situations du Docteur, personnalité réappliquée, voix du Mac (`macVoice
 Le même jeu (`web/` et `content/`) tourne de deux façons. La page choisit au chargement, à un seul
 endroit (`web/robot-mode.js`) : si `GET /api/config` répond, c'est le serveur Node ; sinon elle ouvre
 `ws://<même hôte>/rpc` et demande `game.config` ; si la réponse dit `app: "potion_lab"`, elle pilote le
-robot elle-même (`web/robot-rpc.js`) ; sinon elle reste sur `/api` (sans robot). Avec le serveur Node,
+robot elle-même (`web/robot-rpc.js`) ; sinon elle reste sur `/api` (sans robot). Dès que `/rpc` s'est
+ouvert une fois, l'application est là : la page redemande `game.config` toutes les secondes jusqu'à sa
+réponse (robot qui démarre, application qui redémarre) et ne passe jamais sans robot ; seulement si
+`/rpc` ne s'ouvre pas du tout, elle abandonne après trois essais. Avec le serveur Node,
 aucune WebSocket n'est ouverte et rien ne change.
 
 | | Avec le serveur Node | Dans l'application Reachy Mini |

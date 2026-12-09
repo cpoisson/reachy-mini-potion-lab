@@ -4,6 +4,8 @@
 //  - served by the Reachy Mini app (http://reachy-mini.local:7860/): there is no /api, but /rpc on
 //    the same origin answers game.config with app "potion_lab": web/robot-rpc.js.
 // Asking /api/config first keeps the Node mode as fast as before and opens no WebSocket there.
+// Once /rpc has opened, the app is there: the page keeps asking game.config until it answers
+// (the robot starting, the app restarting after an update), and never falls back to no robot.
 
 import * as api from './robot-client.js';
 import { createRpc } from './docteur-core.js';
@@ -56,17 +58,23 @@ export async function chooseRobot({
   if (!WebSocketImpl || !location?.host) return api;
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   const rpc = createRpc({ url: `${scheme}://${location.host}/rpc`, WebSocketImpl, log: quiet });
-  for (let i = 0; i < tries; i++) {
+  let reached = false; // /rpc opened at least once: the app's server is there
+  const stopListening = rpc.on('rpc.open', () => { reached = true; });
+  for (let i = 0; ; i++) {
     try {
       const app = await within(rpc.call('game.config', {}, timeoutMs), timeoutMs);
       if (app?.app !== 'potion_lab') break; // another app: nothing to drive
+      stopListening();
       const langs = await packLanguages(fetchImpl, app.languages);
       const screenSide = chooseScreenSide(location.search, storage);
       return createRobotRpc({ rpc, app, langs, screenSide, fetchImpl, log, timings });
     } catch {
-      if (i < tries - 1) await sleep(1000);
+      if (!reached && i >= tries - 1) break;
+      if (reached && i === tries - 1) log.info?.('[robot] the app is not ready yet: waiting for it');
+      await sleep(1000);
     }
   }
+  stopListening();
   rpc.close();
   return api;
 }
