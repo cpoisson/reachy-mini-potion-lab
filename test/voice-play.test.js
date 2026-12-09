@@ -85,7 +85,9 @@ test("a game.action becomes the input its key gives; unknown games and potions a
   assert.deepEqual(actionToInput({ type: "choose", game: "libre" }, POTIONS), { type: "mode", key: "4" });
   assert.deepEqual(actionToInput({ type: "choose", game: "invention" }, POTIONS), { type: "mode", key: "5" });
   assert.deepEqual(actionToInput({ type: "pour", potion: "mauve" }, POTIONS), { type: "potion", potionId: "mauve" });
-  for (const bad of [{ type: "choose", game: "cuisine" }, { type: "pour", potion: "rose" }, { type: "shake" }, { type: "dance" }, null]) {
+  assert.deepEqual(actionToInput({ type: "shake" }, POTIONS), { type: "shake" });
+  assert.deepEqual(actionToInput({ type: "menu" }, POTIONS), { type: "menu" });
+  for (const bad of [{ type: "choose", game: "cuisine" }, { type: "pour", potion: "rose" }, { type: "dance" }, null]) {
     assert.equal(actionToInput(bad, POTIONS), null);
   }
   const q = createInputQueue();
@@ -295,6 +297,22 @@ test("by voice with the engine: Libre, already_poured, then the space bar shakes
   assert.deepEqual(g.saidWithMic.filter(([, open]) => open), []);
 });
 
+test("by voice with the engine: the child says « shake » and « something else »", T, async () => {
+  const g = voiceGame();
+  assert.equal(await g.act({ type: "shake" }), "not_now", "nothing to shake on the menu");
+  assert.equal(await g.act({ type: "menu" }), "not_now", "already on the menu");
+  assert.equal(await g.act({ type: "choose", game: "libre" }), "ok");
+  assert.equal(await g.act({ type: "pour", potion: "bleu" }), "ok");
+  assert.equal(await g.act({ type: "shake" }), "not_now", "one potion is not enough");
+  assert.equal(await g.act({ type: "pour", potion: "jaune" }), "ok");
+  assert.equal(await g.act({ type: "shake" }), "ok");
+  await until(() => g.fake.labCalls("react").length === 1, "the reaction");
+  assert.equal(g.fake.labCalls("shake").length, 1);
+  assert.equal(await g.act({ type: "menu" }), "ok", "back to the menu in the middle of a game");
+  await until(() => g.fake.labCalls("showMenu").filter(([m]) => m).length === 2, "the menu again");
+  await g.end();
+});
+
 test("by voice with the engine: a key and a voice action at once act once; the mic closes on Escape", T, async () => {
   const g = voiceGame();
   assert.equal(await g.act({ type: "choose", game: "recette" }), "ok");
@@ -366,7 +384,7 @@ test("nobody plays, by voice: open at most IDLE_REMINDERS_BEFORE_TITLE x idleMs 
   assert.equal(g.titles[0].waiting, false, "nothing waits for a child there");
   const open = openAfter(g.opened, last, atTitle);
   assert.ok(open <= IDLE_REMINDERS_BEFORE_TITLE * idleMs + 60, `open ${Math.round(open)} ms after the last input`);
-  assert.ok(open >= IDLE_REMINDERS_BEFORE_TITLE * idleMs - 60, "and it was open for the two waits");
+  assert.ok(open >= IDLE_REMINDERS_BEFORE_TITLE * idleMs - 60, "and it was open for every wait");
   // Nothing opens it while the title screen is up; the space bar brings back the menu, and listening.
   await pause(3 * idleMs);
   assert.equal(g.mic.open, false);
@@ -384,7 +402,7 @@ test("nobody plays: a refused voice action counts as playing, and the keys go ba
   await until(() => g.fake.cats().filter((c) => c === "idle").length === 1, "the first reminder");
   assert.equal(await g.act({ type: "pour", potion: "rose" }), "unknown", "a child spoke");
   await until(() => g.titles.length === 1, "the title screen");
-  assert.equal(g.fake.cats().filter((c) => c === "idle").length, 3, "two more reminders after the refusal");
+  assert.equal(g.fake.cats().filter((c) => c === "idle").length, 1 + IDLE_REMINDERS_BEFORE_TITLE, "the whole count again after the refusal");
   await g.end();
 
   const keys = voiceGame({ title: true, idleMs, voice: false });

@@ -53,7 +53,7 @@ dans `content/*.json`, communes à toutes les langues : n'y touchez pas.
   couleurs, puis secouera lui-même avec la grande barre (il n'y a pas d'outil pour secouer).
 - `soloRule` remplace la ligne des assistants numérotés quand un seul enfant joue sans nom : elle dit
   aussi que le Docteur ne connaît pas son prénom et ne le lui demande jamais.
-- `back_to_title` : personne n'a joué depuis deux rappels ; le Docteur retourne à l'écran d'accueil et
+- `back_to_title` : personne n'a joué depuis trois rappels ; le Docteur retourne à l'écran d'accueil et
   dit que la grande barre (le nom de la touche Espace dans cette langue) fait revenir.
 - L'écran des réglages est lu par un parent, de loin : des textes courts. `playAutoHint` est suivi du
   nom d'une façon de jouer (« Selon le nombre de joueurs : » puis « À la voix ») ; `playVoiceHint` et

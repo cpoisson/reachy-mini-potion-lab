@@ -39,12 +39,13 @@ const LIBRE_MAX = 3;
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LISTEN_TRIES = 2;
 const ROUND_PAUSE_MS = 2500; // time to look at the result before the next child is called
+const AUTO_POUR_PAUSE_MS = 600; // Piège: between two potions the Docteur pours himself
 const INVENT_INGREDIENTS = 2;
 // Nobody plays: after this many idle reminders in a row with no input of any kind (a silent
 // wait of idleMs, or a silent answer in Invention), the Docteur says `back_to_title` and the game
 // goes back to the title screen (io.title), where the microphone is never open. In both ways of
 // playing; without io.title, the reminders go on as before.
-export const IDLE_REMINDERS_BEFORE_TITLE = 2;
+export const IDLE_REMINDERS_BEFORE_TITLE = 3;
 
 class Quit extends Error {}   // io.signal aborted
 class ToMenu extends Error {} // {type:"menu"} received
@@ -60,9 +61,9 @@ export async function runGame(io, content) {
   const signal = io.signal ?? new AbortController().signal;
   const players = Math.max(1, Math.floor(c.settings.players));
   const idleMs = c.settings.idleMs;
-  // Voice play (settings.playMode "voice"): the child speaks, the Docteur chooses the game and pours
-  // for him (the child still shakes with the space bar), so every pour of Recette, Piège and Libre
-  // gets a spoken line; nothing else changes.
+  // Voice play (settings.playMode "voice"): the child speaks, the Docteur chooses the game, pours
+  // and shakes for him (the space bar still shakes), so every pour of Recette and Libre gets a
+  // spoken line; nothing else changes.
   const voicePlay = c.settings.playMode === "voice";
   const potionIds = c.potions.map((p) => p.id);
   const spokenName = new Map(c.potions.map((p) => [p.id, p.spoken ?? p.label ?? p.id]));
@@ -204,7 +205,9 @@ export async function runGame(io, content) {
   // `verdict`: what is accepted now, told to the io (see the top); by default `accept`, which must
   // then have no side effect.
   async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null } = {}) {
-    const judge = verdict ?? ((x) => (accept(x) ? "ok" : "not_now"));
+    const own = verdict ?? ((x) => (accept(x) ? "ok" : "not_now"));
+    // « Something else »: a menu request is taken wherever it leaves for the menu (not on the menu).
+    const judge = (x) => (x?.type === "menu" ? (menu === true ? "ok" : "not_now") : own(x));
     if (prompt) labNow("setPrompt", prompt);
     try {
       for (;;) {
@@ -352,6 +355,17 @@ export async function runGame(io, content) {
       let warned = false;
       let boom = false;
       lastPraised = false;
+      // Piège: the Docteur pours the potions he is sure of himself; only the doubt is the child's.
+      if (trap) {
+        for (const potionId of sure) {
+          await drain();
+          await labWait("pour", potionId);
+          lab.flashPotion(potionId, "ok");
+          done++;
+          labNow("setObjective", objective(done));
+          await guard(io.sleep(AUTO_POUR_PAUSE_MS));
+        }
+      }
       while (done < sure.length) {
         showTurn();
         const { potionId } = await awaitInput(isPotion);
@@ -376,8 +390,11 @@ export async function runGame(io, content) {
       if (trap) boom = await doubt(sure, [steps[steps.length - 1], forbidden[0]]);
 
       if (!boom) {
-        await speak("ask_shake");
-        await awaitInput(isShake, { prompt: "shake" });
+        // Piège: the result comes at once, the Docteur shakes the flask himself.
+        if (!trap) {
+          await speak("ask_shake");
+          await awaitInput(isShake, { prompt: "shake" });
+        }
         await labWait("shake");
         const reaction = reactionById.get(recipe.reaction);
         await playReactionOf(reaction);
@@ -394,7 +411,7 @@ export async function runGame(io, content) {
     }
   }
 
-  // Piège: the Docteur has forgotten the last potion and hesitates between two, the recipe's
+  // Piège: the Docteur has poured the potions he is sure of, and forgotten the last one and hesitates between two, the recipe's
   // last step and its forbidden potion. Which one explodes is drawn now, 50/50: neither the
   // recipe nor the screen tells. Both bottles stay marked until the child picks one; any other
   // potion is refused. Resolves true when the flask exploded.

@@ -1,6 +1,6 @@
-// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose two
-// tools (game_choose, game_pour, in the Reachy Mini app) reach the page as `game.action` notifications;
-// shaking stays on the space bar. No DOM here, so all of it is tested with a fake RPC:
+// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose four
+// tools (game_choose, game_pour, game_shake, game_menu, in the Reachy Mini app) reach the page as
+// `game.action` notifications; the space bar and Escape still work. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
 //  - actionToInput: a game.action as an engine input;
 //  - createMicPolicy: when the robot's microphone is open.
@@ -24,7 +24,7 @@ export const HOLD_MAX_MS = 30000;
  * Someone is playing, even when nothing is handed over (a refused voice action, a key dropped during
  * a line, `stir()`): the wait in progress starts its silence again, and the engine's next drain gets
  * one `{ type: "stir" }`, so that it counts no idle reminder for that time (it goes back to the
- * title screen after two reminders in a row with no input of any kind).
+ * title screen after three reminders in a row with no input of any kind).
  */
 export function createInputQueue({ onWaiting = () => {} } = {}) {
   let waiter = null; // { verdict, deliver, restart }
@@ -125,8 +125,9 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
 }
 
 /**
- * A game.action ({type: "choose", game} | {type: "pour", potion}) as an engine input, exactly the
- * one its key gives; null when it names no game or potion of the game (there is no shake tool).
+ * A game.action ({type: "choose", game} | {type: "pour", potion} | {type: "shake"} | {type: "menu"})
+ * as an engine input, exactly the one its key gives (space bar, Escape); null when it names no game
+ * or potion of the game.
  */
 export function actionToInput(action, potionIds = []) {
   if (!action || typeof action !== 'object') return null;
@@ -135,6 +136,8 @@ export function actionToInput(action, potionIds = []) {
     return mode ? { type: 'mode', key: mode.key } : null;
   }
   if (action.type === 'pour') return potionIds.includes(action.potion) ? { type: 'potion', potionId: action.potion } : null;
+  if (action.type === 'shake') return { type: 'shake' };
+  if (action.type === 'menu') return { type: 'menu' };
   return null;
 }
 

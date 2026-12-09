@@ -19,7 +19,7 @@
     "playAuto": "Automático",
     "playAutoHint": "Conforme o número de jogadores:",
     "playVoice": "Com a voz",
-    "playVoiceHint": "A criança fala com o Doutor, que despeja por ela; sacode-se com a barra de espaço. O microfone do robô fica aberto enquanto o jogo espera a criança. Para uma ou duas crianças.",
+    "playVoiceHint": "A criança fala com o Doutor, que despeja e sacode por ela (a barra de espaço também sacode). O microfone do robô fica aberto enquanto o jogo espera a criança. Para uma ou duas crianças.",
     "playKeys": "Com o teclado",
     "playKeysHint": "As crianças jogam com as teclas. O Doutor só escuta no jogo Invenção, ou enquanto P estiver apertada. Para um grupo.",
     "playNoVoice": "Aqui o Doutor não consegue escutar: o jogo é com o teclado.",

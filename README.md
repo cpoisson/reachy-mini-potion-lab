@@ -63,7 +63,7 @@ the tests run every game without a robot or a browser.
 
 The robot's microphone is open only while the game waits for a child (by voice), during the answers of the
 Invention game, or while an adult holds `p` (30 seconds at most). When nobody plays, the game goes back to its
-title screen after two reminders and stops listening: 40 seconds of open microphone at most after the last key
+title screen after three reminders and stops listening: 60 seconds of open microphone at most after the last key
 or word. It also closes while the page is hidden. The players' names stay in the browser, where other robot
 apps opened in the same browser can read them.
 

@@ -19,7 +19,7 @@
     "playAuto": "Automatique",
     "playAutoHint": "Selon le nombre de joueurs :",
     "playVoice": "À la voix",
-    "playVoiceHint": "L'enfant parle au Docteur, qui verse pour lui ; on secoue avec la grande barre. Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou deux enfants.",
+    "playVoiceHint": "L'enfant parle au Docteur, qui verse et secoue pour lui (la grande barre secoue aussi). Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou deux enfants.",
     "playKeys": "Au clavier",
     "playKeysHint": "Les enfants jouent avec les touches. Le Docteur écoute seulement au jeu Invention, ou quand on tient P. Pour un groupe.",
     "playNoVoice": "Ici, le Docteur ne peut pas écouter : on joue au clavier.",
