@@ -348,24 +348,24 @@ export async function runGame(io, content) {
         ? { steps: sure, done, forbidden: [], hidden: false, doubt: true }
         : { steps, done, forbidden, hidden: false };
       labNow("setObjective", objective(0));
-      await sayText(fill(recipe.intro), null);
-      await startRoundTurn();
-
       let done = 0;
       let warned = false;
       let boom = false;
       lastPraised = false;
-      // Piège: the Docteur pours the potions he is sure of himself; only the doubt is the child's.
-      if (trap) {
+      // Piège: the Docteur pours the potions he is sure of himself, while he reads the recipe out;
+      // only the doubt is the child's.
+      const autoPour = async () => {
         for (const potionId of sure) {
-          await drain();
+          await guard(io.sleep(AUTO_POUR_PAUSE_MS));
           await labWait("pour", potionId);
           lab.flashPotion(potionId, "ok");
           done++;
           labNow("setObjective", objective(done));
-          await guard(io.sleep(AUTO_POUR_PAUSE_MS));
         }
-      }
+      };
+      if (trap) showTurn(); // the screen already shows whose round he pours for
+      await Promise.all([sayText(fill(recipe.intro), null), trap ? autoPour() : null]);
+      await startRoundTurn();
       while (done < sure.length) {
         showTurn();
         const { potionId } = await awaitInput(isPotion);

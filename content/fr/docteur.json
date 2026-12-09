@@ -12,6 +12,7 @@
   "voicePlayRules": "Une seule règle plus haut change ici : tu peux demander à l'enfant ce qu'il veut faire. Toutes les autres règles plus haut s'appliquent toujours, d'abord celles qui protègent les enfants.",
   "page": {
     "recipe": "Potions à verser, dans cet ordre : {potions}",
+    "recipePour": "Tu verses toi-même ces potions pendant que tu parles, les enfants ne versent rien : {potions}",
     "recipeTrap": "Tu as oublié la dernière : ne nomme aucune autre potion",
     "then": ", puis ",
     "result": "Résultat à l'écran : « {nom} »",

@@ -332,8 +332,9 @@ Modes :
 1. **Recette** : Reachy dicte une recette de `recipes.json`. Bonne potion :
    elle est versée. Mauvaise : `flashPotion(bad)`, Reachy rouspète gentiment,
    on réessaie. Recette complète : Espace pour secouer, puis la réaction.
-2. **Piège** : un pari. Reachy dicte les potions dont il est sûr et les verse
-   lui-même, l'une après l'autre. La dernière, il l'a oubliée : il hésite entre deux couleurs (la
+2. **Piège** : un pari, sur des recettes de trois potions. Reachy dicte les deux dont il est
+   sûr et les verse lui-même pendant qu'il parle (`page.recipePour` le lui dit : les enfants ne
+   versent rien). La dernière, il l'a oubliée : il hésite entre deux couleurs (la
    dernière étape de la recette et sa potion interdite) et demande à l'enfant de
    choisir pour lui (`piege_doubt`). Laquelle explose est tirée au sort
    (`io.random()`, une chance sur deux) au début du doute : ni la recette ni
