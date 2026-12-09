@@ -19,7 +19,7 @@
     "playAuto": "Automatic",
     "playAutoHint": "Depends on the number of players:",
     "playVoice": "By voice",
-    "playVoiceHint": "The child talks to the Doctor, who pours for them; shaking is done with the big bar. The robot's microphone is open while the game waits for the child. For one or two children.",
+    "playVoiceHint": "The child talks to the Doctor, who pours and shakes for them (the big bar shakes too). The robot's microphone is open while the game waits for the child. For one or two children.",
     "playKeys": "With the keyboard",
     "playKeysHint": "The children play with the keys. The Doctor only listens in the Invention game, or while P is held. For a group.",
     "playNoVoice": "Here the Doctor cannot listen: play with the keyboard.",

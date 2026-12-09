@@ -310,7 +310,7 @@ côté). La page (`createInputQueue`, `web/voice-play.js`) en garde une pour la 
 
 **Personne ne joue.** Après `idleMs` (20 s, `content/settings.json`) sans aucune entrée, le moteur dit
 un rappel (`idle`) et attend de nouveau ; en Invention, une réponse que personne ne donne (`io.listen`
-→ `{ heard: false }`) compte comme un rappel. Au deuxième rappel de suite sans aucune entrée
+→ `{ heard: false }`) compte comme un rappel. Au troisième rappel de suite sans aucune entrée
 (`IDLE_REMINDERS_BEFORE_TITLE`, `web/engine/game.js`), le Docteur le dit (`back_to_title`), le moteur
 quitte ce qu'il faisait (menu ou manche), vide la scène comme Échap, et appelle `io.title()` : l'écran
 d'accueil, où le micro n'est jamais ouvert par le jeu. La grande barre (ou un clic sur son « Espace »)
@@ -318,9 +318,9 @@ ramène au menu, et à la voix l'écoute reprend là. Toute entrée, prise ou no
 action à la voix acceptée ou refusée, une réponse entendue en Invention), remet le compte à zéro. Dans
 les deux façons de jouer ; sans `io.title`, les rappels continuent comme avant.
 
-Garantie : **sans aucune entrée, le micro du robot est ouvert au plus 40 secondes en tout après la
-dernière entrée** (N = 2 rappels × `idleMs` de 20 s ; les répliques se disent micro coupé, donc le
-jeu revient à l'écran d'accueil en un peu moins d'une minute). En Invention, ses deux écoutes durent
+Garantie : **sans aucune entrée, le micro du robot est ouvert au plus 60 secondes en tout après la
+dernière entrée** (N = 3 rappels × `idleMs` de 20 s ; les répliques se disent micro coupé, donc le
+jeu revient à l'écran d'accueil en un peu plus d'une minute). En Invention, ses deux écoutes durent
 10 s chacune (jusqu'à 25 s si le robot entend un enfant en pleine phrase). Testé dans
 `test/voice-play.test.js` (« nobody plays… ») et `test/engine/game.test.js`.
 
@@ -329,8 +329,8 @@ Modes :
 1. **Recette** : Reachy dicte une recette de `recipes.json`. Bonne potion :
    elle est versée. Mauvaise : `flashPotion(bad)`, Reachy rouspète gentiment,
    on réessaie. Recette complète : Espace pour secouer, puis la réaction.
-2. **Piège** : un pari. Reachy dicte les potions dont il est sûr, versées comme
-   en Recette. La dernière, il l'a oubliée : il hésite entre deux couleurs (la
+2. **Piège** : un pari. Reachy dicte les potions dont il est sûr et les verse
+   lui-même, l'une après l'autre. La dernière, il l'a oubliée : il hésite entre deux couleurs (la
    dernière étape de la recette et sa potion interdite) et demande à l'enfant de
    choisir pour lui (`piege_doubt`). Laquelle explose est tirée au sort
    (`io.random()`, une chance sur deux) au début du doute : ni la recette ni
@@ -338,7 +338,7 @@ Modes :
    (`setChoice`), les autres touches sont refusées (`flashPotion(bad)`). La
    mauvaise : elle est versée, explosion (`forbidden_hit`, « c'était donc
    l'autre »). La bonne : elle est versée, Reachy était sûr de lui
-   (`piege_relief`), puis Espace pour secouer et la réaction de la recette.
+   (`piege_relief`), puis il secoue lui-même la fiole et la réaction de la recette suit aussitôt.
 3. **Mémoire** : Reachy montre une suite (`flashPotion(hint)` + nom de la
    couleur), un enfant la refait ; elle s'allonge d'une potion à chaque
    réussite. Une erreur : petite explosion, on affiche le record, et la
@@ -390,8 +390,8 @@ ordre :
 2. **Joueurs** : « − » et « + » (1 à 12, **1 par défaut**), puis l'interrupteur « Donner des noms » qui
    déplie une case par joueur (« Assistant 1 » quand elle est vide), la phrase sur les noms
    (`screen.playersNote`) et « Oublier les joueurs ».
-3. **Façon de jouer** : « Automatique », « À la voix » (« L'enfant parle au Docteur, qui verse pour lui ;
-   on secoue avec la grande barre. Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou
+3. **Façon de jouer** : « Automatique », « À la voix » (« L'enfant parle au Docteur, qui verse et secoue pour lui
+   (la grande barre secoue aussi). Le micro du robot est ouvert quand le jeu attend l'enfant. Pour un ou
    deux enfants. ») et « Au clavier » (« Les enfants jouent avec les touches. Le Docteur écoute seulement
    au jeu Invention, ou quand on tient P. Pour un groupe. ») ; « Automatique » dit ce qu'il donne pour le nombre de
    joueurs choisi. Sans la voix du Docteur (`io.listen` absent : voix du Mac, sans robot), « À la voix »
@@ -444,15 +444,18 @@ grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : o
   sans paragraphe et `game.voice { enabled: false }`. Quand la connexion revient, `game.config` dit si
   l'état est perdu : personnalité perdue, tout est refait ; seulement `voice.enabled` perdu,
   `game.voice` est renvoyé seul.
-- *Les outils.* Le modèle a `game_choose { game }` et `game_pour { potion }`. Secouer reste sur la grande barre du clavier, même à la voix : c'est le geste de l'enfant (demande du propriétaire). Chaque
-  appel arrive en notification `game.action { id, type: "choose" | "pour", game?, potion? }`.
+- *Les outils.* Le modèle a `game_choose { game }`, `game_pour { potion }`, `game_shake {}` (l'enfant
+  demande de secouer ; la grande barre secoue toujours aussi) et `game_menu {}` (l'enfant veut jouer à
+  autre chose : retour au menu, comme Échap, mais jamais du menu vers l'écran d'accueil). Chaque
+  appel arrive en notification `game.action { id, type: "choose" | "pour" | "shake" | "menu", game?, potion? }`.
   Seule la page qui a allumé le jeu à la voix répond, et seulement quand son moteur attend un enfant :
   une page inactive (le panneau de l'application de bureau, un onglet oublié, l'écran d'accueil) ne
   répond rien, pour ne jamais passer avant celle où l'on joue. Elle répond tout de suite, avant toute
   animation, `game.action_result { id, ok: true }` ou `{ id, ok: false, reason }`. Ouvrir le jeu à un
   seul endroit à la fois.
 - *Le verdict.* L'action devient l'entrée de sa touche (`choose` → `{ type: "mode", key }` du menu,
-  `pour` → `{ type: "potion", potionId }`) et passe par la même file
+  `pour` → `{ type: "potion", potionId }`, `shake` → `{ type: "shake" }`, `menu` → `{ type: "menu" }`,
+  `"ok"` dans toute attente d'un jeu, `"not_now"` sur le menu) et passe par la même file
   que le clavier. Le moteur donne à chaque attente une fonction `verdict(input)`, sans effet, qui dit
   ce qu'elle ferait de l'entrée : `"ok"` (prise), `"not_now"` (personne n'attend, ou pas cette
   entrée : une couleur sur le menu, secouer avant deux potions en Libre, une autre couleur que les
@@ -473,13 +476,13 @@ grise « À la voix » avec sa note (« Ici, le Docteur ne peut pas écouter : o
   fermeture de la page. Coupé aussi tant que la page est cachée (`visibilitychange` : autre onglet,
   fenêtre réduite), sans réarmement ; rouvert selon ces règles quand elle redevient visible ; une page
   cachée n'écoute pas en Invention. Une attente dure `idleMs` au plus sans aucune entrée, et au
-  deuxième rappel de suite le jeu revient à l'écran d'accueil (« Personne ne joue ») : 40 s d'ouverture
+  troisième rappel de suite le jeu revient à l'écran d'accueil (« Personne ne joue ») : 60 s d'ouverture
   au plus après la dernière entrée. L'application coupe le micro au bout de 120 s et le rouvrir sans le
   couper ne prolonge pas : toutes les 100 s d'ouverture pour une même attente, la page le coupe et le
   rouvre. La touche `p` tenue l'ouvre toujours, dans les deux façons de jouer, 30 s au plus par appui,
   jamais réarmée. Invention garde son écoute à elle (`io.listen`).
-- *Ce qui reste au clavier.* L'écran d'accueil (Espace pour commencer), les réglages, Échap (menu,
-  puis écran d'accueil). À la voix, Mémoire et Piège prennent les potions dites par le même chemin,
+- *Ce qui reste au clavier.* L'écran d'accueil (Espace pour commencer), les réglages, Échap du menu
+  vers l'écran d'accueil. À la voix, Mémoire et Piège prennent les potions dites par le même chemin,
   sans réplique de plus en Mémoire.
 
 **Micro à la fermeture.** Quand la page est fermée ou quittée (`pagehide`), elle coupe le micro du

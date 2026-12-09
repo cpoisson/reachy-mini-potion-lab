@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-09
+
+* **Essais du propriétaire** (#106) : à la voix, l'enfant peut demander de secouer (`game_shake`) ou de jouer à autre chose (`game_menu`, retour au menu) ; personne ne joue : retour à l'écran d'accueil au troisième rappel (60 s de micro ouvert au plus après la dernière entrée) ; Piège : le Docteur verse lui-même les potions dont il est sûr et secoue lui-même après le bon choix, le résultat suit aussitôt. Les deux outils demandent une nouvelle version de l'application `reachy_mini_potion_lab`.
+
 ## 2026-12-06
 
 * **AGENTS.md en anglais** : le haut du fichier (projet, commandes, règles du robot, phases) est traduit, comme le README (#104).

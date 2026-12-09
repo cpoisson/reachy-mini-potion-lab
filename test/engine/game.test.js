@@ -127,8 +127,8 @@ test("praise is short and not systematic", T, async () => {
 // Piège: candidates are [last step, forbidden]; random() < 0.5 makes the last step explode, the default 0.5 the forbidden one.
 const choices = (f) => f.labCalls("setChoice").map((a) => a[0]);
 
-test("Piège: sure potions as in Recette, then a doubt between two marked bottles; the bad one explodes", T, async () => {
-  const f = await play({ script: [MODE("2"), P("bleu"), P("rouge"), NEXT] });
+test("Piège: the Docteur pours the sure potions himself, then a doubt between two marked bottles; the bad one explodes", T, async () => {
+  const f = await play({ script: [MODE("2"), P("rouge"), NEXT] });
   const t = f.trace();
   const from = idx(t, "say:intro");
   assert.deepEqual(
@@ -137,7 +137,7 @@ test("Piège: sure potions as in Recette, then a doubt between two marked bottle
       "lab.pour:rouge", "lab.react:explosion", "emote:scared1", "say:forbidden_hit"],
   );
   // both candidates marked while the child chooses, cleared before the pour; their spoken names in the line
-  assert.deepEqual(choices(f), [["jaune", "rouge"], null]);
+  assert.deepEqual(choices(f).slice(0, 2), [["jaune", "rouge"], null]); // the next round starts by itself
   assert.ok(f.says().some((s) => /^piege_doubt [AB] la potion Jaune \/ la potion Rouge$/.test(s)));
   assert.deepEqual(f.labCalls("celebrate"), []);
   assert.equal(f.cats().includes("ask_shake"), false);
@@ -145,7 +145,7 @@ test("Piège: sure potions as in Recette, then a doubt between two marked bottle
 });
 
 test("Piège: the objective shows the sure potions and a « ? », never the forbidden potion", T, async () => {
-  const f = await play({ script: [MODE("2"), P("bleu"), P("jaune"), SHAKE, NEXT] });
+  const f = await play({ script: [MODE("2"), P("jaune"), NEXT] });
   const obj = f.labCalls("setObjective").filter((a) => a[0]).map((a) => a[0]);
   assert.deepEqual(obj[0], { steps: ["bleu"], done: 0, forbidden: [], hidden: false, doubt: true });
   assert.deepEqual(obj[1], { steps: ["bleu"], done: 1, forbidden: [], hidden: false, doubt: true });
@@ -157,17 +157,17 @@ test("Piège: the objective shows the sure potions and a « ? », never the forb
 
 test("Piège: which candidate explodes comes from random(), not from the recipe", T, async () => {
   // random 0.1: the recipe's own last step (jaune) explodes...
-  const a = await play({ random: () => 0.1, script: [MODE("2"), P("bleu"), P("jaune"), NEXT] });
+  const a = await play({ random: () => 0.1, script: [MODE("2"), P("jaune"), NEXT] });
   assert.deepEqual(a.labCalls("react"), [["explosion"]]);
   assert.ok(a.cats().includes("forbidden_hit"));
-  // ...and the forbidden potion (rouge) is the good one: relief, then the usual shake and reaction
-  const b = await play({ random: () => 0.1, script: [MODE("2"), P("bleu"), P("rouge"), SHAKE, NEXT] });
-  assert.deepEqual(pours(b), ["bleu", "rouge"]);
+  // ...and the forbidden potion (rouge) is the good one: relief, then at once the shake and the reaction
+  const b = await play({ random: () => 0.1, script: [MODE("2"), P("rouge"), NEXT] });
+  assert.deepEqual(pours(b).slice(0, 2), ["bleu", "rouge"]);
   const t = b.trace();
   const k = idx(t, "lab.pour:rouge");
   assert.deepEqual(
     t.slice(k, idx(t, "lab.reset")).filter((x) => !/setTurn|setPrompt/.test(x)),
-    ["lab.pour:rouge", "lab.flashPotion:rouge", "lab.setObjective", "say:piege_relief", "say:ask_shake",
+    ["lab.pour:rouge", "lab.flashPotion:rouge", "lab.setObjective", "say:piege_relief",
       "lab.shake", "lab.react:mousse", "emote:amazed1", "say:reaction", "lab.celebrate", "lab.setObjective"],
   );
   assert.deepEqual(b.labCalls("setObjective").find((x) => x[0]?.done === 2),
@@ -177,40 +177,38 @@ test("Piège: which candidate explodes comes from random(), not from the recipe"
 
 test("Piège: during the doubt other keys are refused with a flash, no speech, no hint", T, async () => {
   const f = await play({
-    // rouge first: during the sure potions the forbidden one is just a wrong potion
-    script: [MODE("2"), P("rouge"), P("bleu"), P("vert"), SHAKE, NEXT, P("bleu"), P("jaune"), SHAKE, NEXT],
+    script: [MODE("2"), P("vert"), SHAKE, P("bleu"), P("jaune"), NEXT],
   });
-  assert.deepEqual(pours(f), ["bleu", "jaune"]);
+  assert.deepEqual(pours(f).slice(0, 2), ["bleu", "jaune"]);
   assert.deepEqual(f.labCalls("react"), [["mousse"]]);
-  assert.equal(f.cats().filter((c) => c === "wrong_pour").length, 1);
-  const flashes = f.labCalls("flashPotion");
-  assert.deepEqual(flashes.slice(0, 3), [["rouge", "bad"], ["bleu", "hint"], ["bleu", "ok"]]);
-  assert.deepEqual(flashes.slice(3), [["vert", "bad"], ["bleu", "bad"], ["jaune", "ok"]]);
-  assert.deepEqual(choices(f), [["jaune", "rouge"], null]);
+  assert.equal(f.cats().includes("wrong_pour"), false);
+  assert.equal(f.cats().includes("ask_shake"), false);
+  assert.deepEqual(f.labCalls("flashPotion").slice(0, 4), [["bleu", "ok"], ["vert", "bad"], ["bleu", "bad"], ["jaune", "ok"]]);
+  assert.deepEqual(choices(f).slice(0, 2), [["jaune", "rouge"], null]); // the next round starts by itself
   assert.equal(f.cats().includes("piege_relief"), true);
 });
 
 test("Piège: the marked bottles are cleared when the menu is pressed during the doubt", T, async () => {
-  const f = await play({ script: [MODE("2"), P("bleu"), MENU, ABORT] });
-  assert.deepEqual(choices(f), [["jaune", "rouge"], null]);
+  const f = await play({ script: [MODE("2"), MENU, ABORT] });
+  assert.deepEqual(choices(f).slice(0, 2), [["jaune", "rouge"], null]); // the next round starts by itself
   assert.deepEqual(pours(f), ["bleu"]);
 });
 
 test("Piège: one child per round, the next round is for the next child after either outcome", T, async () => {
   const f = await play({
-    script: [MODE("2"), P("bleu"), P("rouge"), NEXT, P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu")],
+    script: [MODE("2"), P("rouge"), NEXT, P("jaune"), NEXT, ABORT],
   }, withPlayers(3));
-  assert.deepEqual(turnAtPours(f), [1, 1, 2, 2, 3]);
+  assert.deepEqual(turnAtPours(f).slice(0, 5), [1, 1, 2, 2, 3]);
   assert.deepEqual(turnLines(f), ["turn un", "turn deux", "turn trois"]);
   assert.deepEqual(f.labCalls("react"), [["explosion"], ["mousse"]]);
 });
 
 test("Piège: complete round, then next level (an explosion counts as a played round)", T, async () => {
-  const f = await play({ script: [MODE("2"), P("bleu"), P("jaune"), SHAKE, NEXT, P("bleu"), P("jaune"), P("mauve"), NEXT] }, withPlayers(1));
+  const f = await play({ script: [MODE("2"), P("jaune"), NEXT, P("mauve"), NEXT] }, withPlayers(1));
   assert.deepEqual(intros(f), ["t01", "t02", "t03"]);
   assert.deepEqual(f.labCalls("react"), [["mousse"], ["explosion"]]);
   assert.equal(f.labCalls("celebrate").length, 1);
-  assert.deepEqual(choices(f), [["jaune", "rouge"], null, ["rouge", "mauve"], null]);
+  assert.deepEqual(choices(f).slice(0, 4), [["jaune", "rouge"], null, ["rouge", "mauve"], null]);
 });
 
 test("Mémoire: success, then failure beats the record and is stored", T, async () => {
@@ -681,14 +679,14 @@ const withTitle = (options) => {
   return fake;
 };
 
-test("nobody plays during a round: two reminders, the line, a clean lab, the title, then the menu", T, async () => {
-  const fake = withTitle({ script: [MODE("1"), WAIT(60000), MODE("4")] });
+test("nobody plays during a round: three reminders, the line, a clean lab, the title, then the menu", T, async () => {
+  const fake = withTitle({ script: [MODE("1"), WAIT(80000), MODE("4")] });
   await runGame(fake.io, makeContent());
-  assert.equal(IDLE_REMINDERS_BEFORE_TITLE, 2);
+  assert.equal(IDLE_REMINDERS_BEFORE_TITLE, 3);
   assert.equal(fake.titles.length, 1);
   const cats = fake.cats();
   const at = cats.indexOf("back_to_title");
-  assert.deepEqual(cats.slice(at - 2, at + 2), ["idle", "idle", "back_to_title", "menu"], "said before the title, then the menu again");
+  assert.deepEqual(cats.slice(at - 3, at + 2), ["idle", "idle", "idle", "back_to_title", "menu"], "said before the title, then the menu again");
   // The lab is emptied between the line and the title screen: no objective, turn or game left on it.
   const from = fake.log.findIndex((e) => e.name === "say" && e.args[0].startsWith("back_to_title"));
   const to = fake.log.findIndex((e) => e.name === "title");
@@ -699,10 +697,10 @@ test("nobody plays during a round: two reminders, the line, a clean lab, the tit
 });
 
 test("nobody chooses a game: back to the title screen from the menu too", T, async () => {
-  const fake = withTitle({ script: [WAIT(41000), MODE("4")] });
+  const fake = withTitle({ script: [WAIT(61000), MODE("4")] });
   await runGame(fake.io, makeContent());
   assert.equal(fake.titles.length, 1);
-  assert.deepEqual(fake.cats().slice(0, 6), ["welcome", "menu", "idle", "idle", "back_to_title", "menu"]);
+  assert.deepEqual(fake.cats().slice(0, 7), ["welcome", "menu", "idle", "idle", "idle", "back_to_title", "menu"]);
 });
 
 test("any input resets the count: a key, a refused key, or a stir the io kept", T, async () => {
@@ -725,8 +723,9 @@ test("any input resets the count: a key, a refused key, or a stir the io kept", 
   assert.equal(plain.cats().includes("back_to_title"), false);
 });
 
-test("Invention: two answers heard of nobody count as two reminders", T, async () => {
-  const fake = withTitle({ script: [MODE("5"), MODE("4")], listens: [false, false] });
+test("Invention: answers heard of nobody count as reminders", T, async () => {
+  // Two silent answers to the first ingredient, then a third to the second: back to the title.
+  const fake = withTitle({ script: [MODE("5"), MODE("4")], listens: [false, false, false] });
   await runGame(fake.io, makeContent());
   assert.equal(fake.titles.length, 1);
   const cats = fake.cats();
@@ -828,7 +827,8 @@ test("voice play: Piège and Mémoire take voice pours through the same verdicts
   const piege = await play({
     script: [VOICE(MODE("2")), VOICE(P("bleu")), VOICE(P("vert")), VOICE(P("jaune"))],
   }, voiceContent());
-  assert.deepEqual(verdicts(piege), ["mode:2=ok", "potion:bleu=ok", "potion:vert=not_now", "potion:jaune=ok"]);
+  // the Docteur already poured the sure potion (bleu) himself
+  assert.deepEqual(verdicts(piege), ["mode:2=ok", "potion:bleu=not_now", "potion:vert=not_now", "potion:jaune=ok"]);
   assert.deepEqual(piege.labCalls("flashPotion").filter(([, kind]) => kind === "bad"), []); // a refused voice pour flashes nothing
   // Mémoire: any potion is taken while the child replays the sequence.
   const memoire = await play({ script: [VOICE(MODE("3")), VOICE(SHAKE), VOICE(P("rouge"))] }, voiceContent());
