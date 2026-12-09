@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+* **AGENTS.md** : une section sur le ton du Docteur Zinzibus, pour les agents qui écrivent ses répliques : le texte du propriétaire, les règles d'écriture et ce qu'il a demandé en jouant (pas de consigne répétée, il verse lui-même en Piège, pas de « trou de mémoire ») (#116).
 * **Trou de mémoire** : le Docteur ne dit plus « trou de mémoire » ni ses traductions (« memory hole »…) ; trois répliques par langue réécrites (`mode_piege`, `piege_doubt`, recette `p04`) (#114).
 * **Consigne pour secouer** : le Docteur ne l'explique que la première fois (grande barre, ou le lui dire à la voix) ; ensuite une réplique courte suffit (`ask_shake`, `libre_invite`, `invent_ask`, `page.voiceRound`, règles du jeu à la voix) (#112).
 * **Recettes** : trente-six recettes au lieu de dix-huit, dans le même ton (douze de plus en Recette, six de plus en Piège) ; en Piège, toutes ont trois potions : le Docteur verse les deux premières pendant qu'il dicte la recette, sans dire aux enfants de verser (`page.recipePour`), l'enfant choisit la troisième (#110).
