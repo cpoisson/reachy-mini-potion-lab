@@ -12,6 +12,7 @@
   "voicePlayRules": "Aqui muda só uma regra lá de cima: você pode perguntar à criança o que ela quer fazer. Todas as outras regras acima continuam valendo, primeiro as que protegem as crianças.",
   "page": {
     "recipe": "Poções a despejar, nesta ordem: {potions}",
+    "recipePour": "Você mesmo despeja estas poções enquanto fala, as crianças não despejam nada: {potions}",
     "recipeTrap": "Você esqueceu a última: não nomeie nenhuma outra poção",
     "then": ", depois ",
     "result": "Resultado na tela: «{nom}»",

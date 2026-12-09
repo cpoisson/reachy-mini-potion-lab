@@ -1,56 +1,38 @@
 {
-  "r01": {
-    "intro": "Today's project: teaching socks to sing. Nothing unusual. The blue one, then the yellow one."
-  },
-  "r02": {
-    "intro": "I am teaching fish to ride bikes. Very serious. The red one, then the violet one."
-  },
-  "r03": {
-    "intro": "A hat for my radiator. It looks cold. The green one, then the orange one."
-  },
-  "r04": {
-    "intro": "I am teaching my cat to count. He still hesitates. The yellow one, then the red one."
-  },
-  "r05": {
-    "intro": "My sneakers will dance. They agreed. The blue one, the green one, then the violet one."
-  },
-  "r06": {
-    "intro": "I am waking my umbrella. It has slept since March. The violet one, the yellow one, then the red one."
-  },
-  "r07": {
-    "intro": "My blackboard must learn to talk. It will surely be chatty. The orange one, the blue one, then the green one."
-  },
-  "r08": {
-    "intro": "My glasses will sing. I am sure it is possible. The red one, the green one, then the yellow one."
-  },
-  "r09": {
-    "intro": "The forks will play piano. I have nothing against it. The blue one, the yellow one, the blue one again, then the green one."
-  },
-  "r10": {
-    "intro": "My desk will do the wave. It agrees. The orange one, the red one, the violet one, then the green one."
-  },
-  "r11": {
-    "intro": "My chair must sing in Spanish. A small detail. The green one, the green one again, the yellow one, then the violet one."
-  },
-  "r12": {
-    "intro": "My sweater will smell like pizza. It is research. The red one, the blue one, the orange one, then the yellow one."
-  },
-  "p01": {
-    "intro": "My flowerpot will laugh. It has a sense of humor. First, the yellow one. Then, I forgot."
-  },
-  "p02": {
-    "intro": "My snail wants glasses. First, the violet one. The next one, I forgot."
-  },
-  "p03": {
-    "intro": "I am waking my hamster in pajamas. The blue one, then the yellow one. The last one escapes me."
-  },
-  "p04": {
-    "intro": "My kettle must sing off key. It is already talented. The red one, then the orange one. After that, memory hole."
-  },
-  "p05": {
-    "intro": "Potatoes will grow on the ceiling. There is room. The blue one, the red one, the blue one again. The last one, I lost."
-  },
-  "p06": {
-    "intro": "My vacuum will learn to drive. I will be the passenger. The yellow one, the orange one, then the violet one. The last one, no idea."
-  }
+  "r01": { "intro": "Today's project: teaching socks to sing. Nothing unusual. The blue one, then the yellow one." },
+  "r02": { "intro": "I am teaching fish to ride bikes. Very serious. The red one, then the violet one." },
+  "r03": { "intro": "A hat for my radiator. It looks cold. The green one, then the orange one." },
+  "r04": { "intro": "I am teaching my cat to count. He still hesitates. The yellow one, then the red one." },
+  "r05": { "intro": "My sneakers will dance. They agreed. The blue one, the green one, then the violet one." },
+  "r06": { "intro": "I am waking my umbrella. It has slept since March. The violet one, the yellow one, then the red one." },
+  "r07": { "intro": "My blackboard must learn to talk. It will surely be chatty. The orange one, the blue one, then the green one." },
+  "r08": { "intro": "My glasses will sing. I am sure it is possible. The red one, the green one, then the yellow one." },
+  "r09": { "intro": "The forks will play piano. I have nothing against it. The blue one, the yellow one, the blue one again, then the green one." },
+  "r10": { "intro": "My desk will do the wave. It agrees. The orange one, the red one, the violet one, then the green one." },
+  "r11": { "intro": "My chair must sing in Spanish. A small detail. The green one, the green one again, the yellow one, then the violet one." },
+  "r12": { "intro": "My sweater will smell like pizza. It is research. The red one, the blue one, the orange one, then the yellow one." },
+  "r13": { "intro": "My bathtub wants to see the sea. I understand. The green one, then the violet one." },
+  "r14": { "intro": "I am putting a moustache on the moon. She did not say no. The orange one, then the blue one." },
+  "r15": { "intro": "My fridge has nightmares. I am making it some tea. The violet one, then the yellow one." },
+  "r16": { "intro": "The garden pebbles want to dance the tango. They insist. The red one, then the green one." },
+  "r17": { "intro": "My alarm clock must learn manners. It shouts too much in the morning. The yellow one, the orange one, then the blue one." },
+  "r18": { "intro": "My toothbrush wants a pet. A small one. The green one, the red one, then the violet one." },
+  "r19": { "intro": "I am making clouds you can eat. Vanilla, I think. The violet one, the orange one, then the yellow one." },
+  "r20": { "intro": "My toaster wants to be a pilot. It has its reasons. The blue one, the red one, then the green one." },
+  "r21": { "intro": "The penguins want a suntan. I will handle the sun. The yellow one, the violet one, the yellow one again, then the orange one." },
+  "r22": { "intro": "My sofa is learning to swim. It refuses the rubber ring. The green one, the blue one, the red one, then the blue one again." },
+  "r23": { "intro": "My soup wants to write a book. A detective story. The violet one, the green one, the orange one, then the red one." },
+  "r24": { "intro": "I am making an elephant's sneeze. Careful. The orange one, the orange one again, the blue one, then the violet one." },
+  "p01": { "intro": "My flowerpot will laugh. It has a sense of humor. First, the yellow one, then the blue one. Then, I forgot." },
+  "p02": { "intro": "My snail wants glasses. First, the violet one, then the green one. The next one, I forgot." },
+  "p03": { "intro": "I am waking my hamster in pajamas. The blue one, then the yellow one. The last one escapes me." },
+  "p04": { "intro": "My kettle must sing off key. It is already talented. The red one, then the orange one. After that, memory hole." },
+  "p05": { "intro": "Potatoes will grow on the ceiling. There is room. The blue one, then the red one. The last one, I lost." },
+  "p06": { "intro": "My vacuum will learn to drive. I will be the passenger. The yellow one, then the orange one. The last one, no idea." },
+  "p07": { "intro": "My umbrella wants to see the rain up close. First, the red one, then the orange one. The next one, a mystery." },
+  "p08": { "intro": "I am giving my teapot ears. It already listens. First, the orange one, then the red one. After that, nothing." },
+  "p09": { "intro": "My pencil wants to draw by itself. The green one, then the yellow one. The last one flew away." },
+  "p10": { "intro": "My watch must be on time. A first. The violet one, then the red one. After that, empty." },
+  "p11": { "intro": "My bed is going around the world. I am keeping the pillow. The orange one, then the green one. The last one, forgotten." },
+  "p12": { "intro": "The lost socks are coming home. All of them. The red one, then the yellow one. The last one left with them." }
 }

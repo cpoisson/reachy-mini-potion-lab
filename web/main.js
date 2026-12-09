@@ -81,7 +81,8 @@ function createDescriber(content) {
     const steps = (trap ? recipe.steps.slice(0, -1) : recipe.steps).map((id) => spoken.get(id) ?? id).join(page.then);
     exact.set(recipe.intro, {
       category: 'intro',
-      detail: `${fillText(page.recipe, { potions: steps })}${trap ? `. ${page.recipeTrap}` : ''}`,
+      // In Piège he pours the potions he is sure of himself, while he speaks: the children pour nothing.
+      detail: `${fillText(trap && page.recipePour ? page.recipePour : page.recipe, { potions: steps })}${trap ? `. ${page.recipeTrap}` : ''}`,
     });
   }
   for (const reaction of content.reactions) {

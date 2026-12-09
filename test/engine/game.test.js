@@ -127,13 +127,13 @@ test("praise is short and not systematic", T, async () => {
 // Piège: candidates are [last step, forbidden]; random() < 0.5 makes the last step explode, the default 0.5 the forbidden one.
 const choices = (f) => f.labCalls("setChoice").map((a) => a[0]);
 
-test("Piège: the Docteur pours the sure potions himself, then a doubt between two marked bottles; the bad one explodes", T, async () => {
+test("Piège: the Docteur pours the sure potions himself while he reads the recipe, then a doubt between two marked bottles; the bad one explodes", T, async () => {
   const f = await play({ script: [MODE("2"), P("rouge"), NEXT] });
   const t = f.trace();
   const from = idx(t, "say:intro");
   assert.deepEqual(
     t.slice(from, idx(t, "lab.reset")).filter((x) => !/setTurn|setObjective|flashPotion|setPrompt/.test(x)),
-    ["say:intro", "say:turn", "lab.pour:bleu", "lab.setChoice", "say:piege_doubt", "lab.setChoice",
+    ["say:intro", "lab.pour:bleu", "say:turn", "lab.setChoice", "say:piege_doubt", "lab.setChoice",
       "lab.pour:rouge", "lab.react:explosion", "emote:scared1", "say:forbidden_hit"],
   );
   // both candidates marked while the child chooses, cleared before the pour; their spoken names in the line

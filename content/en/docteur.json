@@ -12,6 +12,7 @@
   "voicePlayRules": "Only one rule above changes here: you may ask the child what they want to do. Every other rule above still applies, the ones that keep children safe first.",
   "page": {
     "recipe": "Potions to pour, in this order: {potions}",
+    "recipePour": "You pour these potions yourself while you speak, the children pour nothing: {potions}",
     "recipeTrap": "You forgot the last one: do not name any other potion",
     "then": ", then ",
     "result": "Result on the screen: \"{nom}\"",

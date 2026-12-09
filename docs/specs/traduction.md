@@ -72,7 +72,7 @@ Le Docteur Zinzibus est un savant fou placide, pince-sans-rire, de mauvaise foi 
 - pas de question : il n'entend pas la réponse. Seules exceptions : `invent_ask` (qui doit finir par
   une question) et `piege_doubt` ;
 - les intros de recettes nomment les potions dans l'ordre des étapes ; une recette piège (`p01` à
-  `p06`) ne nomme ni la dernière étape ni la potion interdite.
+  `p12`, trois potions) ne nomme ni la dernière étape ni la potion interdite.
 
 ## Les touches
 

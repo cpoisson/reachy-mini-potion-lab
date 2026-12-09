@@ -197,10 +197,10 @@ export function checkData(data) {
 
   // Recipes
   const recipes = data.recipes?.recipes ?? [];
-  if (recipes.length !== 18) problem(`recipes.json: ${recipes.length} recettes, il en faut 18`);
+  if (recipes.length !== 36) problem(`recipes.json: ${recipes.length} recettes, il en faut 36`);
   const expectedIds = [
-    ...Array.from({ length: 12 }, (_, i) => `r${String(i + 1).padStart(2, '0')}`),
-    ...Array.from({ length: 6 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 24 }, (_, i) => `r${String(i + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 12 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`),
   ];
   const recipeIds = recipes.map((r) => r.id);
   for (const id of expectedIds) {
@@ -229,6 +229,7 @@ export function checkData(data) {
       problem(`${where}: forbidden doit être un tableau`);
     } else {
       if (isTrap && forbidden.length !== 1) problem(`${where}: piège sans exactement une potion interdite`);
+      if (isTrap && steps.length !== 3) problem(`${where}: un piège a trois potions (niveau 2) : le Docteur verse les deux premières, l'enfant choisit la troisième`);
       if (!isTrap && forbidden.length !== 0) problem(`${where}: recette sans piège avec une potion interdite`);
       for (const id of forbidden) {
         if (!potionIds.includes(id)) problem(`${where}: potion interdite « ${id} » inconnue`);
@@ -460,6 +461,7 @@ export function checkLanguage(dir, data, reference = null) {
     if (!isText(docteur.voicePlayRules)) {
       problem(`${file}: « voicePlayRules » (seule la règle des questions change, toutes les autres s'appliquent, la sécurité d'abord) manquant`);
     }
+    if (!isText(docteur.page?.recipePour)) problem(`${file}: « page.recipePour » (Piège : le Docteur verse lui-même) manquant`);
     if (!isText(docteur.page?.voiceRound)) problem(`${file}: « page.voiceRound » (début de manche, jeu à la voix) manquant`);
     const needed = [...Object.keys(data.lines ?? {}).filter((c) => !c.startsWith('color_')), ...EXTRA_SITUATIONS];
     if (!situations || typeof situations !== 'object') problem(`${file}: « situations » manquant`);

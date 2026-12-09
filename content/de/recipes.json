@@ -7,20 +7,32 @@
   "r06": { "intro": "Ich wecke meinen Regenschirm. Er schläft seit März. Die lila, die gelbe, dann die rote." },
   "r07": { "intro": "Meine Tafel soll sprechen lernen. Sie wird bestimmt gesprächig. Die orange, die blaue, dann die grüne." },
   "r08": { "intro": "Meine Brille wird singen. Ich bin sicher, das geht. Die rote, die grüne, dann die gelbe." },
-  "r09": {
-    "intro": "Die Gabeln spielen Klavier. Ich habe nichts dagegen. Die blaue, die gelbe, noch mal die blaue, dann die grüne."
-  },
+  "r09": { "intro": "Die Gabeln spielen Klavier. Ich habe nichts dagegen. Die blaue, die gelbe, noch mal die blaue, dann die grüne." },
   "r10": { "intro": "Mein Schreibtisch macht die Welle. Er ist einverstanden. Die orange, die rote, die lila, dann die grüne." },
   "r11": { "intro": "Mein Stuhl soll Spanisch singen. Eine Kleinigkeit. Die grüne, noch mal die grüne, die gelbe, dann die lila." },
   "r12": { "intro": "Mein Pullover soll nach Pizza riechen. Das ist Forschung. Die rote, die blaue, die orange, dann die gelbe." },
-  "p01": { "intro": "Mein Blumentopf soll lachen. Er hat Humor. Zuerst die gelbe. Danach weiß ich nicht mehr." },
-  "p02": { "intro": "Meine Schnecke will eine Brille. Zuerst die lila. Die nächste habe ich vergessen." },
+  "r13": { "intro": "Meine Badewanne will das Meer sehen. Verständlich. Die grüne, dann die lila." },
+  "r14": { "intro": "Ich male dem Mond einen Schnurrbart. Er hat nicht Nein gesagt. Die orange, dann die blaue." },
+  "r15": { "intro": "Mein Kühlschrank hat Albträume. Ich koche ihm einen Tee. Die lila, dann die gelbe." },
+  "r16": { "intro": "Die Kieselsteine im Garten wollen Tango tanzen. Sie bestehen darauf. Die rote, dann die grüne." },
+  "r17": { "intro": "Mein Wecker soll Manieren lernen. Er schreit morgens zu laut. Die gelbe, die orange, dann die blaue." },
+  "r18": { "intro": "Meine Zahnbürste will ein Haustier. Ein kleines. Die grüne, die rote, dann die lila." },
+  "r19": { "intro": "Ich mache Wolken, die man essen kann. Vanille, glaube ich. Die lila, die orange, dann die gelbe." },
+  "r20": { "intro": "Mein Toaster will Pilot werden. Er hat seine Gründe. Die blaue, die rote, dann die grüne." },
+  "r21": { "intro": "Die Pinguine wollen braun werden. Ich kümmere mich um die Sonne. Die gelbe, die lila, noch mal die gelbe, dann die orange." },
+  "r22": { "intro": "Mein Sofa lernt schwimmen. Einen Schwimmring will es nicht. Die grüne, die blaue, die rote, dann noch mal die blaue." },
+  "r23": { "intro": "Meine Suppe will ein Buch schreiben. Einen Krimi. Die lila, die grüne, die orange, dann die rote." },
+  "r24": { "intro": "Ich baue einen Elefantennieser. Vorsicht. Die orange, noch mal die orange, die blaue, dann die lila." },
+  "p01": { "intro": "Mein Blumentopf soll lachen. Er hat Humor. Zuerst die gelbe, dann die blaue. Danach weiß ich nicht mehr." },
+  "p02": { "intro": "Meine Schnecke will eine Brille. Zuerst die lila, dann die grüne. Die nächste habe ich vergessen." },
   "p03": { "intro": "Mein Hamster bekommt einen Schlafanzug. Die blaue, dann die gelbe. Die letzte fällt mir nicht ein." },
   "p04": { "intro": "Mein Wasserkocher soll falsch singen. Er kann das schon. Die rote, dann die orange. Danach Gedächtnisloch." },
-  "p05": {
-    "intro": "Kartoffeln sollen an der Decke wachsen. Platz ist da. Die blaue, die rote, noch mal die blaue. Die letzte ist weg."
-  },
-  "p06": {
-    "intro": "Mein Staubsauger lernt Autofahren. Ich sitze hinten. Die gelbe, die orange, dann die lila. Die letzte, keine Ahnung."
-  }
+  "p05": { "intro": "Kartoffeln sollen an der Decke wachsen. Platz ist da. Die blaue, dann die rote. Die letzte ist weg." },
+  "p06": { "intro": "Mein Staubsauger lernt Autofahren. Ich sitze hinten. Die gelbe, dann die orange. Die letzte, keine Ahnung." },
+  "p07": { "intro": "Mein Regenschirm will den Regen von nahem sehen. Zuerst die rote, dann die orange. Die nächste ist ein Rätsel." },
+  "p08": { "intro": "Meine Teekanne bekommt Ohren. Sie hört schon zu. Zuerst die orange, dann die rote. Danach nichts mehr." },
+  "p09": { "intro": "Mein Bleistift will allein zeichnen. Die grüne, dann die gelbe. Die letzte ist weggeflogen." },
+  "p10": { "intro": "Meine Uhr soll pünktlich sein. Zum ersten Mal. Die lila, dann die rote. Danach Leere." },
+  "p11": { "intro": "Mein Bett reist um die Welt. Das Kissen behalte ich. Die orange, dann die grüne. Die letzte ist vergessen." },
+  "p12": { "intro": "Die verlorenen Socken kommen nach Hause. Alle. Die rote, dann die gelbe. Die letzte ist mit ihnen weg." }
 }

@@ -12,6 +12,7 @@
   "voicePlayRules": "Hier ändert sich nur eine Regel von oben: Du darfst das Kind fragen, was es tun möchte. Alle anderen Regeln oben gelten weiter, zuerst die, die die Kinder schützen.",
   "page": {
     "recipe": "Zu gießende Tränke, in dieser Reihenfolge: {potions}",
+    "recipePour": "Du gießt diese Tränke selbst, während du sprichst, die Kinder gießen nichts: {potions}",
     "recipeTrap": "Du hast den letzten vergessen: Nenne keinen anderen Trank",
     "then": ", dann ",
     "result": "Ergebnis auf dem Bildschirm: „{nom}“",
