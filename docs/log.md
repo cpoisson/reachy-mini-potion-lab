@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+* **Consigne pour secouer** : le Docteur ne l'explique que la première fois (grande barre, ou le lui dire à la voix) ; ensuite une réplique courte suffit (`ask_shake`, `libre_invite`, `invent_ask`, `page.voiceRound`, règles du jeu à la voix) (#112).
 * **Recettes** : trente-six recettes au lieu de dix-huit, dans le même ton (douze de plus en Recette, six de plus en Piège) ; en Piège, toutes ont trois potions : le Docteur verse les deux premières pendant qu'il dicte la recette, sans dire aux enfants de verser (`page.recipePour`), l'enfant choisit la troisième (#110).
 * **Démarrage** : la page servie par le robot attend que l'application réponde au lieu de passer sans robot après trois essais ; au démarrage du robot, le Docteur restait muet et « À la voix » grisé jusqu'au rechargement (#108).
 * **Essais du propriétaire** (#106) : à la voix, l'enfant peut demander de secouer (`game_shake`) ou de jouer à autre chose (`game_menu`, retour au menu) ; personne ne joue : retour à l'écran d'accueil au troisième rappel (60 s de micro ouvert au plus après la dernière entrée) ; Piège : le Docteur verse lui-même les potions dont il est sûr et secoue lui-même après le bon choix, le résultat suit aussitôt. Les deux outils demandent une nouvelle version de l'application `reachy_mini_potion_lab`.
