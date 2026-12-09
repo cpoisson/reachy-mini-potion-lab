@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+* **Trou de mémoire** : le Docteur ne dit plus « trou de mémoire » ni ses traductions (« memory hole »…) ; trois répliques par langue réécrites (`mode_piege`, `piege_doubt`, recette `p04`) (#114).
 * **Consigne pour secouer** : le Docteur ne l'explique que la première fois (grande barre, ou le lui dire à la voix) ; ensuite une réplique courte suffit (`ask_shake`, `libre_invite`, `invent_ask`, `page.voiceRound`, règles du jeu à la voix) (#112).
 * **Recettes** : trente-six recettes au lieu de dix-huit, dans le même ton (douze de plus en Recette, six de plus en Piège) ; en Piège, toutes ont trois potions : le Docteur verse les deux premières pendant qu'il dicte la recette, sans dire aux enfants de verser (`page.recipePour`), l'enfant choisit la troisième (#110).
 * **Démarrage** : la page servie par le robot attend que l'application réponde au lieu de passer sans robot après trois essais ; au démarrage du robot, le Docteur restait muet et « À la voix » grisé jusqu'au rechargement (#108).

@@ -52,7 +52,7 @@
   "mode_piege": [
     "Modo trampa. Olvidé una poción. Ayúdenme a adivinarla.",
     "La trampa. Una de mis pociones hace bum. Cuál, ya no lo sé.",
-    "Modo trampa. Mi memoria tiene agujeros. Elegirán por mí.",
+    "Modo trampa. He perdido una poción. Elegirán por mí.",
     "Trampa. Una poción explota, la otra no. Olvidé cuál. No es culpa mía."
   ],
   "mode_memoire": [
@@ -127,7 +127,7 @@
   "piege_doubt": [
     "Ay, ay. ¿Era {premiere}? ¿O {seconde}, quizá? Elige por mí.",
     "Ya no me acuerdo. ¿Es {premiere} o {seconde}? Elige por mí.",
-    "Laguna de memoria. Quizá {premiere}. O {seconde}. ¿Me ayudas?",
+    "Esa se me escapa. Quizá {premiere}. O {seconde}. ¿Me ayudas?",
     "Mm. ¿Era {premiere} o {seconde}? Una de las dos hace bum. Elige.",
     "Mi memoria se derritió. ¿Era {premiere} o {seconde}? Te toca elegir."
   ],

@@ -52,7 +52,7 @@
   "mode_piege": [
     "Falle. Ich habe einen Trank vergessen. Ihr helft mir beim Raten.",
     "Die Falle. Einer meiner Tränke macht Bumm. Welcher, weiß ich nicht mehr.",
-    "Falle. Mein Gedächtnis hat Löcher. Ihr wählt für mich.",
+    "Falle. Ich habe einen Trank verlegt. Ihr wählt für mich.",
     "Falle. Ein Trank explodiert, der andere nicht. Welcher, ist mir entfallen. Nicht meine Schuld."
   ],
   "mode_memoire": [
@@ -127,7 +127,7 @@
   "piege_doubt": [
     "Oje. War es {premiere}? Oder {seconde}? Such du für mich aus.",
     "Ich weiß nicht mehr. Ist es {premiere} oder {seconde}? Such du aus.",
-    "Gedächtnisloch. Vielleicht {premiere}. Oder {seconde}. Kannst du mir helfen?",
+    "Die ist mir entfallen. Vielleicht {premiere}. Oder {seconde}. Kannst du mir helfen?",
     "Hm. War es {premiere} oder {seconde}? Einer macht Bumm. Wähle.",
     "Mein Gedächtnis ist geschmolzen. War es {premiere} oder {seconde}? Du entscheidest."
   ],

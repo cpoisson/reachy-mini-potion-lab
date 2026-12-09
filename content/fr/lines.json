@@ -52,7 +52,7 @@
   "mode_piege": [
     "Mode piège. J'ai oublié une potion. Vous m'aiderez à la deviner.",
     "Le piège. Une de mes potions fait boum. Laquelle, je ne sais plus.",
-    "Mode piège. Ma mémoire a des trous. Vous choisirez pour moi.",
+    "Mode piège. J'ai égaré une potion. Vous choisirez pour moi.",
     "Piège. Une potion explose, l'autre non. J'ai oublié laquelle. Pas ma faute."
   ],
   "mode_memoire": [
@@ -127,7 +127,7 @@
   "piege_doubt": [
     "Oh là là. C'était {premiere} ? Ou {seconde}, peut-être ? Choisis pour moi.",
     "Je ne sais plus. C'est {premiere} ou {seconde} ? Choisis pour moi.",
-    "Trou de mémoire. Peut-être {premiere}. Ou {seconde}. Tu peux m'aider ?",
+    "Celle-là m'échappe. Peut-être {premiere}. Ou {seconde}. Tu peux m'aider ?",
     "Hm. C'était {premiere} ou {seconde} ? L'une des deux fait boum. Choisis.",
     "Ma mémoire a fondu. C'était {premiere} ou {seconde} ? À toi de choisir."
   ],
