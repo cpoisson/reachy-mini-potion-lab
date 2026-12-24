@@ -100,7 +100,7 @@ def play_recorded_move(deps: ToolDependencies, move: str) -> None:
     deps.movement_manager.queue_move(EmotionQueueMove(move, library))
 
 
-def turn_head(deps: ToolDependencies, yaw_deg: float) -> None:
+def turn_head(deps: ToolDependencies, yaw_deg: float, *, front: bool) -> None:
     """Queue a head turn to ``yaw_deg``, the way the move_head tool does (antennas and body back to rest)."""
     from reachy_mini.utils import create_head_pose
     from reachy_mini_potion_lab.dance_emotion_moves import GotoQueueMove
@@ -117,6 +117,7 @@ def turn_head(deps: ToolDependencies, yaw_deg: float) -> None:
             target_body_yaw=0,
             start_body_yaw=current_head_joints[0],  # body_yaw is first in the head joints
             duration=deps.motion_duration_s,
+            game_look_front=front,
         )
     )
     deps.movement_manager.set_moving_state(deps.motion_duration_s)
@@ -200,7 +201,7 @@ def register_game_methods(
             raise _invalid(f"angle must be a number of degrees, above 0 and at most {MAX_LOOK_ANGLE_DEG:g}")
         robot = _robot()
         yaw = look_yaw_deg(where, screen_side, float(angle))
-        run_later(lambda: turn_head(robot, yaw))
+        run_later(lambda: turn_head(robot, yaw, front=where == "front"))
         return {"ok": True, "where": where, "yaw": yaw}
 
     def _stop(_params: dict[str, Any]) -> dict[str, object]:

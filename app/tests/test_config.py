@@ -55,6 +55,20 @@ def test_transcription_language_at_startup_and_reload(
     assert config.config.REALTIME_TRANSCRIPTION_LANGUAGE == expected_language
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_game_face_tracking_is_independent_of_camera_tool(monkeypatch: pytest.MonkeyPatch, enabled: bool) -> None:
+    """The app can opt into local tracking without exposing the camera tool."""
+    monkeypatch.delenv(config.POTION_LAB_FACE_TRACKING_ENV, raising=False)
+    if enabled:
+        monkeypatch.setenv(config.POTION_LAB_FACE_TRACKING_ENV, "true")
+    monkeypatch.setenv(config.CAMERA_ENABLED_ENV, "false")
+    monkeypatch.setattr(config.config, "POTION_LAB_FACE_TRACKING", not enabled)
+    monkeypatch.setattr(config.config, "CAMERA_ENABLED", False)
+    config.refresh_runtime_config_from_env()
+    assert config.config.POTION_LAB_FACE_TRACKING is enabled
+    assert config.config.CAMERA_ENABLED is False
+
+
 @pytest.mark.parametrize("name", ["LOCAL_VAD_ENABLED", "LOCAL_BARGE_IN_ENABLED", "GESTURES_ENABLED"])
 @pytest.mark.parametrize("raw_value, expected", [(None, True), ("true", True), ("false", False)])
 def test_speech_and_gesture_flags_default_on_and_follow_environment(

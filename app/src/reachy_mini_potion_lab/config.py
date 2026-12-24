@@ -93,6 +93,7 @@ HF_REALTIME_WS_URL_ENV = "HF_REALTIME_WS_URL"
 REALTIME_TRANSCRIPTION_LANGUAGE_ENV = "REALTIME_TRANSCRIPTION_LANGUAGE"
 MEMORY_ENABLED_ENV = "REACHY_MINI_MEMORY_ENABLED"
 CAMERA_ENABLED_ENV = "REACHY_MINI_CAMERA_ENABLED"
+POTION_LAB_FACE_TRACKING_ENV = "POTION_LAB_FACE_TRACKING"
 INSTANCE_PATH_ENV = "REACHY_MINI_INSTANCE_PATH"
 # Folder beside the daemon config holding this app's data. Not "conversation_app": the official
 # conversation app uses that one, and the two apps must not share memory, settings or voices.
@@ -386,6 +387,7 @@ class Config:
     # Zinzibus: no memory and no camera unless asked; the game uses neither. Pollen's app defaults both to True.
     MEMORY_ENABLED = _env_flag(MEMORY_ENABLED_ENV, default=False)
     CAMERA_ENABLED = _env_flag(CAMERA_ENABLED_ENV, default=False)
+    POTION_LAB_FACE_TRACKING = _env_flag(POTION_LAB_FACE_TRACKING_ENV)
     LOCAL_VAD_ENABLED = _env_flag("LOCAL_VAD_ENABLED", default=True)
     LOCAL_BARGE_IN_ENABLED = _env_flag("LOCAL_BARGE_IN_ENABLED", default=True)
     GESTURES_ENABLED = _env_flag("GESTURES_ENABLED", default=True)
@@ -507,6 +509,7 @@ def refresh_runtime_config_from_env() -> None:
     # Zinzibus: off by default, as in Config.
     config.MEMORY_ENABLED = _env_flag(MEMORY_ENABLED_ENV, default=False)
     config.CAMERA_ENABLED = _env_flag(CAMERA_ENABLED_ENV, default=False)
+    config.POTION_LAB_FACE_TRACKING = _env_flag(POTION_LAB_FACE_TRACKING_ENV)
     config.LOCAL_VAD_ENABLED = _env_flag("LOCAL_VAD_ENABLED", default=True)
     config.LOCAL_BARGE_IN_ENABLED = _env_flag("LOCAL_BARGE_IN_ENABLED", default=True)
     config.GESTURES_ENABLED = _env_flag("GESTURES_ENABLED", default=True)

@@ -96,7 +96,7 @@ Press "Forget the players" in the settings, then remove the app from the robot's
 
 ## For parents
 
-- The camera is never used.
+- The camera is off by default. Optional face tracking uses it on the robot only; no images are saved or sent to the voice service.
 - The microphone is open only while the game waits for a child, and you can play without it ("With the keyboard").
 - What the microphone hears goes over the internet to Pollen Robotics' voice service on Hugging Face.
 - First names are optional. They stay in the browser, and go to the robot and to that service for the current game.
@@ -121,6 +121,14 @@ Doctor says the game's lines. After about 60 seconds without anyone playing (no 
 the Doctor), the game goes back to its title screen and stops listening; press the space bar to play again. The
 microphone also closes while the page is hidden (another tab, a minimised window). With the keyboard it is off,
 except while the Invention game waits for an answer or an adult holds `p` (30 seconds at most).
+
+### Optional face tracking
+
+To let the Doctor follow the closest face, set `POTION_LAB_FACE_TRACKING=true` in the app instance’s `.env`
+(or in its launch environment) and restart the app. It uses Reachy Mini’s built-in tracker, not face recognition.
+Tracking pauses during game moves and while the Doctor looks at the screen or away. When the Doctor faces the
+players, it can run whenever the app is running, even if the game page is closed. Set the option back to `false`
+and restart to turn it off. Launching with `--no-camera` overrides the option.
 
 ### First names
 

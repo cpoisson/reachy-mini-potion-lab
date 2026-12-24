@@ -197,9 +197,17 @@ def test_look_defaults_to_screen_on_the_left_at_25_degrees() -> None:
     assert result == {"ok": True, "where": "screen", "yaw": 25.0}
     queued = game.deps.movement_manager.queue_move.call_args.args[0]  # type: ignore[union-attr]
     assert isinstance(queued, GotoQueueMove)
+    assert queued.game_look_front is False
     assert queued.start_body_yaw == 0.05
     assert queued.target_antennas == (0, 0)
     game.deps.movement_manager.set_moving_state.assert_called_once_with(game.deps.motion_duration_s)  # type: ignore[union-attr]
+
+
+def test_front_look_marks_the_move_as_facing_players() -> None:
+    """Finishing a front look lets the game follow faces again."""
+    deps = _deps()
+    _Game(deps).call("game.look", {"where": "front"})
+    assert deps.movement_manager.queue_move.call_args.args[0].game_look_front is True
 
 
 def test_look_turns_the_head_by_the_requested_yaw(monkeypatch: pytest.MonkeyPatch) -> None:

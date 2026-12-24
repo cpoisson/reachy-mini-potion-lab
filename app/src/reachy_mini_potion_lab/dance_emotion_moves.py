@@ -116,8 +116,11 @@ class GotoQueueMove(Move):  # type: ignore
         target_body_yaw: float = 0,
         start_body_yaw: float | None = None,
         duration: float = 1.0,
+        *,
+        game_look_front: bool | None = None,
     ):
-        """Initialize a GotoQueueMove."""
+        """Initialize a GotoQueueMove, optionally marking a game look direction."""
+        self.game_look_front = game_look_front
         self._duration = duration
         self.target_head_pose = target_head_pose
         self.start_head_pose = start_head_pose
