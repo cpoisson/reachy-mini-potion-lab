@@ -3,6 +3,7 @@
 ## 2026-12-24
 
 * **Application** : son code Python est dans ce dépôt (`app/`), et `app/scripts/deploy.sh` déploie l'application et le jeu depuis le même commit de GitHub ; voir [release.md](release.md) (#120).
+* **SafeShell** : l'application envoie toutes les consignes de la tête par [SafeShell](https://github.com/cpoisson/reachy-mini-safeshell), qui garde la tête et les tiges à distance de la coque (#124).
 
 ## 2026-12-09
 

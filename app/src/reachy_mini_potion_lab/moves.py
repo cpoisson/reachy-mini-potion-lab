@@ -22,6 +22,7 @@ Safety
 - While listening, a pose left behind by a cut-off move glides slowly back to rest (`SettleMove`).
 - Interpolations and blends are used to avoid jumps at all times.
 - `set_target` errors are rate-limited in logs.
+- SafeShell keeps the head and rods off the body shell.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from collections import deque
 from dataclasses import dataclass
 
 import numpy as np
+import reachy_mini_safeshell as safeshell
 from numpy.typing import NDArray
 
 from reachy_mini import ReachyMini
@@ -303,6 +305,8 @@ class MovementManager:
         self._last_set_target_err = 0.0
         self._set_target_err_interval = 1.0  # seconds between error logs
         self._set_target_err_suppressed = 0
+        # Zinzibus: every head target goes through SafeShell.
+        self._safe = safeshell.guard(self.current_robot, rate_hz=CONTROL_LOOP_FREQUENCY_HZ)
 
         # Cross-thread signalling
         self._command_queue: "Queue[Tuple[str, Any]]" = Queue()
@@ -699,7 +703,7 @@ class MovementManager:
     ) -> None:
         """Send the pose to the robot with throttled error logging."""
         try:
-            self.current_robot.set_target(head=head, antennas=antennas, body_yaw=body_yaw)
+            sent = self._safe.set_target(head, antennas, body_yaw)
         except Exception as e:
             now = self._now()
             if now - self._last_set_target_err >= self._set_target_err_interval:
@@ -712,8 +716,9 @@ class MovementManager:
             else:
                 self._set_target_err_suppressed += 1
         else:
-            with self._status_lock:
-                self._last_commanded_pose = clone_full_body_pose((head, antennas, body_yaw))
+            if sent is not None:  # None: no safe pose, the head keeps its last one
+                with self._status_lock:
+                    self._last_commanded_pose = clone_full_body_pose((sent[0], antennas, sent[1]))
 
     def _update_frequency_stats(
         self,
