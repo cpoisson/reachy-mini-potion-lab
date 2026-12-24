@@ -12,7 +12,7 @@ authors = [
 ]
 description = "Doctor Zinzibus's Potion Lab: a potion game for children, played with Reachy Mini"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "certifi>=2026.10.19",
     "pip>=26.2.2",
@@ -36,6 +36,8 @@ dependencies = [
     "reachy_mini_dances_library",
     # Zinzibus: 1.15.1 at least, older SDKs lack the Origin check on /rpc.
     "reachy-mini>=1.15.1",
+    # Keeps the head and rods off the body shell.
+    "reachy-mini-safeshell>=0.1.0a4",
     "mcp>=2.0,<3",
     "mcp-types>=2.0,<3",
     "httpx2>=2.5.0",
@@ -66,6 +68,7 @@ exclude-newer = "7 days"
 "reachy-mini-dances-library" = false
 "reachy-mini-motor-controller" = false
 "reachy-mini-rust-kinematics" = false
+"reachy-mini-safeshell" = false
 "pollen-bmi088-imu-library" = false
 "rustypot" = false
 "winnie-nfc" = false

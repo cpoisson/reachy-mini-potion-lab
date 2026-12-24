@@ -328,3 +328,24 @@ def test_a_new_move_starts_from_the_pose_the_robot_holds() -> None:
     assert np.allclose(head, target)
     assert antennas == pytest.approx((0.0, 0.0))
     assert body_yaw == pytest.approx(0.0)
+
+
+def test_safeshell_changes_a_pose_inside_the_shell_and_leaves_the_rest_alone() -> None:
+    """An ordinary pose and the antennas go out as they are; a head driven into the shell does not."""
+    neutral = create_head_pose(0, 0, 0, 0, 0, 0, degrees=True)
+    robot = MagicMock()
+    robot.get_current_head_pose.return_value = neutral
+    robot.get_current_joint_positions.return_value = ([0.0] * 7, [0.0, 0.0])
+    manager = MovementManager(robot)
+    assert manager._safe.active
+    manager._issue_control_command(neutral, (0.3, -0.3), 0.0)
+    assert np.allclose(robot.set_target.call_args.kwargs["head"], neutral)
+
+    for step in range(1, 61):  # down to the worst frame of "dying1", in steps as a move does
+        k = step / 60
+        into_shell = create_head_pose(0, 0, -25 * k, 30 * k, 22.5 * k, 0, degrees=True, mm=True)
+        manager._issue_control_command(into_shell, (0.3, -0.3), 0.0)
+    sent = robot.set_target.call_args.kwargs
+    assert not np.allclose(sent["head"], into_shell)
+    assert sent["antennas"] == (0.3, -0.3)
+    assert np.allclose(manager._last_commanded_pose[0], sent["head"])
