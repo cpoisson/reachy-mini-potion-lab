@@ -40,7 +40,7 @@ from reachy_mini import ReachyMini
 from reachy_mini.utils import create_head_pose
 from reachy_mini.motion.move import Move
 from reachy_mini.utils.interpolation import compose_world_offset, linear_pose_interpolation
-from reachy_mini_potion_lab.dance_emotion_moves import EmotionQueueMove
+from reachy_mini_potion_lab.dance_emotion_moves import GotoQueueMove, EmotionQueueMove
 
 
 logger = logging.getLogger(__name__)
@@ -258,10 +258,16 @@ class MovementManager:
     def __init__(
         self,
         current_robot: ReachyMini,
+        *,
+        game_face_tracking: bool = False,
     ):
         """Initialize movement manager."""
         self.current_robot = current_robot
         self._head_tracking = False
+        self._game_face_tracking = game_face_tracking
+        self._game_look_front = True
+        self._game_tracking_weight: float | None = None
+        self._game_tracking_retry_at = 0.0
 
         # Single timing source for durations
         self._now = time.monotonic
@@ -457,6 +463,8 @@ class MovementManager:
                 self._antenna_unfreeze_blend = 0.0
             self.state.update_activity()
         elif command == "set_head_tracking":
+            if self._game_face_tracking:
+                return  # The game, not the conversation tool, owns tracking.
             enabled = bool(payload)
             if self._head_tracking == enabled:
                 return
@@ -514,6 +522,8 @@ class MovementManager:
                 move = self.move_queue.popleft()
                 self.state.current_move = move
                 self.state.move_start_time = current_time
+                if isinstance(move, GotoQueueMove) and move.game_look_front is not None:
+                    self._game_look_front = move.game_look_front
                 if isinstance(move, (BreathingMove, SettleMove)) or self.state.last_primary_pose is None:
                     self._blend = None
                 else:
@@ -626,6 +636,25 @@ class MovementManager:
         self._manage_move_queue(current_time)
         self._manage_breathing(current_time)
         self._manage_listening_settle(current_time)
+
+    def _update_game_tracking(self, now: float) -> None:
+        """Follow faces only when facing the players and no authored move owns the head."""
+        if not self._game_face_tracking or now < self._game_tracking_retry_at:
+            return
+        move_in_progress = any(
+            move is not None and not isinstance(move, (BreathingMove, SettleMove))
+            for move in (self.state.current_move, *self.move_queue)
+        )
+        weight = 1.0 if self._game_look_front and not move_in_progress else 0.0
+        if weight == self._game_tracking_weight or (weight == 0.0 and self._game_tracking_weight is None):
+            return
+        try:
+            self.current_robot.start_head_tracking(weight=weight)
+        except Exception as exc:
+            self._game_tracking_retry_at = now + 5.0
+            logger.warning("Could not change Potion Lab face tracking: %s", exc)
+        else:
+            self._game_tracking_weight = weight
 
     def _calculate_blended_antennas(self, target_antennas: Tuple[float, float]) -> Tuple[float, float]:
         """Blend target antennas with listening freeze state and update blending."""
@@ -774,9 +803,10 @@ class MovementManager:
             self._thread = None
         logger.debug("Move worker stopped")
 
-        if self._head_tracking:
+        if self._head_tracking or self._game_tracking_weight is not None:
             try:
                 self.current_robot.stop_head_tracking()
+                self._game_tracking_weight = None
             except Exception as e:
                 logger.warning("Failed to stop head tracking: %s", e)
 
@@ -859,6 +889,7 @@ class MovementManager:
 
             # 2) Manage the primary move queue (start new move, end finished move, breathing)
             self._update_primary_motion(loop_start)
+            self._update_game_tracking(loop_start)
 
             # 3) Build the primary full-body pose for this tick
             head, antennas, body_yaw = self._get_primary_pose(loop_start)

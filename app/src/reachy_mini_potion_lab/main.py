@@ -193,7 +193,10 @@ def run(
 
     app_lifecycle.wake_up_if_sleeping(robot, logger)
 
-    movement_manager = MovementManager(current_robot=robot)
+    movement_manager = MovementManager(
+        current_robot=robot,
+        game_face_tracking=not args.no_camera and config.POTION_LAB_FACE_TRACKING,
+    )
 
     deps = ToolDependencies(
         reachy_mini=robot,

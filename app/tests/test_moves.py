@@ -83,6 +83,74 @@ def test_listening_applies_immediately_and_preserves_queued_changes(monkeypatch:
     assert not manager.get_status()["is_listening"]
 
 
+def test_game_face_tracking_is_off_by_default() -> None:
+    """The app does not start the tracker without an explicit opt-in."""
+    robot = MagicMock()
+    manager = MovementManager(robot)
+    manager._update_game_tracking(manager._now())
+    robot.start_head_tracking.assert_not_called()
+
+
+def test_game_face_tracking_yields_to_moves_and_nonfront_looks() -> None:
+    """Moves own the head until they finish, and a look away keeps tracking paused."""
+    robot = MagicMock()
+    manager = MovementManager(robot, game_face_tracking=True)
+    manager.idle_inactivity_delay = float("inf")
+    start = manager._now()
+
+    def tick(elapsed: float) -> None:
+        now = start + elapsed
+        manager._poll_signals(now)
+        manager._update_primary_motion(now)
+        manager._update_game_tracking(now)
+
+    def look(front: bool) -> GotoQueueMove:
+        return GotoQueueMove(np.eye(4, dtype=np.float32), duration=1.0, game_look_front=front)
+
+    tick(0.0)
+    # A primary move with no look direction pauses tracking only while in progress.
+    manager.queue_move(GotoQueueMove(np.eye(4, dtype=np.float32), duration=1.0))
+    tick(1.0)
+    tick(2.0)
+
+    manager.queue_move(look(front=False))
+    tick(3.0)
+    tick(4.0)
+    # A cancelled return to front must not re-enable tracking.
+    manager.queue_move(look(front=True))
+    manager.clear_move_queue()
+    tick(5.0)
+    assert robot.start_head_tracking.call_args_list == [
+        call(weight=1.0),
+        call(weight=0.0),
+        call(weight=1.0),
+        call(weight=0.0),
+    ]
+
+    manager.queue_move(look(front=True))
+    tick(6.0)
+    assert robot.start_head_tracking.call_args == call(weight=0.0)
+    tick(7.0)
+    assert robot.start_head_tracking.call_args == call(weight=1.0)
+    assert robot.start_head_tracking.call_count == 5
+
+
+def test_stop_releases_game_tracking_even_when_paused() -> None:
+    """Shutdown tears down the tracker even after a screen or away look paused it."""
+    robot = MagicMock()
+    robot.get_current_head_pose.return_value = np.eye(4)
+    robot.get_current_joint_positions.return_value = ([0.0] * 6, [0.0, 0.0])
+    manager = MovementManager(robot, game_face_tracking=True)
+    manager.start()
+    try:
+        assert _wait_for(lambda: call(weight=1.0) in robot.start_head_tracking.call_args_list)
+        manager.queue_move(GotoQueueMove(np.eye(4, dtype=np.float32), game_look_front=False))
+        assert _wait_for(lambda: call(weight=0.0) in robot.start_head_tracking.call_args_list)
+    finally:
+        manager.stop(reset_to_neutral=False)
+    robot.stop_head_tracking.assert_called_once()
+
+
 def test_head_tracking_follows_speaking() -> None:
     """Once enabled, tracking owns the head when idle and releases it while the assistant speaks."""
     robot = MagicMock()

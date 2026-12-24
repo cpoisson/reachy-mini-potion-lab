@@ -12,7 +12,12 @@ l'enfant, mais pas pendant que le Docteur dit les phrases du jeu. Au bout d'envi
 ne joue (ni touche, ni clic, ni parole au Docteur), le jeu revient à son écran d'accueil et n'écoute plus ;
 appuyez sur la grande barre pour rejouer. Le micro se coupe aussi tant que la page est cachée (autre onglet,
 fenêtre réduite). Le reste du temps il est coupé, sauf quand le jeu Invention attend une réponse ou qu'un adulte
-maintient la touche P (30 secondes au plus). La caméra n'est pas utilisée.
+maintient la touche P (30 secondes au plus).
+
+La caméra est désactivée par défaut. Si vous activez le suivi dans la configuration de l'application
+(`POTION_LAB_FACE_TRACKING=true`), le robot suit le visage le plus proche sans chercher à savoir qui c'est.
+Le suivi peut fonctionner même si la page du jeu est fermée, tant que l'application tourne sur le robot.
+Les images sont traitées sur le robot, sans enregistrement ni envoi au service de voix.
 
 Les prénoms que vous tapez sont gardés dans ce navigateur et envoyés au robot et à ce service pour la partie en
 cours ; l'application ne les garde qu'en mémoire et ne les écrit jamais sur le robot. D'autres applications du
