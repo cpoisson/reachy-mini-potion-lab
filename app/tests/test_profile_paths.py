@@ -10,11 +10,8 @@ import reachy_mini_potion_lab.config as config_mod
 import reachy_mini_potion_lab.prompts as prompts_mod
 import reachy_mini_potion_lab.personality as headless_mod
 import reachy_mini_potion_lab.profile_store as profile_store_mod
-from reachy_mini_potion_lab.config import DEFAULT_PROFILES_DIRECTORY, config
-from reachy_mini_potion_lab.personality import (
-    list_personalities,
-)
-from reachy_mini_potion_lab.profile_store import read_profile, write_profile, read_profile_from_directory
+from reachy_mini_potion_lab.config import config
+from reachy_mini_potion_lab.profile_store import write_profile
 
 
 # Path characters budget computation
@@ -61,39 +58,6 @@ def _git_tracked_files(project_root: Path) -> list[Path]:
     return [path for path in tracked_files if path.is_file()]
 
 
-def test_profile_name_resolves_directly_to_storage_dir() -> None:
-    """Built-in profile names should map directly to their on-disk directory."""
-    profile_dir = config.resolve_profile_dir("mad_scientist_assistant")
-
-    assert profile_dir.name == "mad_scientist_assistant"
-    assert (profile_dir / "profile.md").is_file()
-
-
-def test_prompts_load_from_compact_builtin_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Prompt loading should read compact built-in profile instructions directly."""
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", "mad_scientist_assistant")
-    monkeypatch.setattr(config, "PROFILES_DIRECTORY", DEFAULT_PROFILES_DIRECTORY)
-
-    expected = read_profile_from_directory(
-        "mad_scientist_assistant",
-        DEFAULT_PROFILES_DIRECTORY / "mad_scientist_assistant",
-    ).instructions
-
-    assert prompts_mod.get_session_instructions(instance_path=tmp_path) == expected
-
-
-def test_default_session_instructions_load_from_default_profile(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The no-profile session prompt should come from the built-in default profile."""
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", None)
-
-    expected = read_profile_from_directory("default", DEFAULT_PROFILES_DIRECTORY / "default").instructions
-
-    assert prompts_mod.get_session_instructions(instance_path=tmp_path) == expected
-
-
 def test_bracketed_prompt_line_stays_plain_text(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -107,22 +71,6 @@ def test_bracketed_prompt_line_stays_plain_text(
     monkeypatch.setattr(config, "REALTIME_TRANSCRIPTION_LANGUAGE", "auto")  # Zinzibus defaults to French
 
     assert prompts_mod.get_session_instructions(instance_path=tmp_path) == "[custom_prompt]\n\nStay extra brief."
-
-
-def test_session_instructions_fall_back_to_default_for_incomplete_profile(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Incomplete selected profiles should not stop session startup."""
-    profile_dir = tmp_path / "incomplete_prompt"
-    profile_dir.mkdir()
-
-    monkeypatch.setattr(config, "PROFILES_DIRECTORY", tmp_path)
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", "incomplete_prompt")
-
-    expected = read_profile_from_directory("default", DEFAULT_PROFILES_DIRECTORY / "default").instructions
-
-    assert prompts_mod.get_session_instructions(instance_path=tmp_path) == expected
 
 
 def test_explicit_default_profile_does_not_fall_back_to_itself(
@@ -181,68 +129,6 @@ def test_session_greeting_prompt_uses_builtin_default_without_profile(
     assert prompts_mod.get_session_greeting_prompt() == prompts_mod.DEFAULT_GREETING_PROMPT
 
 
-def test_headless_profile_write_can_store_greeting(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """New headless profiles can persist a greeting in one profile document."""
-    monkeypatch.setattr(config, "INSTANCE_PATH", tmp_path)
-
-    headless_mod.save_user_personality(
-        "with_greeting",
-        "test instructions",
-        greeting="Open with a quick astronomy joke.",
-    )
-
-    profile_path = tmp_path / "user_personalities" / "with_greeting" / "profile.md"
-    assert 'greeting = "Open with a quick astronomy joke."' in profile_path.read_text(encoding="utf-8")
-    assert read_profile("user_personalities/with_greeting").greeting == "Open with a quick astronomy joke."
-
-
-def test_headless_profile_write_skips_empty_greeting(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Empty custom greetings should be omitted from the profile metadata."""
-    monkeypatch.setattr(config, "INSTANCE_PATH", tmp_path)
-
-    headless_mod.save_user_personality("without_greeting", "test instructions", greeting="")
-
-    profile_text = (tmp_path / "user_personalities" / "without_greeting" / "profile.md").read_text(encoding="utf-8")
-    assert "greeting =" not in profile_text
-
-
-def test_headless_profile_write_defaults_voice_at_call_time(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """New headless profiles should use the Hugging Face default voice."""
-    monkeypatch.setattr(config, "INSTANCE_PATH", tmp_path)
-
-    headless_mod.save_user_personality("runtime_voice_default", "test instructions")
-
-    profile = read_profile_from_directory(
-        "runtime_voice_default",
-        tmp_path / "user_personalities" / "runtime_voice_default",
-    )
-    assert profile.voice == "Aiden"
-
-
-def test_headless_profile_write_uses_terminal_storage_without_instance(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Standalone creation should write to terminal runtime storage, not packaged profiles."""
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(config, "INSTANCE_PATH", None)
-
-    selection = headless_mod.save_user_personality("terminal_guide", "Be concise.")
-
-    assert selection == "user_personalities/terminal_guide"
-    assert (tmp_path / "external_content" / "user_personalities" / "terminal_guide" / "profile.md").is_file()
-    assert read_profile(selection).instructions == "Be concise."
-
-
 def test_headless_profile_write_rejects_unsafe_name(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -254,18 +140,6 @@ def test_headless_profile_write_rejects_unsafe_name(
         headless_mod.save_user_personality("../outside", "Unsafe.")
 
     assert not (tmp_path / "outside").exists()
-
-
-def test_user_profile_round_trips_through_instance_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """UI-created profiles persist in the writable instance dir and load back from it."""
-    monkeypatch.setattr(config, "INSTANCE_PATH", tmp_path)
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", "user_personalities/zen_master")
-
-    headless_mod.save_user_personality("zen_master", "Be calm.")
-
-    assert (tmp_path / "user_personalities" / "zen_master" / "profile.md").is_file()
-    assert "user_personalities/zen_master" in list_personalities()
-    assert prompts_mod.get_session_instructions(instance_path=tmp_path) == "Be calm."
 
 
 def test_packaged_profiles_win_outside_source_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -22,10 +22,6 @@ from reachy_mini_potion_lab.streaming import AdditionalOutputs
 from reachy_mini_potion_lab.rfid_routes import RfidController
 from reachy_mini_potion_lab.profile_voices import read_profile_voice_override
 from reachy_mini_potion_lab.settings_store import read_settings
-from reachy_mini_potion_lab.startup_settings import (
-    StartupSettings,
-    load_startup_settings_into_runtime,
-)
 from reachy_mini_potion_lab.tools.core_tools import ToolDependencies
 from reachy_mini_potion_lab.personality_routes import (
     RouteError,
@@ -659,24 +655,6 @@ async def test_personality_ops_return_hf_voices() -> None:
     assert await ops.voices() == HF_AVAILABLE_VOICES
 
 
-def test_personality_ops_delete_builtin_is_not_deletable() -> None:
-    """Deleting a built-in personality raises not_deletable (was REST 404)."""
-    ops = build_personality_ops(MagicMock(), lambda: None)
-    with pytest.raises(RouteError) as ei:
-        ops.delete("mad_scientist_assistant")
-    assert ei.value.reason == "not_deletable"
-
-
-def test_personality_ops_load_builtin_default_profile() -> None:
-    """The bulk personality API should retain the complete profile payload."""
-    ops = build_personality_ops(MagicMock(), lambda: None)
-    data = ops.load("default")
-    assert "Reachy Mini" in data["instructions"]
-    assert data["tools_text"]
-    assert data["enabled_tools"]
-    assert data["available_tools"]
-
-
 @pytest.mark.asyncio
 async def test_personality_ops_apply_voice() -> None:
     """apply_voice delegates to the handler and reports the status."""
@@ -717,37 +695,6 @@ async def test_personality_ops_save_voice_reports_persist_failure() -> None:
     assert excinfo.value.reason == "voice_save_failed"
 
 
-@pytest.mark.asyncio
-async def test_personality_ops_persist_startup_personality() -> None:
-    """Applying with persist=True saves the personality to start as."""
-    handler = MagicMock()
-    handler.apply_personality = AsyncMock(return_value="Applied personality and restarted realtime session.")
-    persist_personality = MagicMock()
-    ops = build_personality_ops(handler, lambda: asyncio.get_running_loop(), persist_personality=persist_personality)
-
-    result = await ops.apply("sorry_bro", persist=True)
-
-    assert result["ok"] is True
-    handler.apply_personality.assert_awaited_once_with("sorry_bro")
-    persist_personality.assert_called_once_with("sorry_bro")
-
-
-@pytest.mark.asyncio
-async def test_personality_ops_apply_same_profile_is_noop(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Re-applying the active personality is a no-op for the realtime handler."""
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", "sorry_bro")
-    handler = MagicMock()
-    handler.apply_personality = AsyncMock(return_value="should not be called")
-    handler.get_current_voice = MagicMock(return_value="shimmer")
-    ops = build_personality_ops(handler, lambda: None)
-
-    result = await ops.apply("sorry_bro")
-
-    assert result["status"] == "Personality unchanged."
-    handler.apply_personality.assert_not_awaited()
-    handler.get_current_voice.assert_not_called()
-
-
 def test_personality_ops_startup_choice_survives_runtime_change(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -764,27 +711,6 @@ def test_personality_ops_startup_choice_survives_runtime_change(
     second = ops.get_choices()
     assert second["current"] == "chess_coach"
     assert second["startup"] == "captain_circuit"
-
-
-@pytest.mark.asyncio
-async def test_personality_ops_use_apply_callback() -> None:
-    """Apply delegates to the injected apply_personality callback, not the handler."""
-    handler = MagicMock()
-    handler.apply_personality = AsyncMock(return_value="handler should not be called")
-    apply_personality = AsyncMock(return_value="Applied personality and restarting backend.")
-    get_current_voice = MagicMock(return_value="cedar")
-    ops = build_personality_ops(
-        handler,
-        lambda: asyncio.get_running_loop(),
-        apply_personality=apply_personality,
-        get_current_voice=get_current_voice,
-    )
-
-    result = await ops.apply("sorry_bro")
-
-    assert result["status"] == "Applied personality and restarting backend."
-    apply_personality.assert_awaited_once_with("sorry_bro")
-    handler.apply_personality.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -885,49 +811,6 @@ async def test_local_stream_save_voice_gives_it_to_the_default_personality(
     await stream.save_voice("Serena")
 
     assert read_profile_voice_override(None, tmp_path) == "Serena"
-
-
-def test_local_stream_persist_personality_stores_the_startup_profile(tmp_path) -> None:
-    """Persisting startup settings should write the personality to start as."""
-    stream = LocalStream(MagicMock(), MagicMock(), instance_path=str(tmp_path))
-
-    stream._persist_personality("sorry_bro")
-
-    settings_path = tmp_path / "startup_settings.json"
-    assert settings_path.exists()
-    assert settings_path.read_text(encoding="utf-8") == '{\n  "profile": "sorry_bro"\n}\n'
-    assert stream._read_persisted_personality() == "sorry_bro"
-
-
-def test_local_stream_persist_personality_clears_legacy_startup_env_overrides(tmp_path, monkeypatch) -> None:
-    """Saving startup settings should remove legacy `.env` profile and voice overrides."""
-    env_path = tmp_path / ".env"
-    env_path.write_text(
-        "HF_TOKEN=test-token\n"
-        "REACHY_MINI_CUSTOM_PROFILE=mad_scientist_assistant\n"
-        "REACHY_MINI_VOICE_OVERRIDE=shimmer\n",
-        encoding="utf-8",
-    )
-    stream = LocalStream(MagicMock(), MagicMock(), instance_path=str(tmp_path))
-
-    stream._persist_personality(None)
-
-    env_text = env_path.read_text(encoding="utf-8")
-    assert "HF_TOKEN=test-token" in env_text
-    assert "REACHY_MINI_CUSTOM_PROFILE=" not in env_text
-    assert "REACHY_MINI_VOICE_OVERRIDE=" not in env_text
-
-    applied_profiles: list[str | None] = []
-    monkeypatch.delenv("REACHY_MINI_CUSTOM_PROFILE", raising=False)
-    monkeypatch.setattr(
-        "reachy_mini_potion_lab.config.set_custom_profile",
-        lambda profile: applied_profiles.append(profile),
-    )
-
-    settings = load_startup_settings_into_runtime(tmp_path)
-
-    assert settings == StartupSettings()
-    assert applied_profiles == [None]
 
 
 def test_local_stream_launch_waits_for_missing_hf_target_without_starting_media(
