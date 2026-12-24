@@ -60,7 +60,7 @@ port, `ROBOT_URL` the robot (`http://reachy-mini.local:8000` by default).
 The engine gets the screen, the voice, the robot's moves, the inputs and the clock as one object passed in, so
 the tests run every game without a robot or a browser.
 
-To test the app (Python 3.11 or later, with [uv](https://docs.astral.sh/uv/)):
+To test the app (Python 3.12 or later, with [uv](https://docs.astral.sh/uv/)):
 
 ```sh
 app/scripts/sync_game.sh   # copies the game into the app

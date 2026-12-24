@@ -6,7 +6,7 @@ Pollen Robotics.
 
 - Pollen Robotics' conversation app code is under the Apache License 2.0 (`LICENSE`). The files this fork changed
   carry a comment starting with `Zinzibus:` where they differ: `pyproject.toml`, `setup.py`, `.env.example`,
-  `main.py`, `config.py`, `console.py`, `prompts.py`, `huggingface_realtime.py`, `personality_routes.py`,
+  `main.py`, `moves.py`, `config.py`, `console.py`, `prompts.py`, `huggingface_realtime.py`, `personality_routes.py`,
   `language_routes.py`, `avatars.py`, `tools/core_tools.py`, `tools/remember.py`, `tools/forget.py`, and the
   tests adapted to these changes. Pollen's package `reachy_mini_conversation_app` is renamed
   `reachy_mini_potion_lab` throughout (imports, main class, script, entry point), a change no marker repeats in
