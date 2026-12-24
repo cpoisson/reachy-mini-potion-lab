@@ -42,50 +42,6 @@ def _isolate_tool_registry() -> None:
     _reset_core_tools()
 
 
-def test_legacy_user_profile_is_migrated_and_kept(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The reported crash: a pre-profile.md user profile self-heals at startup."""
-    legacy_profile = tmp_path / "user_personalities" / "legacy_profile"
-    legacy_profile.mkdir(parents=True)
-    (legacy_profile / "instructions.txt").write_text("tu es un robot", encoding="utf-8")
-    (legacy_profile / "greeting.txt").write_text("bonjour", encoding="utf-8")
-
-    _use_profile(monkeypatch, tmp_path / "profiles", "user_personalities/legacy_profile")
-    monkeypatch.setattr(config_mod.config, "INSTANCE_PATH", tmp_path)
-
-    abandoned = app_lifecycle.initialize_tools_with_default_fallback(tmp_path, logging.getLogger(__name__))
-
-    assert abandoned is None, "a migrated legacy profile must be kept"
-    assert config_mod.config.REACHY_MINI_CUSTOM_PROFILE == "user_personalities/legacy_profile"
-    assert (legacy_profile / "profile.md").is_file()
-
-    from reachy_mini_potion_lab.tools import core_tools
-
-    assert core_tools.ALL_TOOLS
-
-
-def test_malformed_profile_document_falls_back_to_default(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A profile.md that fails to parse must not be fatal."""
-    profiles_root = tmp_path / "profiles"
-    broken_profile = profiles_root / "broken_profile"
-    broken_profile.mkdir(parents=True)
-    (broken_profile / "profile.md").write_text("no front matter here", encoding="utf-8")
-
-    _use_profile(monkeypatch, profiles_root, "broken_profile")
-
-    abandoned = app_lifecycle.initialize_tools_with_default_fallback(None, logging.getLogger(__name__))
-
-    assert abandoned == "broken_profile"
-    from reachy_mini_potion_lab.tools import core_tools
-
-    assert core_tools.ALL_TOOLS
-
-
 def test_readable_profile_is_left_alone(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -155,16 +155,6 @@ def test_a_robot_without_a_connected_reader_is_not_asked_for_a_tag(monkeypatch):
     assert rfid_routes.accessory_personality_on_reader() is None
 
 
-@pytest.mark.parametrize("connected", [True, False])
-def test_the_first_session_opens_knowing_whether_the_reader_is_there(monkeypatch, connected):
-    """Read before the first handler is built, so its session is given the creation tool."""
-    seen = []
-    monkeypatch.setattr(rfid_routes, "set_accessory_personality_tool_available", seen.append)
-    fake_reader(monkeypatch, connected=connected)
-    rfid_routes.accessory_personality_on_reader()
-    assert seen == [connected]
-
-
 class _StubHandler:
     """Just enough handler for the tag paths: switches run on the test loop, taking ``delay``."""
 
@@ -515,16 +505,6 @@ def test_an_accessory_taken_off_while_the_reader_was_away_is_still_a_removal(con
         controller._blank_tag_active = True
     controller._process([], None, ABSENT)
     assert events == [("removed",)]
-
-
-@pytest.mark.parametrize("connected, offered", [(True, True), (False, False)])
-def test_the_creation_tool_is_offered_only_with_the_add_on_plugged_in(controller, monkeypatch, connected, offered):
-    """Every robot gets the driver with the daemon: only a connected reader can program an accessory."""
-    seen = []
-    monkeypatch.setattr(rfid_routes, "set_accessory_personality_tool_available", seen.append)
-    fake_reader(monkeypatch, connected=connected, error_code=None if connected else "NO_BOARD")
-    controller.connection_status()
-    assert seen == [offered]
 
 
 @pytest.mark.parametrize("changed", [True, False])

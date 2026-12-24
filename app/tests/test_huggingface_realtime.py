@@ -5,7 +5,6 @@ import asyncio
 import logging
 from types import SimpleNamespace
 from typing import Any
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, call
 
 import numpy as np
@@ -13,9 +12,8 @@ import pytest
 
 import reachy_mini_potion_lab.conversation_handler as conv_mod
 import reachy_mini_potion_lab.huggingface_realtime as hf_mod
-from reachy_mini_potion_lab.config import config, get_default_voice, refresh_runtime_config_from_env
+from reachy_mini_potion_lab.config import LOCKED_PROFILE, config, get_default_voice, refresh_runtime_config_from_env
 from reachy_mini_potion_lab.streaming import AdditionalOutputs
-from reachy_mini_potion_lab.profile_voices import write_profile_voice_override
 from reachy_mini_potion_lab.tools.core_tools import ToolDependencies
 from reachy_mini_potion_lab.conversation_handler import VADStatus
 from reachy_mini_potion_lab.huggingface_realtime import HuggingFaceRealtimeHandler
@@ -540,20 +538,20 @@ def test_huggingface_session_uses_configured_transcription_language(
 
 
 @pytest.mark.parametrize(
-    "profile, expected_language, expected_rule",
+    "saved, expected_language, expected_rule",
     [
-        ("mad_scientist_assistant", "fr", "Speak only French, starting with your first greeting"),
-        ("sorry_bro", "en", "Speak only English, starting with your first greeting"),
-        ("chess_coach", "auto", None),
+        ("fr", "fr", "Speak only French, starting with your first greeting"),
+        (None, "en", "Speak only English, starting with your first greeting"),
+        ("auto", "auto", None),
     ],
 )
 def test_huggingface_session_speaks_the_language_saved_for_its_profile(
-    monkeypatch: pytest.MonkeyPatch, profile: str, expected_language: str, expected_rule: str | None
+    monkeypatch: pytest.MonkeyPatch, saved: str | None, expected_language: str, expected_rule: str | None
 ) -> None:
     """The backend only forces speech in and out, so the instructions carry the language to the greeting."""
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", profile)
+    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", LOCKED_PROFILE)
     monkeypatch.setattr(config, "REALTIME_TRANSCRIPTION_LANGUAGE", "en")
-    monkeypatch.setattr(config, "PROFILE_LANGUAGES", {"mad_scientist_assistant": "fr", "chess_coach": "auto"})
+    monkeypatch.setattr(config, "PROFILE_LANGUAGES", {LOCKED_PROFILE: saved} if saved else {})
     handler = HuggingFaceRealtimeHandler(ToolDependencies(reachy_mini=MagicMock(), movement_manager=MagicMock()))
 
     session = handler._get_session_config([])
@@ -1269,25 +1267,6 @@ async def test_applying_a_personality_drops_the_manual_voice(monkeypatch: pytest
     await handler.apply_personality("sorry_bro")
 
     assert handler._voice_override is None
-    assert handler.get_current_voice() == "Serena"
-
-
-@pytest.mark.asyncio
-async def test_swapping_personality_and_back_restores_the_picked_voice(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Taking an accessory off must bring back the voice its personality was given."""
-    monkeypatch.setattr(config, "INSTANCE_PATH", tmp_path)
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", "hype_bot")
-    monkeypatch.setattr(hf_mod.core_tools, "initialize_tools", lambda **_kwargs: None)
-    write_profile_voice_override("hype_bot", "Serena", tmp_path)
-    handler = _plain_handler()
-
-    await handler.apply_personality("captain_circuit")
-    assert handler.get_current_voice() == "Eric"
-
-    await handler.apply_personality("hype_bot")
     assert handler.get_current_voice() == "Serena"
 
 

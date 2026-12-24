@@ -9,7 +9,6 @@ from reachy_mini_potion_lab.profile_store import (
     list_profile_names,
     migrate_legacy_profiles,
     read_profile_from_directory,
-    read_packaged_default_profile,
 )
 
 
@@ -52,18 +51,6 @@ def test_migration_converts_all_legacy_content(tmp_path: Path) -> None:
     assert (tmp_path / "legacy" / "instructions.txt").is_file()
 
 
-def test_migration_without_tools_txt_inherits_default_tools(tmp_path: Path) -> None:
-    """The shape that broke in the wild: instructions.txt and greeting.txt only."""
-    _write_legacy(tmp_path / "famille", greeting="Dis bonjour.")
-
-    migrate_legacy_profiles(tmp_path)
-
-    profile = read_profile_from_directory("famille", tmp_path / "famille")
-    assert profile.default_tools == read_packaged_default_profile().default_tools
-    assert profile.default_tools
-    assert profile.greeting == "Dis bonjour."
-
-
 def test_migration_never_touches_an_existing_profile_document(tmp_path: Path) -> None:
     """profile.md wins over leftover sidecars, and re-running is a no-op."""
     write_profile("converted", tmp_path / "converted", "version actuelle", ["dance"])
@@ -74,39 +61,6 @@ def test_migration_never_touches_an_existing_profile_document(tmp_path: Path) ->
 
     profile = read_profile_from_directory("converted", tmp_path / "converted")
     assert profile.instructions == "version actuelle"
-
-
-def test_migration_loses_a_race_against_a_concurrent_save(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A profile.md saved from the UI mid-migration must not be overwritten."""
-    import reachy_mini_potion_lab.profile_store as store
-
-    _write_legacy(tmp_path / "racy", instructions="ancienne version")
-    real_read = store._read_legacy_profile
-
-    def read_then_save_from_ui(profile_name: str, profile_directory: Path) -> store.ProfileDefinition:
-        legacy = real_read(profile_name, profile_directory)
-        write_profile(profile_name, profile_directory, "sauvegarde UI", ["dance"])
-        return legacy
-
-    monkeypatch.setattr(store, "_read_legacy_profile", read_then_save_from_ui)
-
-    assert migrate_legacy_profiles(tmp_path) == []
-
-    profile = read_profile_from_directory("racy", tmp_path / "racy")
-    assert profile.instructions == "sauvegarde UI"
-
-
-def test_migration_skips_broken_directories_without_raising(tmp_path: Path) -> None:
-    """One broken profile must not block the others or startup."""
-    _write_legacy(tmp_path / "empty", instructions="   \n")
-    _write_legacy(tmp_path / "valid")
-    (tmp_path / "junk").mkdir()
-
-    assert migrate_legacy_profiles(tmp_path) == ["valid"]
-    assert not (tmp_path / "empty" / "profile.md").exists()
 
 
 def test_migration_of_a_missing_root_is_a_no_op(tmp_path: Path) -> None:

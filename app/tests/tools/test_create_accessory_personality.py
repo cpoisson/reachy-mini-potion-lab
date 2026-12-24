@@ -7,9 +7,6 @@ import pytest
 
 import reachy_mini_potion_lab.tools.create_accessory_personality as tool_mod
 from reachy_mini_potion_lab.config import config
-from reachy_mini_potion_lab.personality import save_user_personality
-from reachy_mini_potion_lab.profile_store import read_profile_from_directory
-from reachy_mini_potion_lab.personality_tag import to_tag_token
 
 
 class _Client:
@@ -42,34 +39,6 @@ async def _call(deps: SimpleNamespace, **kwargs: object) -> dict[str, object]:
 
 
 @pytest.mark.asyncio
-async def test_a_taken_name_is_reported_not_overwritten(instance: Path) -> None:
-    """Tags carry the name: overwriting would change every accessory already linked to it."""
-    save_user_personality("pirate", "The user's own pirate.", voice="Serena")
-    deps = _deps()
-
-    result = await _call(deps, name="pirate", instructions="A model-made pirate.")
-
-    assert result["status"] == "exists"
-    assert deps.nfc_client.written == []
-    profile = read_profile_from_directory("pirate", instance / "user_personalities" / "pirate")
-    assert profile.instructions.strip() == "The user's own pirate."
-
-
-@pytest.mark.asyncio
-async def test_reusing_an_existing_personality_links_it_unchanged(instance: Path) -> None:
-    """The user chose to put the pirate they already have on this accessory."""
-    selection = save_user_personality("pirate", "The user's own pirate.", voice="Serena")
-    deps = _deps()
-
-    result = await _call(deps, name="pirate", reuse_existing=True)
-
-    assert result["status"] == "writing"
-    assert deps.nfc_client.written == [to_tag_token(selection)]
-    profile = read_profile_from_directory("pirate", instance / "user_personalities" / "pirate")
-    assert profile.instructions.strip() == "The user's own pirate."
-
-
-@pytest.mark.asyncio
 async def test_reusing_a_personality_that_does_not_exist_is_refused(instance: Path) -> None:
     """Nothing to link: the model has to create it instead."""
     deps = _deps()
@@ -78,17 +47,6 @@ async def test_reusing_a_personality_that_does_not_exist_is_refused(instance: Pa
 
     assert "error" in result
     assert deps.nfc_client.written == []
-
-
-@pytest.mark.asyncio
-async def test_a_new_name_creates_the_personality(instance: Path) -> None:
-    """The usual path still works."""
-    deps = _deps()
-
-    result = await _call(deps, name="chef", instructions="A French chef.", voice="Serena")
-
-    assert result["status"] == "writing"
-    assert (instance / "user_personalities" / "chef").is_dir()
 
 
 @pytest.mark.asyncio

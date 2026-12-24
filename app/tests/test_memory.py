@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 
 import reachy_mini_potion_lab.prompts as prompts_mod
-from reachy_mini_potion_lab.config import config
+from reachy_mini_potion_lab.config import LOCKED_PROFILE, config
 from reachy_mini_potion_lab.memory import (
     MAX_FACTS,
     MAX_FACT_CHARS,
@@ -18,6 +18,7 @@ from reachy_mini_potion_lab.memory import (
     memory_path_for_instance,
 )
 from reachy_mini_potion_lab.tools.forget import Forget
+from reachy_mini_potion_lab.profile_store import read_profile
 from reachy_mini_potion_lab.tools.remember import Remember
 from reachy_mini_potion_lab.tools.core_tools import ToolDependencies
 
@@ -100,7 +101,7 @@ async def test_memory_tools_use_instance_storage(tmp_path: Path) -> None:
 
 def test_prompt_includes_memory_fragment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Session instructions should prepend saved memories for the active app instance."""
-    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", None)
+    monkeypatch.setattr(config, "REACHY_MINI_CUSTOM_PROFILE", LOCKED_PROFILE)
     clear_memory_facts(tmp_path)
     add_memory_fact(tmp_path, "Prefers concise answers")
 
@@ -108,4 +109,4 @@ def test_prompt_includes_memory_fragment(tmp_path: Path, monkeypatch: pytest.Mon
 
     assert instructions.startswith("Things you remember about the user")
     assert "- Prefers concise answers" in instructions
-    assert "## IDENTITY" in instructions
+    assert read_profile(LOCKED_PROFILE).instructions.strip() in instructions

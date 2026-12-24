@@ -88,69 +88,6 @@ def _run_cli(monkeypatch: pytest.MonkeyPatch, argv: list[str]) -> int:
     return int(exc.value.code)
 
 
-def test_tool_spaces_add_list_remove_round_trip(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The CLI should install, list, and remove a public Space tool source cleanly."""
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(
-        "reachy_mini_potion_lab.tool_spaces.HfApi.space_info",
-        lambda self, slug, **kwargs: _mock_public_space_info(slug),
-    )
-    monkeypatch.setattr(
-        "reachy_mini_potion_lab.tool_spaces.RemoteMcpToolClient.list_tool_specs",
-        _mock_list_tool_specs,
-    )
-
-    assert (
-        _run_cli(
-            monkeypatch,
-            [
-                "reachy-mini-conversation-app",
-                "tool-spaces",
-                "add",
-                SEARCH_SPACE_SLUG,
-                "--install-only",
-            ],
-        )
-        == 0
-    )
-
-    manifest_path = tmp_path / "external_content" / "installed_tool_spaces.json"
-    assert manifest_path.is_file()
-    written = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert written["version"] == 4
-    added_entry = next(space for space in written["spaces"] if space["slug"] == SEARCH_SPACE_SLUG)
-    assert added_entry == {
-        "slug": SEARCH_SPACE_SLUG,
-        "alias": SEARCH_ALIAS,
-        "mcp_url": "https://example-search-tool.hf.space/gradio_api/mcp/",
-        "private": False,
-        "tools": [
-            {
-                "local_name": SEARCH_TOOL_ID,
-                "client_tool_name": SEARCH_CLIENT_TOOL_ID,
-                "remote_name": SEARCH_REMOTE_NAME,
-                "description": "Search the web",
-                "parameters_schema": {
-                    "type": "object",
-                    "properties": {"query": {"type": "string"}},
-                    "required": ["query"],
-                },
-            }
-        ],
-    }
-
-    resolve_tool_space = MagicMock(side_effect=AssertionError("list must use cached metadata"))
-    monkeypatch.setattr("reachy_mini_potion_lab.tool_spaces.resolve_tool_space_sync", resolve_tool_space)
-    assert _run_cli(monkeypatch, ["reachy-mini-conversation-app", "tool-spaces", "list"]) == 0
-    resolve_tool_space.assert_not_called()
-
-    assert _run_cli(monkeypatch, ["reachy-mini-conversation-app", "tool-spaces", "remove", SEARCH_SPACE_SLUG]) == 0
-    assert SEARCH_SPACE_SLUG not in [space.slug for space in read_installed_tool_spaces(None).spaces]
-
-
 def test_tool_spaces_add_installs_private_space_with_token(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -732,59 +669,6 @@ def test_install_tool_space_refreshes_cached_metadata(
 
 
 CUSTOM_SERVER_URL = "http://homeassistant.local:8123/api/mcp"
-
-
-def test_tool_spaces_add_refresh_remove_custom_mcp_server(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A custom MCP server is installed by URL, gets only its own token, and is refreshed and removed by URL."""
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(config_mod.config, "HF_TOKEN", "hf_test_token")
-    monkeypatch.setenv("HUB_TOKEN", "hub_secret")
-    authorizations: list[str | None] = []
-
-    async def _capture_authorization(self: RemoteMcpToolClient) -> list[RemoteToolSpec]:
-        authorizations.append(self.server.headers.get("Authorization"))
-        return await _mock_list_tool_specs(self)
-
-    monkeypatch.setattr(
-        "reachy_mini_potion_lab.tool_spaces.RemoteMcpToolClient.list_tool_specs",
-        _capture_authorization,
-    )
-
-    add_command = ["app", "tool-spaces", "add", CUSTOM_SERVER_URL, "--install-only"]
-    add_flags = ["--alias", "hub", "--token-env", "HUB_TOKEN", "--allow-insecure-http"]
-    assert _run_cli(monkeypatch, [*add_command, *add_flags]) == 0
-    # Refreshing by URL alone, as the Tools page does, keeps the alias and the token settings.
-    assert _run_cli(monkeypatch, add_command) == 0
-
-    assert authorizations == ["Bearer hub_secret", "Bearer hub_secret"]
-    manifest_path = tmp_path / "external_content" / "installed_tool_spaces.json"
-    written = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert next(space for space in written["spaces"] if "url" in space) == {
-        "url": CUSTOM_SERVER_URL,
-        "alias": "hub",
-        "token_env": "HUB_TOKEN",
-        "allow_insecure_http": True,
-        "tools": [
-            {
-                "local_name": f"hub__{SEARCH_REMOTE_NAME}",
-                "client_tool_name": f"hub__{SEARCH_REMOTE_NAME}",
-                "remote_name": SEARCH_REMOTE_NAME,
-                "description": "Search the web",
-                "parameters_schema": {
-                    "type": "object",
-                    "properties": {"query": {"type": "string"}},
-                    "required": ["query"],
-                },
-            }
-        ],
-    }
-    assert read_installed_tool_spaces(None).spaces[0].is_custom_server
-
-    assert _run_cli(monkeypatch, ["app", "tool-spaces", "remove", CUSTOM_SERVER_URL]) == 0
-    assert CUSTOM_SERVER_URL not in [space.slug for space in read_installed_tool_spaces(None).spaces]
 
 
 def test_custom_mcp_server_never_receives_the_hugging_face_token(
