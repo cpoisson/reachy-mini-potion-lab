@@ -1,6 +1,6 @@
-# Glob patterns passed to `hf upload` as --exclude by scripts/upload_private.sh: what stays in this
+# Glob patterns passed to `hf upload` as --exclude by scripts/deploy.sh: what stays in this
 # repository but never goes to the Space. One pattern per line; lines starting with # are ignored.
-# The patterns are matched against paths relative to the repository root (fnmatch: * also crosses /).
+# The patterns are matched against paths relative to app/ (fnmatch: * also crosses /).
 
 # Tests: kept in the repository, not shipped.
 tests/*

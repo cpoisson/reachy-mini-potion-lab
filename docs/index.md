@@ -6,6 +6,10 @@ okf_version: "0.2"
 
 Le labo du Professeur Reachy : jeu de potions pour enfants, sur grand écran, animé par Reachy Mini.
 
+# Guides
+
+* [Releasing the robot app](release.md) - From `main` to the staging Space, and from a release tag to the public Space.
+
 # Specifications
 
 * [Contrat commun](specs/contract.md) - Interfaces entre serveur et pont robot, labo à l'écran, moteur de jeu et contenu.

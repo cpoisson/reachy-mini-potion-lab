@@ -78,3 +78,6 @@ external_content/profile_toolsets.json
 # Written by scripts/sync_game.sh from ../web and ../content
 src/reachy_mini_potion_lab/static/
 profiles/_reachy_mini_potion_lab_locked_profile/
+
+# Made by `uv run`; the app installs from pyproject.toml
+uv.lock

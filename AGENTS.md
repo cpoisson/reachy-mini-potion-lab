@@ -9,6 +9,7 @@ Reachy Mini robot. Node with no dependencies, web page in ES modules.
 - Run: `npm start` (the Doctor, through the robot's conversation app),
   `npm run start:tts` (the Mac's voice), `npm run start:mock` (no robot),
   `npm test`. Page at `http://localhost:4321`.
+- `app/` is the Reachy Mini app (Python), deployed with the game in it: [docs/release.md](docs/release.md).
 - The robot is a real object on a desk, in front of children: reasonable volume and
   movements, and never touch its wifi settings, updates or applications.
 - What children see and hear is written in each language of the game, French first.

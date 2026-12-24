@@ -54,10 +54,18 @@ port, `ROBOT_URL` the robot (`http://reachy-mini.local:8000` by default).
 | `web/` | The page: vanilla JavaScript modules, no build step. `web/engine/` is the game engine, `web/ui/` the lab on screen (bottles, flask, effects, sounds). |
 | `content/` | The potions, recipes and reactions, and one folder per language with the Doctor's lines and persona. `node scripts/check-content.mjs` checks every language pack. |
 | `server/` | The local server and the bridge to the robot, for running the game from a computer. |
+| `app/` | The Reachy Mini app (Python): the Doctor's voice and moves on the robot. [How it is released](docs/release.md). |
 | `docs/` | The specifications (in French): the contract between the parts, the Doctor's personality, how to translate the game. |
 
 The engine gets the screen, the voice, the robot's moves, the inputs and the clock as one object passed in, so
 the tests run every game without a robot or a browser.
+
+To test the app's part in the game (Python 3.11 or later, with [uv](https://docs.astral.sh/uv/)):
+
+```sh
+app/scripts/sync_game.sh   # copies the game into the app
+cd app && uv run pytest tests/test_game_routes.py tests/test_game_voice.py tests/test_locked_surface.py tests/test_moves.py
+```
 
 ## Privacy
 
@@ -69,4 +77,4 @@ apps opened in the same browser can read them.
 
 ## Licence
 
-MIT. Not affiliated with Pollen Robotics.
+MIT for the game. The app in `app/` is a fork of Pollen Robotics' conversation app, Apache-2.0 (`app/NOTICE`). Not affiliated with Pollen Robotics.
