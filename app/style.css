@@ -1,0 +1,59 @@
+:root {
+  --ink: #2b1a10; --paper: #f6e8c3; --brass-hi: #f0c66b; --brass: #c9953f; --brass-lo: #7a5420;
+  --book: #6b2f2a; --yellow: #ffd84a; --soft: #d9cde6;
+  --font-fun: "Chalkboard SE", "Marker Felt", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+  --font-ui: "Avenir Next", "Avenir", "Helvetica Neue", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: #fff; font: 17px/1.55 var(--font-ui);
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='rgba(255,255,255,0.035)' stroke='rgba(0,0,0,0.35)' stroke-width='3'%3E%3Crect x='3' y='3' width='114' height='54' rx='10'/%3E%3Crect x='123' y='3' width='114' height='54' rx='10'/%3E%3Crect x='-57' y='63' width='114' height='54' rx='10'/%3E%3Crect x='63' y='63' width='114' height='54' rx='10'/%3E%3Crect x='183' y='63' width='114' height='54' rx='10'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 80px,
+    linear-gradient(#2d1a3d, #1f112b 60%, #170c20) fixed;
+  background-color: #1f112b;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+img { max-width: 100%; height: auto; display: block; }
+h1 { font: 700 clamp(34px, 7vw, 60px)/1.02 var(--font-fun); color: var(--yellow); margin: 0; text-shadow: 0 4px 0 rgba(0, 0, 0, .45); text-wrap: balance; }
+.lede { font-size: clamp(18px, 2.4vw, 21px); margin: 14px 0 0; max-width: 60ch; }
+.lede em { font-style: normal; color: var(--yellow); }
+.shelf { border-radius: 14px; border: 4px solid #1a0f24; box-shadow: 0 10px 26px rgba(0, 0, 0, .55); overflow: hidden; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 20px; }
+.brass {
+  font: 700 20px var(--font-fun); color: var(--ink); text-decoration: none; padding: 10px 20px; border-radius: 14px;
+  background: linear-gradient(var(--brass-hi), var(--brass)); border: 3px solid #6b4314; box-shadow: 0 5px 0 var(--brass-lo);
+}
+.brass:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--brass-lo); }
+.actions .plain { color: var(--soft); }
+.video { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 4px solid #1a0f24; box-shadow: 0 10px 26px rgba(0, 0, 0, .55); }
+.video::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%;
+  background: rgba(26, 15, 36, .82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23ffd84a'/%3E%3C/svg%3E") center / 58px no-repeat;
+  border: 3px solid var(--yellow);
+}
+.page {
+  color: var(--ink); background: linear-gradient(#f7ead0, #ead7ad); border: 6px solid var(--book); border-radius: 10px;
+  padding: 8px 24px 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55), inset 0 0 26px rgba(120, 70, 20, .35);
+}
+.page h2 { font: 700 28px/1.15 var(--font-fun); color: var(--book); margin: 14px 0 8px; }
+.page h3 { font: 700 19px var(--font-fun); margin: 18px 0 4px; }
+.page p, .page li { max-width: 66ch; }
+.page p { margin: 8px 0; }
+.page a { color: var(--book); }
+.page ol, .page ul { padding-left: 24px; margin: 8px 0; }
+.page li { margin: 6px 0; }
+.games { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 22px; }
+.games li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin: 0; }
+.key {
+  font: 700 20px var(--font-fun); width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink);
+  background: #fff; border-radius: 9px; border: 2px solid #b9b2c4; box-shadow: 0 4px 0 #8f879c;
+}
+.games b { font-family: var(--font-fun); font-size: 19px; display: block; }
+.shot { margin: 16px 0 4px; border-radius: 10px; border: 3px solid var(--book); overflow: hidden; }
+code { font: 14px ui-monospace, Menlo, monospace; background: rgba(107, 47, 42, .14); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+details { margin-top: 12px; border-top: 2px solid rgba(90, 50, 20, .35); padding-top: 10px; }
+summary { font: 700 18px var(--font-fun); color: var(--book); cursor: pointer; }
+footer { color: var(--soft); font-size: 15px; text-align: center; }
+footer a { color: var(--yellow); }

@@ -1,0 +1,26 @@
+# Glob patterns passed to `hf upload` as --exclude by scripts/upload_private.sh: what stays in this
+# repository but never goes to the Space. One pattern per line; lines starting with # are ignored.
+# The patterns are matched against paths relative to the repository root (fnmatch: * also crosses /).
+
+# Tests: kept in the repository, not shipped.
+tests/*
+# Maintainer scripts (game sync, this upload).
+scripts/*
+# Local environment, secrets and editor or OS litter.
+.env
+.venv/*
+*.DS_Store
+.vscode/*
+.idea/*
+.gitignore
+# Caches and build output.
+*__pycache__*
+*.pyc
+.mypy_cache/*
+.pytest_cache/*
+.ruff_cache/*
+.coverage
+htmlcov/*
+build/*
+dist/*
+*.egg-info*

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doctor Zinzibus's Potion Lab</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Doctor Zinzibus's Potion Lab</h1>
+        <p class="lede">Reachy Mini is Doctor Zinzibus, a deadpan mad scientist.</p>
+        <p class="lede">He has no hands, so children aged 4 to 10 pour his potions on a large screen next to
+          him while he talks, gestures and reacts.</p>
+        <p class="lede"><em>Some potions might explode...</em></p>
+        <div class="actions">
+          <a class="brass" href="#install">Install it on my robot</a>
+          <span class="plain">Free. In English, French, Spanish, German and Portuguese.</span>
+        </div>
+      </header>
+
+      <img class="shelf" src="assets/potions.jpg" width="1920" height="400"
+        alt="Six potion bottles on the lab bench: blue, yellow, green, red, orange and violet, around the flask" />
+
+      <a class="video" href="https://www.youtube.com/watch?v=yIjAJywIx8U" target="_blank" rel="noopener">
+        <img src="assets/boom.jpg" width="1280" height="720" alt="The video on YouTube: 43 seconds, with a BOOM" />
+      </a>
+
+      <section class="page">
+        <h2>Five games</h2>
+        <ul class="games">
+          <li><span class="key">1</span><span><b>Recipe</b>The Doctor reads a recipe. The child pours the potions in order.</span></li>
+          <li><span class="key">2</span><span><b>Trap</b>He hesitates between two bottles. One of them goes boom. The child picks.</span></li>
+          <li><span class="key">3</span><span><b>Memory</b>He shows a sequence of potions. The child repeats it. It gets longer.</span></li>
+          <li><span class="key">4</span><span><b>Free</b>The child mixes anything. New mixtures go into the spellbook.</span></li>
+          <li><span class="key">5</span><span><b>Invention</b>The child says two ingredients out loud. The Doctor invents the potion.</span></li>
+        </ul>
+        <img class="shot" src="assets/lab.jpg" width="1280" height="720"
+          alt="The lab on screen during the Free game: the bottles, the flask and the spellbook" />
+        <p>One child plays each round, and can say a colour, press its key or click its bottle. By voice, the
+          Doctor listens only once he has finished speaking. With three children or more, the keyboard is the
+          default and the microphone stays off.</p>
+      </section>
+
+      <section class="page" id="install">
+        <h2>Install in three steps</h2>
+        <ol>
+          <li>In the robot's dashboard, find "Potion Lab" among the apps, install it and start it. The first
+            start downloads about 150 MB.</li>
+          <li>On a computer on the same home network, open <code>http://reachy-mini.local:7860/</code> full screen
+            on a large screen beside the robot.</li>
+          <li>Press the space bar. The settings open by themselves the first time.</li>
+        </ol>
+        <h3>What you need</h3>
+        <p>A Reachy Mini logged in to a Hugging Face account (Pollen's phone setup does it), a computer with a
+          keyboard or a mouse, and a large screen.</p>
+      </section>
+
+      <section class="page">
+        <h2>For parents</h2>
+        <ul>
+          <li>The camera is never used.</li>
+          <li>The microphone is open only while the game waits for a child, and you can play without it.</li>
+          <li>What the microphone hears goes over the internet to Pollen Robotics' voice service on Hugging Face.</li>
+          <li>First names are optional. They stay in the browser, and go to the robot and to that service for
+            the current game.</li>
+          <li>The robot moves its head, body and antennas: an adult stays with small children and keeps the
+            robot on a stable table.</li>
+          <li>Play only on a home network you trust.</li>
+        </ul>
+        <details>
+          <summary>Privacy, in full</summary>
+          <h3>What leaves the house</h3>
+          <p>When the Doctor listens, the robot's microphone audio and the transcript of what is said are sent
+            over the internet to the voice service that Pollen Robotics runs on Hugging Face, which answers in the
+            Doctor's voice. What the game tells the Doctor about the screen goes to the same service.</p>
+          <h3>When the microphone is open</h3>
+          <p>By voice, it is open whenever the game waits for the child, but not while the Doctor says the game's
+            lines. After about 60 seconds without anyone playing (no key, no click, nothing said to the Doctor),
+            the game goes back to its title screen and stops listening; press the space bar to play again. The
+            microphone also closes while the page is hidden (another tab, a minimised window). With the keyboard
+            it is off, except while the Invention game waits for an answer or an adult holds <code>p</code>
+            (30 seconds at most).</p>
+          <h3>First names</h3>
+          <p>The names you type are kept in this browser and sent to the robot and to that service for the
+            current game; the app keeps them in memory only and never writes them on the robot. Other robot apps
+            opened in the same browser can read the names kept there, because robot apps share the robot's
+            address: use nicknames if you prefer. "Forget the players", in the settings, erases them from the
+            browser.</p>
+          <h3>Your network</h3>
+          <p>Any device on the same network can reach the robot's app without a password, and so change what the
+            Doctor says to the children, turn on the robot's microphone and read what is said. Open the game in
+            one place at a time: not in a browser and in the desktop app's panel together.</p>
+          <p><a href="https://huggingface.co/spaces/cpoisson/reachy_mini_potion_lab/blob/main/PRIVACY.fr.md">En français</a></p>
+        </details>
+      </section>
+
+      <footer>
+        <p>The keys, the troubleshooting and the notes for tinkerers are in the
+          <a href="https://huggingface.co/spaces/cpoisson/reachy_mini_potion_lab/blob/main/README.md">manual</a>.
+          The game's source is on <a href="https://github.com/cpoisson/reachy-mini-potion-lab">GitHub</a>.</p>
+        <p>Not affiliated with Pollen Robotics. Built on Pollen Robotics' open-source Reachy Mini conversation
+          app (Apache 2.0); the game is MIT.</p>
+      </footer>
+    </main>
+  </body>
+</html>
