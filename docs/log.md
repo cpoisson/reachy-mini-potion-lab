@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-24
+
+* **Application** : son code Python est dans ce dépôt (`app/`), et `app/scripts/deploy.sh` déploie l'application et le jeu depuis le même commit de GitHub ; voir [release.md](release.md) (#120).
+
 ## 2026-12-09
 
 * **« Je ne sais plus »** : en Piège, le Docteur dit qu'il ne sait plus de façons variées, avec sa mauvaise foi (« Je savais, tout à l'heure. Plus maintenant. ») : deux répliques de plus pour `mode_piege` et `piege_doubt`, « ma mémoire a fondu » remplacée, et les situations lui demandent de varier ; règle ajoutée dans AGENTS.md (#118).

@@ -1,0 +1,17 @@
+Doctor Zinzibus's Potion Lab
+
+This app is a fork of Pollen Robotics' Reachy Mini conversation app, version 1.3.0
+(https://github.com/pollen-robotics/reachy_mini_conversation_app). It is not affiliated with
+Pollen Robotics.
+
+- Pollen Robotics' conversation app code is under the Apache License 2.0 (`LICENSE`). The files this fork changed
+  carry a comment starting with `Zinzibus:` where they differ: `pyproject.toml`, `setup.py`, `.env.example`,
+  `main.py`, `config.py`, `console.py`, `prompts.py`, `huggingface_realtime.py`, `personality_routes.py`,
+  `language_routes.py`, `avatars.py`, `tools/core_tools.py`, `tools/remember.py`, `tools/forget.py`, and the
+  tests adapted to these changes. Pollen's package `reachy_mini_conversation_app` is renamed
+  `reachy_mini_potion_lab` throughout (imports, main class, script, entry point), a change no marker repeats in
+  every file. The locked profile holds the game's persona, and the template's settings page was replaced by `static/index.html`.
+- The code written for the game is under the MIT License (`LICENSE-MIT`): `game_routes.py`, `game_voice.py`,
+  `tools/game_choose.py`, `tools/game_pour.py`, `tests/test_game_routes.py`,
+  `tests/test_game_voice.py`, `tests/test_locked_surface.py`, `scripts/`, the persona in the locked profile,
+  and the game files in `static/`.

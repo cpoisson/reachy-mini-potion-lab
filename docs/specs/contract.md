@@ -108,7 +108,7 @@ aucune WebSocket n'est ouverte et rien ne change.
 Ce qui est partagé, sans dépendre ni de Node ni du DOM : `web/docteur-core.js` (ce qu'on dit au
 Docteur, `composeEvent` et les textes du paquet, le client JSON-RPC `createRpc`, l'attente de la fin de
 sa parole, l'écoute d'un enfant) et `web/persona.js` (la règle des prénoms). Le serveur les importe ;
-`scripts/sync_game.sh` de l'application ne copie que `web/` et `content/`, jamais `local/`.
+`app/scripts/sync_game.sh` ne copie que `web/` et `content/`, jamais `local/`.
 
 **Dans l'application.** Méthodes JSON-RPC utilisées : `game.config` (→ `{ app, version, languages,
 language, persona, voice }`), `conversation.status` (`backend_connected`), `game.persona { instructions,
